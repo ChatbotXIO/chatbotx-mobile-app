@@ -189,7 +189,8 @@
     "windowClosedBannerTiktok": "Seit der letzten Nachricht des Kontakts sind mehr als 48 Stunden vergangen. Du kannst nur einen Flow senden.",
     "windowHumanAgent": "Menschlicher Agent · noch {{time}}",
     "windowClosedError": "Das Nachrichtenfenster ist geschlossen. Warte auf die Antwort des Kontakts.",
-    "templateCarousel": "Karussell"
+    "templateCarousel": "Karussell",
+    "resend": "Erneut senden"
   },
   "contacts": {
     "title": "Kontakte",

@@ -199,7 +199,8 @@
     "windowClosedBannerTiktok": "Kişinin son mesajından bu yana 48 saatten fazla geçti. Yalnızca akış gönderebilirsiniz.",
     "windowHumanAgent": "İnsan temsilci · {{time}} kaldı",
     "windowClosedError": "Mesajlaşma penceresi kapandı. Kişinin yanıt vermesini bekleyin.",
-    "templateCarousel": "Karusel"
+    "templateCarousel": "Karusel",
+    "resend": "Yeniden gönder"
   },
   "contacts": {
     "title": "Kişiler",

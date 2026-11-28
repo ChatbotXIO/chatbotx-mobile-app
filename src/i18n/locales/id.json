@@ -189,7 +189,8 @@
     "windowClosedBannerTiktok": "Sudah lebih dari 48 jam sejak pesan terakhir kontak. Anda hanya dapat mengirim alur.",
     "windowHumanAgent": "Agen manusia · sisa {{time}}",
     "windowClosedError": "Jendela pesan sudah ditutup. Tunggu kontak membalas.",
-    "templateCarousel": "Karusel"
+    "templateCarousel": "Karusel",
+    "resend": "Kirim ulang"
   },
   "contacts": {
     "title": "Kontak",
