@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -17,28 +17,27 @@ const CARD_IMAGE_HEIGHT = 120;
 
 interface TemplateMessageViewProps {
   template: ParsedTemplate;
-  outbound: boolean;
 }
 
 const BUTTON_ICONS: Record<TemplateButton['kind'], IconName> = {
   url: 'globe',
   phone: 'phone',
-  'copy-code': 'paperclip',
+  copy: 'paperclip',
   postback: 'message-circle',
 };
 
-export async function runTemplateButton(button: TemplateButton): Promise<void> {
+async function runTemplateButton(button: TemplateButton): Promise<void> {
   switch (button.kind) {
     case 'url':
       await WebBrowser.openBrowserAsync(button.url);
       return;
     case 'phone':
-      await Linking.openURL(`tel:${button.phone}`);
+      await Linking.openURL(`tel:${button.phoneNumber}`);
       return;
-    case 'copy-code':
+    case 'copy':
       // No clipboard module is installed (it would need a native rebuild), so the system share
-      // sheet — which offers "Copy" — is used to hand the code over.
-      await Share.share({ message: button.code });
+      // sheet — which offers "Copy" — is used to hand the text over.
+      await Share.share({ message: button.text });
       return;
     case 'postback':
       return;
@@ -52,7 +51,7 @@ function TemplateButtonRow({ button }: { button: TemplateButton }) {
   return (
     <Pressable
       accessibilityRole={isStatic ? 'text' : 'button'}
-      accessibilityLabel={button.title}
+      accessibilityLabel={button.label}
       disabled={isStatic}
       onPress={() => void runTemplateButton(button).catch(() => undefined)}
       style={[
@@ -69,7 +68,7 @@ function TemplateButtonRow({ button }: { button: TemplateButton }) {
     >
       <Icon name={BUTTON_ICONS[button.kind]} size={14} color={colors.brand} />
       <Text variant="callout" style={{ color: colors.brand }} numberOfLines={2}>
-        {button.title}
+        {button.label}
       </Text>
     </Pressable>
   );
@@ -107,43 +106,40 @@ function CardView({ card }: { card: TemplateCard }) {
             {card.subtitle}
           </Text>
         ) : null}
-        {card.buttons.map((button, index) => (
-          <TemplateButtonRow key={`${button.title}-${index}`} button={button} />
+        {card.buttons.map((button) => (
+          <TemplateButtonRow key={button.id} button={button} />
         ))}
       </View>
     </View>
   );
 }
 
-/** Renders a button template (text + action buttons) or a horizontally scrolling carousel. */
-export function TemplateMessageView({ template, outbound }: TemplateMessageViewProps) {
+/** Renders a template's action buttons or a horizontally scrolling card carousel. The message text
+ * itself is rendered by the bubble, above this view. A carousel holds only a handful of cards, so a
+ * plain ScrollView is enough — no virtualized list nested inside the message list cell. */
+export function TemplateMessageView({ template }: TemplateMessageViewProps) {
   const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
 
   if (template.kind === 'carousel') {
     return (
-      <FlatList
+      <ScrollView
         horizontal
-        data={template.cards}
-        keyExtractor={(_, index) => String(index)}
-        renderItem={({ item }) => <CardView card={item} />}
         showsHorizontalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View style={{ width: spacing.xs }} />}
+        contentContainerStyle={{ gap: spacing.xs }}
         accessibilityLabel={t('chat.templateCarousel')}
-      />
+      >
+        {template.cards.map((card) => (
+          <CardView key={card.id} card={card} />
+        ))}
+      </ScrollView>
     );
   }
 
-  const textColor = outbound ? colors.bubbleOutText : colors.bubbleInText;
   return (
     <View style={{ gap: spacing.xs }}>
-      {template.text ? (
-        <Text variant="body" style={{ color: textColor }}>
-          {template.text}
-        </Text>
-      ) : null}
-      {template.buttons.map((button, index) => (
-        <TemplateButtonRow key={`${button.title}-${index}`} button={button} />
+      {template.buttons.map((button) => (
+        <TemplateButtonRow key={button.id} button={button} />
       ))}
     </View>
   );

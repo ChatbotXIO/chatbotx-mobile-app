@@ -164,6 +164,66 @@ describe('MessageBubble', () => {
 
     expect(screen.getByText('Conversation archived')).toBeTruthy();
   });
+
+  it('renders the message text together with button template labels', async () => {
+    await render(
+      <MessageBubble
+        message={fakeMessage({
+          senderType: 'bot',
+          text: 'Pick an option',
+          contentAttributes: {
+            type: 'template',
+            payload: {
+              templateType: 'button',
+              buttons: [
+                { id: 'b1', label: 'Visit site', buttonType: 'url', url: 'https://x.test' },
+                { id: 'b2', label: 'Talk to sales', buttonType: 'postback', postback: 'p' },
+              ],
+            },
+          },
+        } as Partial<Message>)}
+        position="single"
+        showMeta
+        messagesById={new Map()}
+        onLongPress={NO_OP}
+        onRetry={NO_OP}
+      />,
+    );
+
+    expect(screen.getByText('Pick an option')).toBeTruthy();
+    expect(screen.getByText('Visit site')).toBeTruthy();
+    expect(screen.getByText('Talk to sales')).toBeTruthy();
+  });
+
+  it('renders carousel card titles', async () => {
+    await render(
+      <MessageBubble
+        message={fakeMessage({
+          senderType: 'bot',
+          text: 'Our products',
+          contentAttributes: {
+            type: 'template',
+            payload: {
+              templateType: 'carousel',
+              cards: [
+                { id: 'c1', title: 'Card one' },
+                { id: 'c2', title: 'Card two' },
+              ],
+            },
+          },
+        } as Partial<Message>)}
+        position="single"
+        showMeta
+        messagesById={new Map()}
+        onLongPress={NO_OP}
+        onRetry={NO_OP}
+      />,
+    );
+
+    expect(screen.getByText('Our products')).toBeTruthy();
+    expect(screen.getByText('Card one')).toBeTruthy();
+    expect(screen.getByText('Card two')).toBeTruthy();
+  });
 });
 
 describe('messagesEqual', () => {

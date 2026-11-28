@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -84,6 +84,12 @@ function MessageBubbleImpl({
   const isAwaitingDelivery = useSendStatusStore((state) =>
     message.clientId ? message.clientId in state.sends : false,
   );
+  // Memoized above the early returns (hook order); parsing walks the whole payload.
+  const isDeleted = Boolean(message.deletedAt);
+  const template = useMemo(
+    () => (isDeleted ? null : parseTemplate(message.contentAttributes)),
+    [message.contentAttributes, isDeleted],
+  );
 
   if (message.messageType === 'activity') {
     return <ActivityMessage message={message} />;
@@ -104,7 +110,6 @@ function MessageBubbleImpl({
   const canRetry = sendStatus?.status === 'failed' && sendStatus.retryable;
   // Local rows (in flight / failed) have no server-side actions yet.
   const isLocalRow = getOptimisticStatus(message) !== null;
-  const isDeleted = Boolean(message.deletedAt);
   // Defensive: this component renders whatever is in the query cache, which realtime events also
   // write into. A payload missing `attachments` should degrade, not white-screen the chat.
   const attachments = message.attachments ?? [];
@@ -140,13 +145,8 @@ function MessageBubbleImpl({
       : variant === 'agent'
         ? t('chat.senderAgent')
         : t('chat.senderContact');
-  const template = isDeleted ? null : parseTemplate(message.contentAttributes);
-  // A template's own text is rendered inside the template view; don't also print it as the body.
-  const bubbleText = isDeleted
-    ? t('chat.messageDeleted')
-    : template?.kind === 'button'
-      ? ''
-      : (message.text ?? '');
+  // A template's text is the step text in `message.text`; its buttons/cards render below it.
+  const bubbleText = isDeleted ? t('chat.messageDeleted') : (message.text ?? '');
 
   const accessibilityLabel = t('chat.bubbleA11yLabel', {
     sender: senderLabel,
@@ -225,8 +225,6 @@ function MessageBubbleImpl({
           />
         ) : null}
 
-        {template ? <TemplateMessageView template={template} outbound={outbound} /> : null}
-
         {!isDeleted && message.contentType === 'location' ? (
           <LocationView contentAttributes={message.contentAttributes} outbound={outbound} />
         ) : !isDeleted && message.contentType === 'refLink' ? (
@@ -264,6 +262,12 @@ function MessageBubbleImpl({
             </View>
           ) : null}
         </View>
+
+        {template ? (
+          <View style={{ marginTop: spacing.xs }}>
+            <TemplateMessageView template={template} />
+          </View>
+        ) : null}
       </Pressable>
       {sendStatus?.status === 'failed' ? (
         <Text variant="caption" color="danger" style={styles.failedLabel}>
