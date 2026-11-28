@@ -12,6 +12,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { normalizeApiError } from '@/api/errors';
+import { FEATURES } from '@/config/features';
 import { useConversationDetail } from '@/features/conversations/api/use-conversation-detail';
 import { useMessagingWindow } from '@/features/chat/api/use-messaging-window';
 import type { FlowListItem } from '@/features/flows/api/use-flows';
@@ -27,6 +28,8 @@ import {
   pickFromLibrary,
 } from '@/features/chat/lib/pick-attachments';
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
+import { AppointmentCalendarPickerSheet } from '@/features/appointments/components/appointment-calendar-picker-sheet';
+import { channelSupportsButtons } from '@/features/appointments/lib/supports-buttons';
 import { SequencePickerSheet } from '@/features/sequences/components/sequence-picker-sheet';
 import { WhatsappTemplateSheet } from '@/features/whatsapp-templates/components/whatsapp-template-sheet';
 import { triggerHaptic } from '@/lib/haptics';
@@ -72,6 +75,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
   const savedRepliesRef = useRef<BottomSheetModal>(null);
   const flowPickerRef = useRef<BottomSheetModal>(null);
   const sequencePickerRef = useRef<BottomSheetModal>(null);
+  const appointmentPickerRef = useRef<BottomSheetModal>(null);
   const whatsappTemplateRef = useRef<BottomSheetModal>(null);
 
   // Same query key as the chat header's, so this is a cache hit rather than a second request.
@@ -223,6 +227,12 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
     Keyboard.dismiss();
     actionsSheetRef.current?.dismiss();
     flowPickerRef.current?.present();
+  }
+
+  function handleOpenAppointmentPicker() {
+    Keyboard.dismiss();
+    actionsSheetRef.current?.dismiss();
+    appointmentPickerRef.current?.present();
   }
 
   // Same inbox the messaging window is derived from, so the template button only appears on a
@@ -441,6 +451,12 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         // is off — flipping the flag in src/config/features.ts is the only thing left to do once
         // the backend route ships.
         onSendSequence={conversation?.contactId ? handleOpenSendSequence : undefined}
+        onBookAppointment={
+          FEATURES.appointments &&
+          channelSupportsButtons(conversation?.contactInboxes?.[0]?.channel)
+            ? handleOpenAppointmentPicker
+            : undefined
+        }
       />
 
       <FlowPickerSheet
@@ -465,6 +481,14 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
           workspaceId={workspaceId}
           conversationId={conversationId}
           inboxId={whatsappInbox.inboxId}
+        />
+      ) : null}
+
+      {FEATURES.appointments ? (
+        <AppointmentCalendarPickerSheet
+          sheetRef={appointmentPickerRef}
+          workspaceId={workspaceId}
+          conversationId={conversationId}
         />
       ) : null}
 
