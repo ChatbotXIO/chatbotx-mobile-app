@@ -190,7 +190,9 @@
     "windowHumanAgent": "Menneskelig agent · {{time}} tilbage",
     "windowClosedError": "Beskedvinduet er lukket. Vent på, at kontakten svarer.",
     "templateCarousel": "Karrusel",
-    "resend": "Send igen"
+    "resend": "Send igen",
+    "resendFailed": "Beskeden kunne ikke sendes igen. Prøv igen.",
+    "failedToSendReasonTapResend": "Kunne ikke sendes: {{reason}}. Tryk for at sende igen."
   },
   "contacts": {
     "title": "Kontakter",

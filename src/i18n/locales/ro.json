@@ -200,7 +200,9 @@
     "windowHumanAgent": "Agent uman · mai sunt {{time}}",
     "windowClosedError": "Fereastra de mesaje este închisă. Așteaptă răspunsul contactului.",
     "templateCarousel": "Carusel",
-    "resend": "Retrimite"
+    "resend": "Retrimite",
+    "resendFailed": "Mesajul nu a putut fi retrimis. Încearcă din nou.",
+    "failedToSendReasonTapResend": "Trimiterea a eșuat: {{reason}}. Atinge pentru a retrimite."
   },
   "contacts": {
     "title": "Contacte",

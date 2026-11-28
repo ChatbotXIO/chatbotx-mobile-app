@@ -190,7 +190,9 @@
     "windowHumanAgent": "موظف بشري · متبقي {{time}}",
     "windowClosedError": "نافذة المراسلة مغلقة. انتظر رد جهة الاتصال.",
     "templateCarousel": "شريط دوّار",
-    "resend": "إعادة الإرسال"
+    "resend": "إعادة الإرسال",
+    "resendFailed": "تعذّرت إعادة إرسال الرسالة. يُرجى المحاولة مرة أخرى.",
+    "failedToSendReasonTapResend": "فشل الإرسال: {{reason}}. اضغط لإعادة الإرسال."
   },
   "contacts": {
     "title": "جهات الاتصال",

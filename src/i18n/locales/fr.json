@@ -190,7 +190,9 @@
     "windowHumanAgent": "Agent humain · {{time}} restantes",
     "windowClosedError": "La fenêtre de messagerie est fermée. Attendez la réponse du contact.",
     "templateCarousel": "Carrousel",
-    "resend": "Renvoyer"
+    "resend": "Renvoyer",
+    "resendFailed": "Impossible de renvoyer le message. Veuillez réessayer.",
+    "failedToSendReasonTapResend": "Échec de l'envoi : {{reason}}. Touchez pour renvoyer."
   },
   "contacts": {
     "title": "Contacts",

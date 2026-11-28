@@ -200,7 +200,9 @@
     "windowHumanAgent": "İnsan temsilci · {{time}} kaldı",
     "windowClosedError": "Mesajlaşma penceresi kapandı. Kişinin yanıt vermesini bekleyin.",
     "templateCarousel": "Karusel",
-    "resend": "Yeniden gönder"
+    "resend": "Yeniden gönder",
+    "resendFailed": "Mesaj yeniden gönderilemedi. Lütfen tekrar deneyin.",
+    "failedToSendReasonTapResend": "Gönderilemedi: {{reason}}. Yeniden göndermek için dokunun."
   },
   "contacts": {
     "title": "Kişiler",

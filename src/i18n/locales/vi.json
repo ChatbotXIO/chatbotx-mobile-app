@@ -200,7 +200,9 @@
     "windowHumanAgent": "Nhân viên · còn {{time}}",
     "windowClosedError": "Cửa sổ nhắn tin đã đóng. Hãy chờ liên hệ phản hồi.",
     "templateCarousel": "Carousel",
-    "resend": "Gửi lại"
+    "resend": "Gửi lại",
+    "resendFailed": "Không thể gửi lại tin nhắn. Vui lòng thử lại.",
+    "failedToSendReasonTapResend": "Gửi thất bại: {{reason}}. Chạm để gửi lại."
   },
   "contacts": {
     "title": "Liên hệ",

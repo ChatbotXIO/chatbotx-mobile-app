@@ -200,7 +200,9 @@
     "windowHumanAgent": "人工客服 · 剩余 {{time}}",
     "windowClosedError": "消息窗口已关闭，请等待联系人回复。",
     "templateCarousel": "轮播",
-    "resend": "重新发送"
+    "resend": "重新发送",
+    "resendFailed": "无法重新发送消息，请重试。",
+    "failedToSendReasonTapResend": "发送失败：{{reason}}。点按以重新发送。"
   },
   "contacts": {
     "title": "联系人",

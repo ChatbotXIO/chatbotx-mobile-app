@@ -35,6 +35,9 @@ interface MessageListProps {
   onLoadOlder: () => void;
   onLongPressMessage: (message: Message) => void;
   onRetryMessage: (message: Message) => void;
+  /** Resends a server row the channel rejected (tap on the failed bubble). */
+  onResendMessage: (message: Message) => void;
+  isWindowClosed: boolean;
 }
 
 type ListRow =
@@ -109,6 +112,8 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
     onLoadOlder,
     onLongPressMessage,
     onRetryMessage,
+    onResendMessage,
+    isWindowClosed,
   },
   ref,
 ) {
@@ -213,7 +218,9 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
               messagesById={messagesById}
               contact={contact}
               onLongPress={() => onLongPressMessage(item.message)}
+              isWindowClosed={isWindowClosed}
               onRetry={() => onRetryMessage(item.message)}
+              onResend={() => onResendMessage(item.message)}
             />
           )
         }

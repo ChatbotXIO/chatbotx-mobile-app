@@ -41,7 +41,10 @@ interface MessageBubbleProps {
   /** Contact identity for the inbound avatar shown on the last bubble of a group. */
   contact?: { name: string; avatarUri?: string | null };
   onLongPress?: () => void;
+  /** Messaging window is closed; gates tap-to-resend on a server-failed row. */
+  isWindowClosed?: boolean;
   onRetry?: () => void;
+  onResend?: () => void;
 }
 
 /** senderType 'contact' is inbound (left); 'bot' gets its own violet-tinted variant; 'system' is a
@@ -63,6 +66,9 @@ function failedLabel(status: Extract<SendStatus, { status: 'failed' }>, t: TFunc
   if (!status.retryable && isWindowClosedSendError(status.errorText)) {
     return t('chat.windowClosedError');
   }
+  if (!status.retryable && status.resendable) {
+    return t('chat.failedToSendReasonTapResend', { reason: status.errorText });
+  }
   if (!status.retryable) return t('chat.failedToSendReason', { reason: status.errorText });
   if (status.errorKind === DELIVERY_FAILED_ERROR_KIND) return t('chat.deliveryFailedTapRetry');
   return describeApiErrorKind(status.errorKind, t) ?? t('chat.failedToSendTapRetry');
@@ -75,7 +81,9 @@ function MessageBubbleImpl({
   messagesById,
   contact,
   onLongPress,
+  isWindowClosed = false,
   onRetry,
+  onResend,
 }: MessageBubbleProps) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
@@ -103,11 +111,13 @@ function MessageBubbleImpl({
 
   const outbound = variant !== 'contact';
   const sendStatus: SendStatus | null = outbound
-    ? resolveSendStatus(message, isAwaitingDelivery)
+    ? resolveSendStatus(message, isAwaitingDelivery, isWindowClosed)
     : null;
   const isSending = sendStatus?.status === 'sending';
   const isFailed = sendStatus?.status === 'failed';
   const canRetry = sendStatus?.status === 'failed' && sendStatus.retryable;
+  const canResend =
+    sendStatus?.status === 'failed' && !sendStatus.retryable && sendStatus.resendable;
   // Local rows (in flight / failed) have no server-side actions yet.
   const isLocalRow = getOptimisticStatus(message) !== null;
   // Defensive: this component renders whatever is in the query cache, which realtime events also
@@ -183,7 +193,7 @@ function MessageBubbleImpl({
         accessible
         accessibilityLabel={accessibilityLabel}
         onLongPress={isLocalRow || isDeleted ? undefined : onLongPress}
-        onPress={canRetry ? onRetry : undefined}
+        onPress={canRetry ? onRetry : canResend ? onResend : undefined}
         style={[
           styles.bubble,
           cornerStyle,
@@ -302,6 +312,7 @@ export function messagesEqual(prev: MessageBubbleProps, next: MessageBubbleProps
     prev.message.deletedAt === next.message.deletedAt &&
     prev.position === next.position &&
     prev.showMeta === next.showMeta &&
+    prev.isWindowClosed === next.isWindowClosed &&
     prevOptimistic?.status === nextOptimistic?.status &&
     prevOptimistic?.errorKind === nextOptimistic?.errorKind &&
     prev.message.sendError === next.message.sendError &&

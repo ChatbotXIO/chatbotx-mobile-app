@@ -20,13 +20,26 @@ export function isWindowClosedSendError(error: string | null | undefined): boole
   );
 }
 
+/** True for a server row the channel rejected that the user may resend: not a local optimistic
+ * row, not deleted, and the messaging window is not closed. `sendError` is free text, never a
+ * code, so the live window state is the only reliable "can't succeed" signal. */
+export function canResendMessage(message: Message, isWindowClosed: boolean): boolean {
+  return (
+    !getOptimisticStatus(message) &&
+    Boolean(message.sendError) &&
+    !message.deletedAt &&
+    !isWindowClosed
+  );
+}
+
 export type SendStatus =
   | { status: 'sending' }
   | { status: 'sent' }
   /** `retryable`: a local row the user can tap to send again. A server row that carries
-   * `sendError` is not — re-posting it would leave the failed original in place next to the copy. */
+   * `sendError` is not retried by re-posting; it is resent in place via the resend route
+   * (`resendable`) — unless the messaging window is closed, when no free-form send can succeed. */
   | { status: 'failed'; retryable: true; errorKind?: string }
-  | { status: 'failed'; retryable: false; errorText: string };
+  | { status: 'failed'; retryable: false; errorText: string; resendable: boolean };
 
 /**
  * One outbound message's send state, in priority order:
@@ -35,18 +48,32 @@ export type SendStatus =
  * 3. a send still waiting for the channel's answer (`isAwaitingDelivery`) — sending;
  * 4. otherwise — sent.
  */
-export function resolveSendStatus(message: Message, isAwaitingDelivery: boolean): SendStatus {
+export function resolveSendStatus(
+  message: Message,
+  isAwaitingDelivery: boolean,
+  isWindowClosed = false,
+): SendStatus {
   const optimistic = getOptimisticStatus(message);
   if (optimistic?.status === 'pending') return { status: 'sending' };
   if (optimistic?.status === 'failed') {
     // Retrying can't succeed until the contact writes again, so the row is not retryable.
     if (optimistic.errorKind === MESSAGING_WINDOW_CLOSED_ERROR_KIND) {
-      return { status: 'failed', retryable: false, errorText: optimistic.errorKind };
+      return {
+        status: 'failed',
+        retryable: false,
+        errorText: optimistic.errorKind,
+        resendable: false,
+      };
     }
     return { status: 'failed', retryable: true, errorKind: optimistic.errorKind };
   }
   if (message.sendError) {
-    return { status: 'failed', retryable: false, errorText: message.sendError };
+    return {
+      status: 'failed',
+      retryable: false,
+      errorText: message.sendError,
+      resendable: canResendMessage(message, isWindowClosed),
+    };
   }
   if (isAwaitingDelivery) return { status: 'sending' };
   return { status: 'sent' };

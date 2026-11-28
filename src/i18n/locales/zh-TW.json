@@ -200,7 +200,9 @@
     "windowHumanAgent": "真人客服 · 剩餘 {{time}}",
     "windowClosedError": "訊息視窗已關閉，請等待聯絡人回覆。",
     "templateCarousel": "輪播",
-    "resend": "重新傳送"
+    "resend": "重新傳送",
+    "resendFailed": "無法重新傳送訊息，請再試一次。",
+    "failedToSendReasonTapResend": "傳送失敗：{{reason}}。點按以重新傳送。"
   },
   "contacts": {
     "title": "聯絡人",

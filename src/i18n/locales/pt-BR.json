@@ -200,7 +200,9 @@
     "windowHumanAgent": "Atendente humano · restam {{time}}",
     "windowClosedError": "A janela de mensagens está fechada. Aguarde o contato responder.",
     "templateCarousel": "Carrossel",
-    "resend": "Reenviar"
+    "resend": "Reenviar",
+    "resendFailed": "Não foi possível reenviar a mensagem. Tente novamente.",
+    "failedToSendReasonTapResend": "Falha ao enviar: {{reason}}. Toque para reenviar."
   },
   "contacts": {
     "title": "Contatos",

@@ -1,6 +1,7 @@
 import type { Message } from '@/features/chat/api/use-messages-infinite';
 
 import {
+  canResendMessage,
   DELIVERY_FAILED_ERROR_KIND,
   isWindowClosedSendError,
   resolveSendStatus,
@@ -49,6 +50,7 @@ describe('resolveSendStatus', () => {
       status: 'failed',
       retryable: false,
       errorText: 'Outside of allowed window',
+      resendable: true,
     });
   });
 });
@@ -74,6 +76,38 @@ describe('isWindowClosedSendError', () => {
         message({ __optimisticStatus: 'failed', __optimisticError: 'messagingWindowClosed' }),
         false,
       ),
-    ).toEqual({ status: 'failed', retryable: false, errorText: 'messagingWindowClosed' });
+    ).toEqual({
+      status: 'failed',
+      retryable: false,
+      errorText: 'messagingWindowClosed',
+      resendable: false,
+    });
+  });
+});
+
+describe('canResendMessage', () => {
+  const rejected = message({ sendError: 'Provider said no' });
+
+  it('is false for a server-failed row while the messaging window is closed', () => {
+    expect(canResendMessage(rejected, true)).toBe(false);
+    expect(resolveSendStatus(rejected, false, true)).toMatchObject({ resendable: false });
+  });
+
+  it('is true for a server-failed row when the window is not closed', () => {
+    expect(canResendMessage(rejected, false)).toBe(true);
+    expect(resolveSendStatus(rejected, false, false)).toMatchObject({ resendable: true });
+  });
+
+  it('is false for optimistic, deleted or error-free rows', () => {
+    const optimisticFailed = message({
+      sendError: 'x',
+      __optimisticStatus: 'failed',
+      __optimisticError: DELIVERY_FAILED_ERROR_KIND,
+    });
+    expect(canResendMessage(optimisticFailed, false)).toBe(false);
+    expect(canResendMessage(message({ sendError: 'x', deletedAt: '2026-01-01' }), false)).toBe(
+      false,
+    );
+    expect(canResendMessage(message(), false)).toBe(false);
   });
 });

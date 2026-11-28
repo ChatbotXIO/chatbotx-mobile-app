@@ -200,7 +200,9 @@
     "windowHumanAgent": "Menselijke medewerker · nog {{time}}",
     "windowClosedError": "Het berichtvenster is gesloten. Wacht tot het contact antwoordt.",
     "templateCarousel": "Carrousel",
-    "resend": "Opnieuw verzenden"
+    "resend": "Opnieuw verzenden",
+    "resendFailed": "Het bericht kon niet opnieuw worden verzonden. Probeer het opnieuw.",
+    "failedToSendReasonTapResend": "Verzenden mislukt: {{reason}}. Tik om opnieuw te verzenden."
   },
   "contacts": {
     "title": "Contacten",

@@ -190,7 +190,9 @@
     "windowHumanAgent": "Ihmisagentti · {{time}} jäljellä",
     "windowClosedError": "Viestiikkuna on suljettu. Odota, että yhteyshenkilö vastaa.",
     "templateCarousel": "Karuselli",
-    "resend": "Lähetä uudelleen"
+    "resend": "Lähetä uudelleen",
+    "resendFailed": "Viestin uudelleenlähetys epäonnistui. Yritä uudelleen.",
+    "failedToSendReasonTapResend": "Lähetys epäonnistui: {{reason}}. Napauta lähettääksesi uudelleen."
   },
   "contacts": {
     "title": "Yhteystiedot",

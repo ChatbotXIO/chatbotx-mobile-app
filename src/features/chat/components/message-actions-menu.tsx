@@ -6,10 +6,14 @@ import { ListItem } from '@/components/ui/list-item';
 import { Sheet } from '@/components/ui/sheet';
 import type { Message } from '@/features/chat/api/use-messages-infinite';
 
+import { canResendMessage } from '@/features/chat/lib/send-status';
+
 import { getOptimisticStatus } from './optimistic-message';
 
 interface MessageActionsMenuProps {
   message: Message | null;
+  /** The conversation's messaging window is closed — no free-form resend can succeed. */
+  isWindowClosed: boolean;
   onEdit: (message: Message) => void;
   onReply: (message: Message) => void;
   onDelete: (message: Message) => void;
@@ -31,7 +35,17 @@ interface MessageActionsMenuProps {
  * `attributes` — the mutation itself is idempotent either way. */
 export const MessageActionsMenu = forwardRef<BottomSheet, MessageActionsMenuProps>(
   function MessageActionsMenu(
-    { message, onEdit, onReply, onDelete, onLike, onHide, onEditAndResend, onResend },
+    {
+      message,
+      isWindowClosed,
+      onEdit,
+      onReply,
+      onDelete,
+      onLike,
+      onHide,
+      onEditAndResend,
+      onResend,
+    },
     ref,
   ) {
     const { t } = useTranslation();
@@ -47,7 +61,7 @@ export const MessageActionsMenu = forwardRef<BottomSheet, MessageActionsMenuProp
     const optimistic = getOptimisticStatus(message);
     const isFailed = optimistic?.status === 'failed';
     const canEdit = !isFailed && message.senderType !== 'contact' && message.contentType === 'text';
-    const canResend = !optimistic && Boolean(message.sendError) && !message.deletedAt;
+    const canResend = canResendMessage(message, isWindowClosed);
     const canReply = !isFailed && !message.deletedAt;
 
     return (

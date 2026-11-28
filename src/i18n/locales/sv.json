@@ -200,7 +200,9 @@
     "windowHumanAgent": "Mänsklig agent · {{time}} kvar",
     "windowClosedError": "Meddelandefönstret är stängt. Vänta på att kontakten svarar.",
     "templateCarousel": "Karusell",
-    "resend": "Skicka igen"
+    "resend": "Skicka igen",
+    "resendFailed": "Meddelandet kunde inte skickas igen. Försök igen.",
+    "failedToSendReasonTapResend": "Det gick inte att skicka: {{reason}}. Tryck för att skicka igen."
   },
   "contacts": {
     "title": "Kontakter",

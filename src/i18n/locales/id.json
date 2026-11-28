@@ -190,7 +190,9 @@
     "windowHumanAgent": "Agen manusia · sisa {{time}}",
     "windowClosedError": "Jendela pesan sudah ditutup. Tunggu kontak membalas.",
     "templateCarousel": "Karusel",
-    "resend": "Kirim ulang"
+    "resend": "Kirim ulang",
+    "resendFailed": "Tidak dapat mengirim ulang pesan. Silakan coba lagi.",
+    "failedToSendReasonTapResend": "Gagal mengirim: {{reason}}. Ketuk untuk kirim ulang."
   },
   "contacts": {
     "title": "Kontak",

@@ -200,7 +200,9 @@
     "windowHumanAgent": "Operatore umano · {{time}} rimasti",
     "windowClosedError": "La finestra di messaggistica è chiusa. Attendi la risposta del contatto.",
     "templateCarousel": "Carosello",
-    "resend": "Reinvia"
+    "resend": "Reinvia",
+    "resendFailed": "Impossibile inviare di nuovo il messaggio. Riprova.",
+    "failedToSendReasonTapResend": "Invio non riuscito: {{reason}}. Tocca per inviare di nuovo."
   },
   "contacts": {
     "title": "Contatti",

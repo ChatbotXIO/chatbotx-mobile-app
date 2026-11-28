@@ -77,6 +77,8 @@ describe('MessageList', () => {
         onLoadOlder={jest.fn()}
         onLongPressMessage={jest.fn()}
         onRetryMessage={jest.fn()}
+        onResendMessage={jest.fn()}
+        isWindowClosed={false}
       />,
     );
 
