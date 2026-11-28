@@ -1,23 +1,31 @@
-/** Parsed shape of a button-template / carousel message. `contentAttributes` is a loose JSON-value
- * union in the generated schema, so everything here is parsed defensively — anything that doesn't
- * look like a template yields `null` and the bubble falls back to its plain text. */
+/** Parsed shape of a button-template / carousel message. The server stores these as
+ * `contentAttributes = { type: 'template', payload: { templateType, buttons?, cards? } }` (written
+ * by flow steps and quick replies on every channel). The step's text lives in `message.text`, not
+ * in the payload. `contentAttributes` is a loose JSON-value union in the generated schema, so
+ * everything here is parsed defensively — anything that doesn't look like a template yields `null`
+ * and the bubble falls back to its plain text. */
 
-export type TemplateButton =
-  | { kind: 'url'; title: string; url: string }
-  | { kind: 'phone'; title: string; phone: string }
-  | { kind: 'copy-code'; title: string; code: string }
-  | { kind: 'postback'; title: string };
+export type TemplateButton = { id: string; label: string } & (
+  | { kind: 'url'; url: string }
+  | { kind: 'phone'; phoneNumber: string }
+  | { kind: 'copy'; text: string }
+  | { kind: 'postback' }
+);
 
 export interface TemplateCard {
-  title: string | null;
+  id: string;
+  title: string;
   subtitle: string | null;
   imageUrl: string | null;
   buttons: TemplateButton[];
 }
 
 export type ParsedTemplate =
-  | { kind: 'button'; text: string | null; buttons: TemplateButton[] }
-  | { kind: 'carousel'; cards: TemplateCard[] };
+  { kind: 'button'; buttons: TemplateButton[] } | { kind: 'carousel'; cards: TemplateCard[] };
+
+/** Only E.164-style numbers become `tel:` links; anything else is shown as an inert button, the
+ * same rule the web inbox applies. */
+const TEL_NUMBER = /^\+\d+$/;
 
 type JsonRecord = Record<string, unknown>;
 
@@ -29,26 +37,32 @@ function str(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value : null;
 }
 
-export function parseButton(raw: unknown): TemplateButton | null {
+function parseButton(raw: unknown): TemplateButton | null {
   if (!isRecord(raw)) return null;
-  const title = str(raw.title) ?? str(raw.text) ?? str(raw.label);
-  if (!title) return null;
-  const type = str(raw.type);
-  const url = str(raw.url);
-  const phone = str(raw.phone) ?? str(raw.phoneNumber) ?? str(raw.payload);
-  const code = str(raw.code) ?? str(raw.copyCode) ?? str(raw.payload);
+  const id = str(raw.id);
+  const label = str(raw.label);
+  if (!id || !label) return null;
+  const base = { id, label };
 
-  if (type === 'url' || type === 'web_url') {
-    return url ? { kind: 'url', title, url } : null;
+  switch (raw.buttonType) {
+    case 'url': {
+      const url = str(raw.url);
+      return url ? { ...base, kind: 'url', url } : null;
+    }
+    case 'phoneNumber': {
+      const phoneNumber = str(raw.phoneNumber);
+      return phoneNumber && TEL_NUMBER.test(phoneNumber)
+        ? { ...base, kind: 'phone', phoneNumber }
+        : { ...base, kind: 'postback' };
+    }
+    case 'copyText': {
+      const text = str(raw.copyText);
+      return text ? { ...base, kind: 'copy', text } : null;
+    }
+    default:
+      // Postbacks (and unknown types) are shown but not actionable on the agent side.
+      return { ...base, kind: 'postback' };
   }
-  if (type === 'phone' || type === 'phone_number') {
-    return phone ? { kind: 'phone', title, phone } : null;
-  }
-  if (type === 'copy-code' || type === 'copy_code') {
-    return code ? { kind: 'copy-code', title, code } : null;
-  }
-  // Postbacks (and unknown types) are shown but not actionable on the agent side.
-  return { kind: 'postback', title };
 }
 
 function parseButtons(raw: unknown): TemplateButton[] {
@@ -58,27 +72,37 @@ function parseButtons(raw: unknown): TemplateButton[] {
 
 function parseCard(raw: unknown): TemplateCard | null {
   if (!isRecord(raw)) return null;
-  const card: TemplateCard = {
-    title: str(raw.title),
+  const id = str(raw.id);
+  if (!id) return null;
+  const title = str(raw.title);
+  const imageUrl = str(raw.imageUrl);
+  if (!title && !imageUrl) return null;
+  return {
+    id,
+    title: title ?? '',
     subtitle: str(raw.subtitle),
-    imageUrl: str(raw.imageUrl) ?? str(raw.image_url) ?? str(raw.image),
+    imageUrl,
     buttons: parseButtons(raw.buttons),
   };
-  return card.title || card.subtitle || card.imageUrl || card.buttons.length > 0 ? card : null;
 }
 
 export function parseTemplate(contentAttributes: unknown): ParsedTemplate | null {
   if (!isRecord(contentAttributes) || contentAttributes.type !== 'template') return null;
-  const templateType = str(contentAttributes.templateType);
+  const payload = contentAttributes.payload;
+  if (!isRecord(payload)) return null;
 
-  if (templateType === 'carousel' || Array.isArray(contentAttributes.cards)) {
-    const cards = Array.isArray(contentAttributes.cards)
-      ? contentAttributes.cards.flatMap((item) => parseCard(item) ?? [])
-      : [];
-    return cards.length > 0 ? { kind: 'carousel', cards } : null;
+  switch (payload.templateType) {
+    case 'button': {
+      const buttons = parseButtons(payload.buttons);
+      return buttons.length > 0 ? { kind: 'button', buttons } : null;
+    }
+    case 'carousel': {
+      const cards = Array.isArray(payload.cards)
+        ? payload.cards.flatMap((item) => parseCard(item) ?? [])
+        : [];
+      return cards.length > 0 ? { kind: 'carousel', cards } : null;
+    }
+    default:
+      return null;
   }
-
-  const buttons = parseButtons(contentAttributes.buttons);
-  if (buttons.length === 0) return null;
-  return { kind: 'button', text: str(contentAttributes.text), buttons };
 }
