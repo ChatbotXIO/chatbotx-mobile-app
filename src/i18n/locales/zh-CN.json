@@ -202,7 +202,12 @@
     "templateCarousel": "轮播",
     "resend": "重新发送",
     "resendFailed": "无法重新发送消息，请重试。",
-    "failedToSendReasonTapResend": "发送失败：{{reason}}。点按以重新发送。"
+    "failedToSendReasonTapResend": "发送失败：{{reason}}。点按以重新发送。",
+    "templateSent": "模板已发送",
+    "whatsappTemplates": "WhatsApp 模板",
+    "templateUnsupported": "此模板需要应用暂时无法填写的值。",
+    "noWhatsappTemplates": "没有已审核的模板",
+    "sendWhatsappTemplate": "发送 WhatsApp 模板"
   },
   "contacts": {
     "title": "联系人",

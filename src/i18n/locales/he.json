@@ -192,7 +192,12 @@
     "templateCarousel": "קרוסלה",
     "resend": "שלח שוב",
     "resendFailed": "לא ניתן היה לשלוח את ההודעה מחדש. נסו שוב.",
-    "failedToSendReasonTapResend": "השליחה נכשלה: {{reason}}. הקישו לשליחה מחדש."
+    "failedToSendReasonTapResend": "השליחה נכשלה: {{reason}}. הקישו לשליחה מחדש.",
+    "templateSent": "התבנית נשלחה",
+    "whatsappTemplates": "תבניות WhatsApp",
+    "templateUnsupported": "התבנית דורשת ערכים שהאפליקציה עדיין לא יכולה למלא.",
+    "noWhatsappTemplates": "אין תבניות מאושרות",
+    "sendWhatsappTemplate": "שלח תבנית WhatsApp"
   },
   "contacts": {
     "title": "אנשי קשר",

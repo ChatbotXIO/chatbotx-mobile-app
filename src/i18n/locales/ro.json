@@ -202,7 +202,12 @@
     "templateCarousel": "Carusel",
     "resend": "Retrimite",
     "resendFailed": "Mesajul nu a putut fi retrimis. Încearcă din nou.",
-    "failedToSendReasonTapResend": "Trimiterea a eșuat: {{reason}}. Atinge pentru a retrimite."
+    "failedToSendReasonTapResend": "Trimiterea a eșuat: {{reason}}. Atinge pentru a retrimite.",
+    "templateSent": "Șablon trimis",
+    "whatsappTemplates": "Șabloane WhatsApp",
+    "templateUnsupported": "Acest șablon cere valori pe care aplicația nu le poate completa încă.",
+    "noWhatsappTemplates": "Niciun șablon aprobat",
+    "sendWhatsappTemplate": "Trimite șablon WhatsApp"
   },
   "contacts": {
     "title": "Contacte",

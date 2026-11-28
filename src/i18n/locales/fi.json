@@ -192,7 +192,12 @@
     "templateCarousel": "Karuselli",
     "resend": "Lähetä uudelleen",
     "resendFailed": "Viestin uudelleenlähetys epäonnistui. Yritä uudelleen.",
-    "failedToSendReasonTapResend": "Lähetys epäonnistui: {{reason}}. Napauta lähettääksesi uudelleen."
+    "failedToSendReasonTapResend": "Lähetys epäonnistui: {{reason}}. Napauta lähettääksesi uudelleen.",
+    "templateSent": "Pohja lähetetty",
+    "whatsappTemplates": "WhatsApp-pohjat",
+    "templateUnsupported": "Tämä pohja vaatii arvoja, joita sovellus ei vielä osaa täyttää.",
+    "noWhatsappTemplates": "Ei hyväksyttyjä pohjia",
+    "sendWhatsappTemplate": "Lähetä WhatsApp-pohja"
   },
   "contacts": {
     "title": "Yhteystiedot",

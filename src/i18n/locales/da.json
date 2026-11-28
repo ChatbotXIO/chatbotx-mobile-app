@@ -192,7 +192,12 @@
     "templateCarousel": "Karrusel",
     "resend": "Send igen",
     "resendFailed": "Beskeden kunne ikke sendes igen. Prøv igen.",
-    "failedToSendReasonTapResend": "Kunne ikke sendes: {{reason}}. Tryk for at sende igen."
+    "failedToSendReasonTapResend": "Kunne ikke sendes: {{reason}}. Tryk for at sende igen.",
+    "templateSent": "Skabelon sendt",
+    "whatsappTemplates": "WhatsApp-skabeloner",
+    "templateUnsupported": "Denne skabelon kræver værdier, som appen endnu ikke kan udfylde.",
+    "noWhatsappTemplates": "Ingen godkendte skabeloner",
+    "sendWhatsappTemplate": "Send WhatsApp-skabelon"
   },
   "contacts": {
     "title": "Kontakter",

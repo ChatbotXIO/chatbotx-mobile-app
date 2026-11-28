@@ -27,6 +27,7 @@ import {
   pickFromLibrary,
 } from '@/features/chat/lib/pick-attachments';
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
+import { WhatsappTemplateSheet } from '@/features/whatsapp-templates/components/whatsapp-template-sheet';
 import { SequencePickerSheet } from '@/features/sequences/components/sequence-picker-sheet';
 import { triggerHaptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/use-theme';
@@ -71,6 +72,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
   const savedRepliesRef = useRef<BottomSheetModal>(null);
   const flowPickerRef = useRef<BottomSheetModal>(null);
   const sequencePickerRef = useRef<BottomSheetModal>(null);
+  const whatsappTemplateRef = useRef<BottomSheetModal>(null);
 
   // Same query key as the chat header's, so this is a cache hit rather than a second request.
   // Also supplies `contactId` for the send-sequence entry and the messaging window.
@@ -223,6 +225,13 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
     flowPickerRef.current?.present();
   }
 
+  const whatsappInbox = conversation?.contactInboxes?.find((inbox) => inbox.channel === 'whatsapp');
+
+  function handleOpenWhatsappTemplates() {
+    Keyboard.dismiss();
+    whatsappTemplateRef.current?.present();
+  }
+
   function handleOpenSendSequence() {
     Keyboard.dismiss();
     actionsSheetRef.current?.dismiss();
@@ -323,7 +332,11 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
       ) : null}
 
       {messagingWindow.kind === 'closed' ? (
-        <WindowClosedBar channel={messagingWindow.channel} onSendFlow={handleOpenFlowPicker} />
+        <WindowClosedBar
+          channel={messagingWindow.channel}
+          onSendFlow={handleOpenFlowPicker}
+          onSendTemplate={whatsappInbox ? handleOpenWhatsappTemplates : undefined}
+        />
       ) : (
         <View
           style={[
@@ -442,6 +455,15 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
           savedRepliesRef.current?.dismiss();
         }}
       />
+
+      {whatsappInbox ? (
+        <WhatsappTemplateSheet
+          sheetRef={whatsappTemplateRef}
+          workspaceId={workspaceId}
+          conversationId={conversationId}
+          inboxId={whatsappInbox.inboxId}
+        />
+      ) : null}
 
       {conversation?.contactId ? (
         <SequencePickerSheet

@@ -202,7 +202,12 @@
     "templateCarousel": "Carousel",
     "resend": "Resend",
     "resendFailed": "Couldn't resend the message. Please try again.",
-    "failedToSendReasonTapResend": "Failed to send: {{reason}}. Tap to resend."
+    "failedToSendReasonTapResend": "Failed to send: {{reason}}. Tap to resend.",
+    "templateSent": "Template sent",
+    "whatsappTemplates": "WhatsApp templates",
+    "templateUnsupported": "This template needs values the app can't fill yet.",
+    "noWhatsappTemplates": "No approved templates",
+    "sendWhatsappTemplate": "Send WhatsApp template"
   },
   "contacts": {
     "title": "Contacts",
