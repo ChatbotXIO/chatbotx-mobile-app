@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { confirmDestructive } from '@/lib/confirm-destructive';
+import { useConversationDetail } from '@/features/conversations/api/use-conversation-detail';
 import { describeApiError } from '@/lib/describe-api-error';
 import { useTheme } from '@/theme/use-theme';
 
@@ -82,6 +83,9 @@ export function AppointmentsTab({ workspaceId, contactId, conversationId }: Appo
 
   const { data, isLoading, error, refetch } = useContactAppointments(workspaceId, contactId, tab);
   const cancel = useCancelAppointment(workspaceId ?? '');
+  // Cache hit on the conversation route; same "primary inbox" rule as the composer.
+  const conversation = useConversationDetail(workspaceId, conversationId);
+  const inboxId = conversation.data?.contactInboxes?.[0]?.inboxId ?? null;
 
   function handleCancel(appointment: AppointmentItem) {
     confirmDestructive({
@@ -135,6 +139,7 @@ export function AppointmentsTab({ workspaceId, contactId, conversationId }: Appo
           workspaceId={workspaceId}
           contactId={contactId}
           conversationId={conversationId}
+          inboxId={inboxId}
         />
       ) : null}
     </View>

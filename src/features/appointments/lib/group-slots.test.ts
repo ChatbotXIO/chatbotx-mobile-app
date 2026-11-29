@@ -1,4 +1,9 @@
-import { availabilityRange, groupSlotsByDay, isValidTimeZone, toDateKey } from './group-slots';
+import {
+  availabilityRange,
+  formatSlotDateTime,
+  groupSlotsByDay,
+  isValidTimeZone,
+} from './group-slots';
 
 const slot = (startAt: string) => ({ startAt, endAt: startAt });
 
@@ -46,9 +51,9 @@ describe('groupSlotsByDay', () => {
   });
 });
 
-describe('toDateKey / isValidTimeZone', () => {
-  it('resolves the date in the zone', () => {
-    expect(toDateKey('2026-01-01T23:30:00Z', 'Asia/Tokyo')).toBe('2026-01-02');
+describe('isValidTimeZone / formatSlotDateTime', () => {
+  it('does not throw for an unknown zone', () => {
+    expect(() => formatSlotDateTime('2026-01-01T00:00:00Z', 'Not/AZone', 'en')).not.toThrow();
   });
   it('validates IANA names', () => {
     expect(isValidTimeZone('Asia/Ho_Chi_Minh')).toBe(true);

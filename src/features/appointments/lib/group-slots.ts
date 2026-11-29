@@ -33,11 +33,6 @@ export function isValidTimeZone(timeZone: string): boolean {
   }
 }
 
-/** `YYYY-MM-DD` of the instant as seen in `timeZone`. */
-export function toDateKey(iso: string, timeZone: string): string {
-  return datePartsFormatter(timeZone).format(new Date(iso));
-}
-
 export function groupSlotsByDay(slots: readonly Slot[], timeZone: string): SlotDay[] {
   const formatter = datePartsFormatter(timeZone);
   const byDay = new Map<string, Slot[]>();
@@ -61,12 +56,24 @@ export function formatSlotTime(iso: string, timeZone: string, locale?: string): 
   }).format(new Date(iso));
 }
 
+/** Falls back to the device zone when the server sends a zone this runtime doesn't know. */
 export function formatSlotDateTime(iso: string, timeZone: string, locale?: string): string {
   return new Intl.DateTimeFormat(locale, {
-    timeZone,
+    timeZone: isValidTimeZone(timeZone) ? timeZone : undefined,
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(iso));
+}
+
+/** `YYYY-MM-DD` → localized weekday + day, built from the key's own calendar date (UTC noon keeps
+ * it from drifting across a day boundary in the viewer's zone). */
+export function formatDayLabel(dateKey: string, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date(`${dateKey}T12:00:00Z`));
 }
 
 /** Availability window `[today, today + days]` as `YYYY-MM-DD` in `timeZone`, clamped to the

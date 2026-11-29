@@ -21,6 +21,7 @@ import { useAppointmentCalendars } from '../api/use-appointment-calendars';
 import { useBookAppointment } from '../api/use-book-appointment';
 import { useCalendarAvailability } from '../api/use-calendar-availability';
 import {
+  formatDayLabel,
   formatSlotDateTime,
   formatSlotTime,
   groupSlotsByDay,
@@ -32,8 +33,10 @@ interface CreateAppointmentSheetProps {
   sheetRef: RefObject<BottomSheetModal | null>;
   workspaceId: string;
   contactId: string;
-  /** Without a conversation the booking is created silently — the customer isn't notified. */
+  /** The customer is only notified when both the conversation and its inbox are known; otherwise
+   * the booking is created silently. */
   conversationId: string | null;
+  inboxId: string | null;
 }
 
 function deviceTimeZone(): string | null {
@@ -47,6 +50,7 @@ export function CreateAppointmentSheet({
   workspaceId,
   contactId,
   conversationId,
+  inboxId,
 }: CreateAppointmentSheetProps) {
   const { t, i18n } = useTranslation();
   const { spacing } = useTheme();
@@ -58,11 +62,13 @@ export function CreateAppointmentSheet({
   const [slot, setSlot] = useState<Slot | null>(null);
 
   const calendars = useAppointmentCalendars(workspaceId);
-  const { calendar, slots } = useCalendarAvailability(workspaceId, calendarId, contactId);
+  const calendarTimezone = calendars.data?.find((item) => item.id === calendarId)?.timezone ?? null;
+  const slots = useCalendarAvailability(workspaceId, calendarId, calendarTimezone, contactId);
   const book = useBookAppointment(workspaceId);
+  const notifiesCustomer = conversationId !== null && inboxId !== null;
 
   const device = deviceTimeZone();
-  const calendarZone = calendar?.timezone ?? 'UTC';
+  const calendarZone = calendarTimezone ?? 'UTC';
   const zone = timezoneChoice === 'device' && device ? device : calendarZone;
 
   const days = useMemo(() => groupSlotsByDay(slots.data ?? [], zone), [slots.data, zone]);
@@ -94,7 +100,7 @@ export function CreateAppointmentSheet({
       {
         calendarId,
         contactId,
-        conversationId,
+        ...(notifiesCustomer ? { conversationId, inboxId } : {}),
         startAt: slot.startAt,
         inviteeTimezone: zone,
       },
@@ -106,8 +112,8 @@ export function CreateAppointmentSheet({
         onError: () => {
           // Slot taken / availability changed / contact double-booked: the list on screen is stale.
           setSlot(null);
+          // The mutation hook already refetches availability.
           showToast({ message: t('appointments.slotUnavailable'), tone: 'danger' });
-          void slots.refetch();
         },
       },
     );
@@ -122,7 +128,7 @@ export function CreateAppointmentSheet({
         onClose={() => sheetRef.current?.dismiss()}
       />
       <BottomSheetScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
-        {!conversationId ? (
+        {!notifiesCustomer ? (
           <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
             <ErrorBanner message={t('appointments.noConversationNotice')} tone="warning" />
           </View>
@@ -173,7 +179,7 @@ export function CreateAppointmentSheet({
             </View>
 
             <SectionHeader title={t('appointments.stepDay')} />
-            {slots.isLoading || slots.isFetching ? (
+            {slots.isLoading || (slots.isFetching && !slots.data) ? (
               <View style={{ paddingHorizontal: spacing.md }}>
                 <Skeleton height={36} />
               </View>
@@ -245,15 +251,4 @@ export function CreateAppointmentSheet({
 
 function rowStyle(spacing: { md: number; xs: number }) {
   return { flexDirection: 'row' as const, gap: spacing.xs, paddingHorizontal: spacing.md };
-}
-
-/** `YYYY-MM-DD` → localized weekday + day, built from the key's own calendar date (UTC noon keeps
- * it from drifting across a day boundary in the viewer's zone). */
-function formatDayLabel(dateKey: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(`${dateKey}T12:00:00Z`));
 }

@@ -39,10 +39,13 @@ describe('useCreateBookingLink', () => {
     act(() => result.current.mutate({ calendarId: 'cal-1', send: true }));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockPost).toHaveBeenCalledWith('/v1/conversations/{id}/appointment-booking-link', {
-      params: { path: { id: 'conv-1' } },
-      body: { calendarId: 'cal-1', send: true },
-    });
+    expect(mockPost).toHaveBeenCalledWith(
+      '/v1/conversations/{conversationId}/appointment-booking-link',
+      {
+        params: { path: { conversationId: 'conv-1' } },
+        body: { calendarId: 'cal-1', send: true },
+      },
+    );
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: queryKeys.ws.conversations.detail('ws-1', 'conv-1'),
     });

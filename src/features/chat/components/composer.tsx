@@ -239,6 +239,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
   // WhatsApp banner.
   const primaryInbox = conversation?.contactInboxes?.[0];
   const whatsappInbox = primaryInbox?.channel === 'whatsapp' ? primaryInbox : undefined;
+  const canBookAppointment = FEATURES.appointments && channelSupportsButtons(primaryInbox?.channel);
 
   function handleOpenWhatsappTemplates() {
     Keyboard.dismiss();
@@ -451,12 +452,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         // is off — flipping the flag in src/config/features.ts is the only thing left to do once
         // the backend route ships.
         onSendSequence={conversation?.contactId ? handleOpenSendSequence : undefined}
-        onBookAppointment={
-          FEATURES.appointments &&
-          channelSupportsButtons(conversation?.contactInboxes?.[0]?.channel)
-            ? handleOpenAppointmentPicker
-            : undefined
-        }
+        onBookAppointment={canBookAppointment ? handleOpenAppointmentPicker : undefined}
       />
 
       <FlowPickerSheet
@@ -484,7 +480,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         />
       ) : null}
 
-      {FEATURES.appointments ? (
+      {canBookAppointment ? (
         <AppointmentCalendarPickerSheet
           sheetRef={appointmentPickerRef}
           workspaceId={workspaceId}

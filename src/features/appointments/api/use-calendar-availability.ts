@@ -6,31 +6,19 @@ import { queryKeys } from '@/api/query-keys';
 
 import { availabilityRange } from '../lib/group-slots';
 
-/** Calendar detail (for `timezone`, which the availability response doesn't carry) plus bookable
- * slots for the next 90 days. */
+/** Bookable slots for the next 90 days. `timezone` is the calendar's own zone (from the calendar
+ * list), which fixes the day boundaries of the requested range. */
 export function useCalendarAvailability(
   workspaceId: string,
   calendarId: string | null,
+  timezone: string | null,
   contactId: string,
 ) {
-  const detail = useQuery({
-    queryKey: queryKeys.ws.appointmentCalendars.detail(workspaceId, calendarId ?? ''),
-    enabled: calendarId !== null,
-    queryFn: async () => {
-      const { data, error } = await apiClient.GET('/v1/appointment-calendars/{id}', {
-        params: { path: { id: calendarId ?? '' } },
-      });
-      if (error) throw new ApiError(error);
-      return data;
-    },
-  });
-
-  const timezone = detail.data?.timezone;
-  const slots = useQuery({
+  return useQuery({
     queryKey: queryKeys.ws.appointmentCalendars.availability(workspaceId, calendarId ?? '', {
       contactId,
     }),
-    enabled: calendarId !== null && timezone !== undefined,
+    enabled: calendarId !== null && timezone !== null,
     // Slots go stale quickly (other bookings, calendar edits); always refetch on mount.
     staleTime: 0,
     queryFn: async () => {
@@ -42,6 +30,4 @@ export function useCalendarAvailability(
       return data.slots;
     },
   });
-
-  return { calendar: detail.data, detail, slots };
 }

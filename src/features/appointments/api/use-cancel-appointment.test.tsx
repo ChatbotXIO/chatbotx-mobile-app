@@ -47,6 +47,7 @@ describe('useBookAppointment', () => {
     calendarId: 'cal-1',
     contactId: 'c-1',
     conversationId: 'conv-1',
+    inboxId: 'inbox-1',
     startAt: '2026-12-01T03:00:00.000Z',
     inviteeTimezone: 'Asia/Ho_Chi_Minh',
   };
@@ -59,7 +60,9 @@ describe('useBookAppointment', () => {
     act(() => result.current.mutate(input));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(mockPost).toHaveBeenCalledWith('/v1/appointments', { body: input });
+    expect(mockPost).toHaveBeenCalledWith('/v1/appointments', {
+      body: expect.objectContaining({ conversationId: 'conv-1', inboxId: 'inbox-1' }),
+    });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.ws.appointments.all('ws-1') });
     queryClient.clear();
   });

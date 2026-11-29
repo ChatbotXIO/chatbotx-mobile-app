@@ -51,8 +51,6 @@ export const queryKeys = {
     },
     appointmentCalendars: {
       list: (workspaceId: string) => ['ws', workspaceId, 'appointment-calendars', 'list'] as const,
-      detail: (workspaceId: string, calendarId: string) =>
-        ['ws', workspaceId, 'appointment-calendars', 'detail', calendarId] as const,
       availability: (workspaceId: string, calendarId: string, range: Record<string, unknown>) =>
         ['ws', workspaceId, 'appointment-calendars', 'availability', calendarId, range] as const,
     },
