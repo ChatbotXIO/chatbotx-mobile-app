@@ -45,6 +45,21 @@ function setup(notes: ContactNote[] = []) {
 }
 
 describe('useContactNoteMutations', () => {
+  it('creates a note when the cached detail has no contactNotes array', async () => {
+    const created = fakeNote('n-1', 'hello');
+    mocks.POST.mockResolvedValue({ data: created, error: undefined });
+    const { queryClient, cachedNotes, Wrapper } = setup();
+    queryClient.setQueryData(detailKey, { id: 'c-1' } as unknown as ContactDetail);
+    const { result } = await renderHook(() => useContactNoteMutations('ws-1', 'c-1'), {
+      wrapper: Wrapper,
+    });
+
+    act(() => result.current.create.mutate('hello'));
+
+    await waitFor(() => expect(result.current.create.isSuccess).toBe(true));
+    expect(cachedNotes()).toEqual([created]);
+  });
+
   it('creates a note and prepends it to the cache without refetching', async () => {
     const created = fakeNote('n-2', 'hello');
     mocks.POST.mockResolvedValue({ data: created, error: undefined });

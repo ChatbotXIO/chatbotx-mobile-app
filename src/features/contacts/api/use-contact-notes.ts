@@ -20,7 +20,7 @@ function patchNotes(
   fn: (notes: ContactNote[]) => ContactNote[],
 ) {
   queryClient.setQueryData<ContactDetail>(detailKey, (previous) =>
-    previous ? { ...previous, contactNotes: fn(previous.contactNotes) } : previous,
+    previous ? { ...previous, contactNotes: fn(previous.contactNotes ?? []) } : previous,
   );
 }
 
