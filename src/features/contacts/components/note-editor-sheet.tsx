@@ -15,6 +15,8 @@ interface NoteEditorSheetProps {
   /** Whether an existing note is being edited (vs. a new one created). */
   isEditing: boolean;
   text: string;
+  /** Original note text; saving is disabled while the text is unchanged from it. */
+  initialText: string;
   onChangeText: (text: string) => void;
   isSaving: boolean;
   error: string | null;
@@ -26,6 +28,7 @@ export function NoteEditorSheet({
   sheetRef,
   isEditing,
   text,
+  initialText,
   onChangeText,
   isSaving,
   error,
@@ -33,7 +36,7 @@ export function NoteEditorSheet({
   onDismiss,
 }: NoteEditorSheetProps) {
   const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const trimmed = text.trim();
 
   return (
@@ -53,18 +56,18 @@ export function NoteEditorSheet({
           placeholder={t('contacts.notePlaceholder')}
           placeholderTextColor={colors.textSecondary}
           style={{
-            minHeight: 120,
+            minHeight: spacing.xxl * 3,
             borderWidth: 1,
             borderColor: colors.borderSubtle,
-            borderRadius: 8,
-            padding: 12,
+            borderRadius: radius.sm,
+            padding: spacing.md,
             color: colors.textPrimary,
             textAlignVertical: 'top',
           }}
         />
         <Button
           label={t('common.save')}
-          disabled={trimmed.length === 0}
+          disabled={trimmed.length === 0 || trimmed === initialText.trim()}
           loading={isSaving}
           onPress={() => onSave(trimmed)}
         />

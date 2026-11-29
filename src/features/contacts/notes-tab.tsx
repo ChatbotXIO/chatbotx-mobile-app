@@ -4,19 +4,21 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { IconButton } from '@/components/ui/icon-button';
+import { RelativeTime } from '@/components/ui/relative-time';
+import { Card } from '@/components/ui/surface';
+import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
-import { useContactNoteMutations } from '@/features/contacts/api/use-contact-notes';
+import type { ContactDetail } from '@/features/contacts/api/use-contact-detail';
+import {
+  useContactNoteMutations,
+  type ContactNote,
+} from '@/features/contacts/api/use-contact-notes';
 import { NoteEditorSheet } from '@/features/contacts/components/note-editor-sheet';
+import { useWorkspaceMembersList } from '@/features/permissions/use-permissions';
 import { confirmDestructive } from '@/lib/confirm-destructive';
 import { describeApiError } from '@/lib/describe-api-error';
-
-import { Card } from '@/components/ui/surface';
-import { EmptyState } from '@/components/ui/empty-state';
-import { RelativeTime } from '@/components/ui/relative-time';
-import { Text } from '@/components/ui/text';
-import type { ContactDetail } from '@/features/contacts/api/use-contact-detail';
-import { useWorkspaceMembersList } from '@/features/permissions/use-permissions';
 import { useTheme } from '@/theme/use-theme';
 
 interface NotesTabProps {
@@ -24,7 +26,7 @@ interface NotesTabProps {
   workspaceId: string | null;
 }
 
-/** Add / edit / delete — `contactNotes` (`{ id, text, createdAt, createdById }`) is embedded on the
+/** Add / edit / delete — `contactNotes` (see `ContactNote`) is embedded on the
  * contact-detail response, so no separate fetch is needed. Author name is resolved by matching
  * `createdById` against the workspace members list (shared with assignment-sheet's query), with a
  * generic fallback label for notes whose author is no longer a member or wasn't found. */
@@ -34,13 +36,17 @@ export function NotesTab({ contact, workspaceId }: NotesTabProps) {
   const { data: members } = useWorkspaceMembersList(workspaceId ?? '');
   const showToast = useToast();
   const editorRef = useRef<BottomSheetModal>(null);
-  const [editing, setEditing] = useState<{ id: string | null; text: string } | null>(null);
+  const [editing, setEditing] = useState<{
+    id: string | null;
+    text: string;
+    initialText: string;
+  } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { create, update, remove } = useContactNoteMutations(workspaceId ?? '', contact.id);
 
-  function openEditor(note: { id: string; text: string } | null) {
+  function openEditor(note: ContactNote | null) {
     setSaveError(null);
-    setEditing({ id: note?.id ?? null, text: note?.text ?? '' });
+    setEditing({ id: note?.id ?? null, text: note?.text ?? '', initialText: note?.text ?? '' });
     editorRef.current?.present();
   }
 
@@ -110,6 +116,7 @@ export function NotesTab({ contact, workspaceId }: NotesTabProps) {
                   icon="x"
                   size="sm"
                   variant="ghost"
+                  disabled={remove.isPending && remove.variables === note.id}
                   onPress={() => handleDelete(note.id)}
                 />
               </>
@@ -124,7 +131,15 @@ export function NotesTab({ contact, workspaceId }: NotesTabProps) {
         sheetRef={editorRef}
         isEditing={Boolean(editing?.id)}
         text={editing?.text ?? ''}
-        onChangeText={(text) => setEditing((prev) => ({ id: prev?.id ?? null, text }))}
+        initialText={editing?.initialText ?? ''}
+        onChangeText={(text) => {
+          setSaveError(null);
+          setEditing((prev) => ({
+            id: prev?.id ?? null,
+            initialText: prev?.initialText ?? '',
+            text,
+          }));
+        }}
         isSaving={create.isPending || update.isPending}
         error={saveError}
         onSave={handleSave}
