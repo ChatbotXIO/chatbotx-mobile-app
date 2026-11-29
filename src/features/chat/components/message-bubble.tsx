@@ -258,20 +258,18 @@ function MessageBubbleImpl({
             </Text>
           ) : null}
 
-          {isGroupEnd ? (
-            <View style={[styles.metaRow, { gap: spacing.xxs, marginStart: spacing.sm }]}>
-              <Text variant="micro" numeric style={{ color: textColor, opacity: 0.75 }}>
-                {timeLabel}
-              </Text>
-              {isFailed ? (
-                <Icon name="circle-alert" size={12} color={colors.danger} />
-              ) : isSending ? (
-                <Icon name="clock" size={12} color={textColor} />
-              ) : outbound ? (
-                <Icon name="check" size={12} color={textColor} />
-              ) : null}
-            </View>
-          ) : null}
+          <View style={[styles.metaRow, { gap: spacing.xxs, marginStart: spacing.sm }]}>
+            <Text variant="micro" numeric style={{ color: textColor, opacity: 0.75 }}>
+              {timeLabel}
+            </Text>
+            {isFailed ? (
+              <Icon name="circle-alert" size={12} color={colors.danger} />
+            ) : isSending ? (
+              <Icon name="clock" size={12} color={textColor} />
+            ) : outbound ? (
+              <Icon name="check" size={12} color={textColor} />
+            ) : null}
+          </View>
         </View>
 
         {template ? (
@@ -346,7 +344,9 @@ const styles = StyleSheet.create({
   },
   rowInboundInShell: {
     paddingStart: 0,
-    flexShrink: 1,
+    // Fills the space beside the avatar so the bubble's percentage maxWidth has a real width to
+    // resolve against; a content-sized column made it collapse and wrap text per character.
+    flex: 1,
   },
   bubble: {
     maxWidth: '76%',
