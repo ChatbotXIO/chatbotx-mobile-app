@@ -21,18 +21,23 @@ import { describeApiError } from '@/lib/describe-api-error';
 import { useTheme } from '@/theme/use-theme';
 
 import {
-  isSendable,
   type WhatsappTemplate,
   useApprovedWhatsappTemplates,
   useSendWhatsappTemplate,
   useWhatsappTemplateDetail,
 } from '../api/use-whatsapp-templates';
+import {
+  buildTemplateParams,
+  isSendable,
+  isSupportedKind,
+  isUrlKind,
+} from '../lib/template-parameters';
 
 interface WhatsappTemplateSheetProps {
   sheetRef: RefObject<BottomSheetModal | null>;
   workspaceId: string;
   conversationId: string;
-  inboxId: string | undefined;
+  inboxId: string;
 }
 
 /** Window-closed WhatsApp path: pick an approved template, fill its variables, send. */
@@ -43,7 +48,7 @@ export function WhatsappTemplateSheet({
   inboxId,
 }: WhatsappTemplateSheetProps) {
   const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const showToast = useToast();
   const [selected, setSelected] = useState<WhatsappTemplate | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -57,6 +62,7 @@ export function WhatsappTemplateSheet({
     (parameter) => parameter.required && !(values[parameter.key] ?? '').trim(),
   );
   const sendable = isSendable(parameters);
+  const inputParameters = parameters.filter((parameter) => isSupportedKind(parameter.kind));
 
   function reset() {
     setSelected(null);
@@ -66,7 +72,7 @@ export function WhatsappTemplateSheet({
   function handleSend() {
     if (!selected) return;
     send.mutate(
-      { templateId: selected.id, templateParams: values, inboxId },
+      { templateId: selected.id, templateParams: buildTemplateParams(parameters, values), inboxId },
       {
         onSuccess: () => {
           showToast({ message: t('chat.templateSent'), tone: 'success' });
@@ -93,7 +99,7 @@ export function WhatsappTemplateSheet({
           {!sendable ? (
             <ErrorBanner message={t('chat.templateUnsupported')} tone="warning" />
           ) : null}
-          {parameters.map((parameter) => (
+          {inputParameters.map((parameter) => (
             <View key={parameter.key} style={{ gap: spacing.xxs }}>
               <Text variant="caption" color="secondary">
                 {parameter.placeholder ?? parameter.key}
@@ -104,11 +110,12 @@ export function WhatsappTemplateSheet({
                 placeholder={parameter.key}
                 placeholderTextColor={colors.textSecondary}
                 autoCapitalize="none"
+                keyboardType={isUrlKind(parameter.kind) ? 'url' : 'default'}
                 style={{
                   borderWidth: 1,
                   borderColor: colors.borderSubtle,
-                  borderRadius: 8,
-                  padding: 12,
+                  borderRadius: radius.sm,
+                  padding: spacing.base,
                   color: colors.textPrimary,
                 }}
               />
@@ -117,7 +124,7 @@ export function WhatsappTemplateSheet({
           <Button
             label={t('chat.send')}
             icon="send-horizontal"
-            disabled={detail.isLoading || !sendable || missingRequired}
+            disabled={!detail.data || !sendable || missingRequired}
             loading={send.isPending}
             onPress={handleSend}
           />

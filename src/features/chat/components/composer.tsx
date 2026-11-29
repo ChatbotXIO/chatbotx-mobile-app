@@ -27,8 +27,8 @@ import {
   pickFromLibrary,
 } from '@/features/chat/lib/pick-attachments';
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
-import { WhatsappTemplateSheet } from '@/features/whatsapp-templates/components/whatsapp-template-sheet';
 import { SequencePickerSheet } from '@/features/sequences/components/sequence-picker-sheet';
+import { WhatsappTemplateSheet } from '@/features/whatsapp-templates/components/whatsapp-template-sheet';
 import { triggerHaptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/use-theme';
 
@@ -225,7 +225,10 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
     flowPickerRef.current?.present();
   }
 
-  const whatsappInbox = conversation?.contactInboxes?.find((inbox) => inbox.channel === 'whatsapp');
+  // Same inbox the messaging window is derived from, so the template button only appears on a
+  // WhatsApp banner.
+  const primaryInbox = conversation?.contactInboxes?.[0];
+  const whatsappInbox = primaryInbox?.channel === 'whatsapp' ? primaryInbox : undefined;
 
   function handleOpenWhatsappTemplates() {
     Keyboard.dismiss();

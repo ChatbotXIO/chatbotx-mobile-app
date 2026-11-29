@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -13,28 +13,10 @@ type GetResponse =
   operations['whatsappTemplates.get']['responses'][200]['content']['application/json'];
 export type WhatsappTemplateParameter = GetResponse['parameters'][number];
 
-/** Parameter kinds the sheet can collect as a plain text value. Templates needing anything else
- * (media URLs are fine; catalog products / expiry timestamps are not) are shown but not sendable. */
-const SUPPORTED_KINDS = new Set<WhatsappTemplateParameter['kind']>([
-  'text',
-  'image',
-  'video',
-  'document',
-  'url_suffix',
-  'coupon_code',
-]);
-
-export function isSendable(parameters: readonly WhatsappTemplateParameter[]): boolean {
-  return parameters.every(
-    (parameter) => !parameter.required || SUPPORTED_KINDS.has(parameter.kind),
-  );
-}
-
 /** Approved templates on the WhatsApp number (`inboxId`) the conversation is on. */
-export function useApprovedWhatsappTemplates(workspaceId: string, inboxId: string | undefined) {
+export function useApprovedWhatsappTemplates(workspaceId: string, inboxId: string) {
   return useQuery({
-    queryKey: ['ws', workspaceId, 'whatsapp-templates', 'list', inboxId] as const,
-    enabled: inboxId !== undefined,
+    queryKey: queryKeys.ws.whatsappTemplates.list(workspaceId, inboxId),
     queryFn: async (): Promise<WhatsappTemplate[]> => {
       const { data, error } = await apiClient.GET('/v1/whatsapp/templates', {
         params: { query: { inboxId, status: 'APPROVED' } },
@@ -47,22 +29,23 @@ export function useApprovedWhatsappTemplates(workspaceId: string, inboxId: strin
 
 export function useWhatsappTemplateDetail(workspaceId: string, templateId: string | null) {
   return useQuery({
-    queryKey: ['ws', workspaceId, 'whatsapp-templates', 'detail', templateId] as const,
-    enabled: templateId !== null,
-    queryFn: async (): Promise<GetResponse> => {
-      const { data, error } = await apiClient.GET('/v1/whatsapp/templates/{id}', {
-        params: { path: { id: templateId ?? '' } },
-      });
-      if (error) throw new ApiError(error);
-      return data;
-    },
+    queryKey: queryKeys.ws.whatsappTemplates.detail(workspaceId, templateId ?? ''),
+    queryFn: templateId
+      ? async (): Promise<GetResponse> => {
+          const { data, error } = await apiClient.GET('/v1/whatsapp/templates/{id}', {
+            params: { path: { id: templateId } },
+          });
+          if (error) throw new ApiError(error);
+          return data;
+        }
+      : skipToken,
   });
 }
 
 interface SendTemplateInput {
   templateId: string;
   templateParams?: Record<string, string>;
-  inboxId?: string;
+  inboxId: string;
 }
 
 /** Sends an approved template into the conversation, bypassing the 24h window. Delivery is
@@ -76,11 +59,7 @@ export function useSendWhatsappTemplate(workspaceId: string, conversationId: str
         '/v1/conversations/{conversationId}/whatsapp-template',
         {
           params: { path: { conversationId } },
-          body: {
-            templateId,
-            ...(templateParams && Object.keys(templateParams).length > 0 ? { templateParams } : {}),
-            ...(inboxId ? { inboxId } : {}),
-          },
+          body: { templateId, inboxId, ...(templateParams ? { templateParams } : {}) },
         },
       );
       if (error) throw new ApiError(error);
