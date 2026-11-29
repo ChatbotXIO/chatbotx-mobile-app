@@ -202,7 +202,12 @@
     "templateCarousel": "Carousel",
     "resend": "Gửi lại",
     "resendFailed": "Không thể gửi lại tin nhắn. Vui lòng thử lại.",
-    "failedToSendReasonTapResend": "Gửi thất bại: {{reason}}. Chạm để gửi lại."
+    "failedToSendReasonTapResend": "Gửi thất bại: {{reason}}. Chạm để gửi lại.",
+    "templateSent": "Đã gửi mẫu tin",
+    "whatsappTemplates": "Mẫu tin WhatsApp",
+    "templateUnsupported": "Mẫu này cần các giá trị mà ứng dụng chưa điền được.",
+    "noWhatsappTemplates": "Chưa có mẫu tin được duyệt",
+    "sendWhatsappTemplate": "Gửi mẫu tin WhatsApp"
   },
   "contacts": {
     "title": "Liên hệ",

@@ -192,7 +192,12 @@
     "templateCarousel": "شريط دوّار",
     "resend": "إعادة الإرسال",
     "resendFailed": "تعذّرت إعادة إرسال الرسالة. يُرجى المحاولة مرة أخرى.",
-    "failedToSendReasonTapResend": "فشل الإرسال: {{reason}}. اضغط لإعادة الإرسال."
+    "failedToSendReasonTapResend": "فشل الإرسال: {{reason}}. اضغط لإعادة الإرسال.",
+    "templateSent": "تم إرسال القالب",
+    "whatsappTemplates": "قوالب واتساب",
+    "templateUnsupported": "يحتاج هذا القالب إلى قيم لا يستطيع التطبيق ملأها بعد.",
+    "noWhatsappTemplates": "لا توجد قوالب معتمدة",
+    "sendWhatsappTemplate": "إرسال قالب واتساب"
   },
   "contacts": {
     "title": "جهات الاتصال",

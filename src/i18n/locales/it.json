@@ -202,7 +202,12 @@
     "templateCarousel": "Carosello",
     "resend": "Reinvia",
     "resendFailed": "Impossibile inviare di nuovo il messaggio. Riprova.",
-    "failedToSendReasonTapResend": "Invio non riuscito: {{reason}}. Tocca per inviare di nuovo."
+    "failedToSendReasonTapResend": "Invio non riuscito: {{reason}}. Tocca per inviare di nuovo.",
+    "templateSent": "Modello inviato",
+    "whatsappTemplates": "Modelli WhatsApp",
+    "templateUnsupported": "Questo modello richiede valori che l'app non sa ancora compilare.",
+    "noWhatsappTemplates": "Nessun modello approvato",
+    "sendWhatsappTemplate": "Invia modello WhatsApp"
   },
   "contacts": {
     "title": "Contatti",

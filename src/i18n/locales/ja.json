@@ -202,7 +202,12 @@
     "templateCarousel": "カルーセル",
     "resend": "再送信",
     "resendFailed": "メッセージを再送信できませんでした。もう一度お試しください。",
-    "failedToSendReasonTapResend": "送信に失敗しました: {{reason}}。タップして再送信"
+    "failedToSendReasonTapResend": "送信に失敗しました: {{reason}}。タップして再送信",
+    "templateSent": "テンプレートを送信しました",
+    "whatsappTemplates": "WhatsAppテンプレート",
+    "templateUnsupported": "このテンプレートには、アプリがまだ入力できない値が必要です。",
+    "noWhatsappTemplates": "承認済みテンプレートはありません",
+    "sendWhatsappTemplate": "WhatsAppテンプレートを送信"
   },
   "contacts": {
     "title": "連絡先",

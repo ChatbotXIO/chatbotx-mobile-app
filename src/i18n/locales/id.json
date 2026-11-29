@@ -192,7 +192,12 @@
     "templateCarousel": "Karusel",
     "resend": "Kirim ulang",
     "resendFailed": "Tidak dapat mengirim ulang pesan. Silakan coba lagi.",
-    "failedToSendReasonTapResend": "Gagal mengirim: {{reason}}. Ketuk untuk kirim ulang."
+    "failedToSendReasonTapResend": "Gagal mengirim: {{reason}}. Ketuk untuk kirim ulang.",
+    "templateSent": "Templat terkirim",
+    "whatsappTemplates": "Templat WhatsApp",
+    "templateUnsupported": "Templat ini membutuhkan nilai yang belum bisa diisi aplikasi.",
+    "noWhatsappTemplates": "Tidak ada templat yang disetujui",
+    "sendWhatsappTemplate": "Kirim templat WhatsApp"
   },
   "contacts": {
     "title": "Kontak",

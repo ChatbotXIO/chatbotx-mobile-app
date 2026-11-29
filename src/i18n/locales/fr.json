@@ -192,7 +192,12 @@
     "templateCarousel": "Carrousel",
     "resend": "Renvoyer",
     "resendFailed": "Impossible de renvoyer le message. Veuillez réessayer.",
-    "failedToSendReasonTapResend": "Échec de l'envoi : {{reason}}. Touchez pour renvoyer."
+    "failedToSendReasonTapResend": "Échec de l'envoi : {{reason}}. Touchez pour renvoyer.",
+    "templateSent": "Modèle envoyé",
+    "whatsappTemplates": "Modèles WhatsApp",
+    "templateUnsupported": "Ce modèle nécessite des valeurs que l'app ne peut pas encore remplir.",
+    "noWhatsappTemplates": "Aucun modèle approuvé",
+    "sendWhatsappTemplate": "Envoyer un modèle WhatsApp"
   },
   "contacts": {
     "title": "Contacts",

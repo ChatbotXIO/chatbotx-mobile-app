@@ -202,7 +202,12 @@
     "templateCarousel": "Karusell",
     "resend": "Skicka igen",
     "resendFailed": "Meddelandet kunde inte skickas igen. Försök igen.",
-    "failedToSendReasonTapResend": "Det gick inte att skicka: {{reason}}. Tryck för att skicka igen."
+    "failedToSendReasonTapResend": "Det gick inte att skicka: {{reason}}. Tryck för att skicka igen.",
+    "templateSent": "Mall skickad",
+    "whatsappTemplates": "WhatsApp-mallar",
+    "templateUnsupported": "Den här mallen kräver värden som appen ännu inte kan fylla i.",
+    "noWhatsappTemplates": "Inga godkända mallar",
+    "sendWhatsappTemplate": "Skicka WhatsApp-mall"
   },
   "contacts": {
     "title": "Kontakter",

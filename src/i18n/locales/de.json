@@ -192,7 +192,12 @@
     "templateCarousel": "Karussell",
     "resend": "Erneut senden",
     "resendFailed": "Die Nachricht konnte nicht erneut gesendet werden. Bitte versuche es erneut.",
-    "failedToSendReasonTapResend": "Senden fehlgeschlagen: {{reason}}. Tippen, um erneut zu senden."
+    "failedToSendReasonTapResend": "Senden fehlgeschlagen: {{reason}}. Tippen, um erneut zu senden.",
+    "templateSent": "Vorlage gesendet",
+    "whatsappTemplates": "WhatsApp-Vorlagen",
+    "templateUnsupported": "Diese Vorlage braucht Werte, die die App noch nicht ausfüllen kann.",
+    "noWhatsappTemplates": "Keine genehmigten Vorlagen",
+    "sendWhatsappTemplate": "WhatsApp-Vorlage senden"
   },
   "contacts": {
     "title": "Kontakte",

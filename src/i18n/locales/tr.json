@@ -202,7 +202,12 @@
     "templateCarousel": "Karusel",
     "resend": "Yeniden gönder",
     "resendFailed": "Mesaj yeniden gönderilemedi. Lütfen tekrar deneyin.",
-    "failedToSendReasonTapResend": "Gönderilemedi: {{reason}}. Yeniden göndermek için dokunun."
+    "failedToSendReasonTapResend": "Gönderilemedi: {{reason}}. Yeniden göndermek için dokunun.",
+    "templateSent": "Şablon gönderildi",
+    "whatsappTemplates": "WhatsApp şablonları",
+    "templateUnsupported": "Bu şablon, uygulamanın henüz dolduramadığı değerler istiyor.",
+    "noWhatsappTemplates": "Onaylı şablon yok",
+    "sendWhatsappTemplate": "WhatsApp şablonu gönder"
   },
   "contacts": {
     "title": "Kişiler",

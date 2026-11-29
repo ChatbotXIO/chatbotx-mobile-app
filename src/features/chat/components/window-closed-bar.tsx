@@ -9,6 +9,8 @@ import { useTheme } from '@/theme/use-theme';
 interface WindowClosedBarProps {
   channel: string | null;
   onSendFlow: () => void;
+  /** Shown only on WhatsApp, the one channel with approved templates that bypass the window. */
+  onSendTemplate?: () => void;
 }
 
 function bannerKey(channel: string | null): string {
@@ -25,7 +27,7 @@ function bannerKey(channel: string | null): string {
 
 /** Replaces the text input once the channel's customer-service window has closed: explains why and
  * offers the one action the channel still allows (sending a flow/template). */
-export function WindowClosedBar({ channel, onSendFlow }: WindowClosedBarProps) {
+export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowClosedBarProps) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
 
@@ -47,7 +49,18 @@ export function WindowClosedBar({ channel, onSendFlow }: WindowClosedBarProps) {
           {t(bannerKey(channel))}
         </Text>
       </View>
-      <View style={{ padding: spacing.sm }}>
+      <View style={{ padding: spacing.sm, gap: spacing.xs }}>
+        {onSendTemplate ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onSendTemplate}
+            style={[styles.action, { backgroundColor: colors.brand, borderRadius: radius.full }]}
+          >
+            <Text variant="bodyStrong" color="onBrand">
+              {t('chat.sendWhatsappTemplate')}
+            </Text>
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           onPress={onSendFlow}

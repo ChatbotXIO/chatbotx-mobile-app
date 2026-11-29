@@ -202,7 +202,12 @@
     "templateCarousel": "輪播",
     "resend": "重新傳送",
     "resendFailed": "無法重新傳送訊息，請再試一次。",
-    "failedToSendReasonTapResend": "傳送失敗：{{reason}}。點按以重新傳送。"
+    "failedToSendReasonTapResend": "傳送失敗：{{reason}}。點按以重新傳送。",
+    "templateSent": "範本已傳送",
+    "whatsappTemplates": "WhatsApp 範本",
+    "templateUnsupported": "此範本需要應用程式目前無法填寫的值。",
+    "noWhatsappTemplates": "沒有已核准的範本",
+    "sendWhatsappTemplate": "傳送 WhatsApp 範本"
   },
   "contacts": {
     "title": "聯絡人",

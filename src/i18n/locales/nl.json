@@ -202,7 +202,12 @@
     "templateCarousel": "Carrousel",
     "resend": "Opnieuw verzenden",
     "resendFailed": "Het bericht kon niet opnieuw worden verzonden. Probeer het opnieuw.",
-    "failedToSendReasonTapResend": "Verzenden mislukt: {{reason}}. Tik om opnieuw te verzenden."
+    "failedToSendReasonTapResend": "Verzenden mislukt: {{reason}}. Tik om opnieuw te verzenden.",
+    "templateSent": "Sjabloon verzonden",
+    "whatsappTemplates": "WhatsApp-sjablonen",
+    "templateUnsupported": "Dit sjabloon vraagt waarden die de app nog niet kan invullen.",
+    "noWhatsappTemplates": "Geen goedgekeurde sjablonen",
+    "sendWhatsappTemplate": "WhatsApp-sjabloon verzenden"
   },
   "contacts": {
     "title": "Contacten",

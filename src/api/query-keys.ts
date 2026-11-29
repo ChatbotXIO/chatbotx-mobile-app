@@ -28,6 +28,12 @@ export const queryKeys = {
     flows: {
       list: (workspaceId: string) => ['ws', workspaceId, 'flows', 'list'] as const,
     },
+    whatsappTemplates: {
+      list: (workspaceId: string, inboxId: string) =>
+        ['ws', workspaceId, 'whatsapp-templates', 'list', inboxId] as const,
+      detail: (workspaceId: string, templateId: string) =>
+        ['ws', workspaceId, 'whatsapp-templates', 'detail', templateId] as const,
+    },
     sequences: {
       list: (workspaceId: string) => ['ws', workspaceId, 'sequences', 'list'] as const,
     },

@@ -192,7 +192,12 @@
     "templateCarousel": "Carrusel",
     "resend": "Reenviar",
     "resendFailed": "No se pudo reenviar el mensaje. Inténtalo de nuevo.",
-    "failedToSendReasonTapResend": "Error al enviar: {{reason}}. Toca para reenviar."
+    "failedToSendReasonTapResend": "Error al enviar: {{reason}}. Toca para reenviar.",
+    "templateSent": "Plantilla enviada",
+    "whatsappTemplates": "Plantillas de WhatsApp",
+    "templateUnsupported": "Esta plantilla necesita valores que la app aún no puede completar.",
+    "noWhatsappTemplates": "No hay plantillas aprobadas",
+    "sendWhatsappTemplate": "Enviar plantilla de WhatsApp"
   },
   "contacts": {
     "title": "Contactos",
