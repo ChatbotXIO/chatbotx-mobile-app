@@ -189,7 +189,10 @@
     "windowClosedBannerTiktok": "עברו יותר מ-48 שעות מההודעה האחרונה של איש הקשר. ניתן לשלוח רק זרימה.",
     "windowHumanAgent": "נציג אנושי · נותרו {{time}}",
     "windowClosedError": "חלון ההודעות סגור. המתן לתגובת איש הקשר.",
-    "templateCarousel": "קרוסלה"
+    "templateCarousel": "קרוסלה",
+    "resend": "שלח שוב",
+    "resendFailed": "לא ניתן היה לשלוח את ההודעה מחדש. נסו שוב.",
+    "failedToSendReasonTapResend": "השליחה נכשלה: {{reason}}. הקישו לשליחה מחדש."
   },
   "contacts": {
     "title": "אנשי קשר",

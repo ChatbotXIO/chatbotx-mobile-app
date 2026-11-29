@@ -199,7 +199,10 @@
     "windowClosedBannerTiktok": "Au trecut mai mult de 48 de ore de la ultimul mesaj al contactului. Poți trimite doar un flux.",
     "windowHumanAgent": "Agent uman · mai sunt {{time}}",
     "windowClosedError": "Fereastra de mesaje este închisă. Așteaptă răspunsul contactului.",
-    "templateCarousel": "Carusel"
+    "templateCarousel": "Carusel",
+    "resend": "Retrimite",
+    "resendFailed": "Mesajul nu a putut fi retrimis. Încearcă din nou.",
+    "failedToSendReasonTapResend": "Trimiterea a eșuat: {{reason}}. Atinge pentru a retrimite."
   },
   "contacts": {
     "title": "Contacte",

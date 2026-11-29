@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { flattenPages } from '@/api/pagination';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { Screen } from '@/components/ui/screen';
+import { useToast } from '@/components/ui/toast';
 import { WorkspaceBlockedGate } from '@/components/workspace-blocked-gate';
 import { normalizeApiError } from '@/api/errors';
 import { describeApiError } from '@/lib/describe-api-error';
@@ -21,7 +22,12 @@ import { Composer } from '@/features/chat/components/composer';
 import { MessageActionsMenu } from '@/features/chat/components/message-actions-menu';
 import { MessageList, type MessageListHandle } from '@/features/chat/components/message-list';
 import { useMessagesInfinite, type Message } from '@/features/chat/api/use-messages-infinite';
-import { useDeleteMessage, useSetMessageAttributes } from '@/features/chat/api/use-message-actions';
+import {
+  useDeleteMessage,
+  useResendMessage,
+  useSetMessageAttributes,
+} from '@/features/chat/api/use-message-actions';
+import { useMessagingWindow } from '@/features/chat/api/use-messaging-window';
 import { removeOptimisticMessage, useSendMessage } from '@/features/chat/api/use-send-message';
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
 import { ConnectionErrorCard } from '@/realtime/connection-error-card';
@@ -36,6 +42,7 @@ export default function ChatScreen() {
   const router = useRouter();
   const workspaceId = useWorkspaceStore((state) => state.currentWorkspaceId);
   const queryClient = useQueryClient();
+  const toast = useToast();
   const insets = useSafeAreaInsets();
 
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
@@ -57,6 +64,7 @@ export default function ChatScreen() {
         ? findConversationInListCache(queryClient, workspaceId, conversationId)
         : undefined,
   });
+  const isWindowClosed = useMessagingWindow(conversation).kind === 'closed';
   const contact = useMemo(
     () =>
       conversation?.contact
@@ -77,6 +85,7 @@ export default function ChatScreen() {
       conversationId ? state.justSentClientIdByConversation[conversationId] : undefined,
     ) ?? null;
   const deleteMessage = useDeleteMessage(workspaceId ?? '', conversationId ?? '');
+  const resendMessage = useResendMessage(workspaceId ?? '', conversationId ?? '');
   const setAttributes = useSetMessageAttributes(workspaceId ?? '', conversationId ?? '');
   const setComposerMode = useChatStore((state) => state.setComposerMode);
   const setDraft = useChatStore((state) => state.setDraft);
@@ -155,6 +164,24 @@ export default function ChatScreen() {
     });
   }
 
+  function handleResend(message: Message) {
+    resendMessage.mutate(
+      { message },
+      {
+        onError: (error) => {
+          const normalized = normalizeApiError(error);
+          toast({
+            message:
+              normalized.kind === 'messagingWindowClosed'
+                ? t('chat.windowClosedError')
+                : t('chat.resendFailed'),
+            tone: 'danger',
+          });
+        },
+      },
+    );
+  }
+
   function handleLongPress(message: Message) {
     setSelectedMessage(message);
     actionsMenuRef.current?.expand();
@@ -215,6 +242,8 @@ export default function ChatScreen() {
           onLoadOlder={() => messagesQuery.fetchNextPage()}
           onLongPressMessage={handleLongPress}
           onRetryMessage={handleRetry}
+          onResendMessage={handleResend}
+          isWindowClosed={isWindowClosed}
         />
         <Composer
           workspaceId={workspaceId}
@@ -226,6 +255,7 @@ export default function ChatScreen() {
       <MessageActionsMenu
         ref={actionsMenuRef}
         message={selectedMessage}
+        isWindowClosed={isWindowClosed}
         onEdit={(message) => {
           setComposerMode(conversationId, { type: 'edit', message });
           setDraft(conversationId, message.text ?? '');
@@ -256,6 +286,10 @@ export default function ChatScreen() {
           actionsMenuRef.current?.close();
         }}
         onEditAndResend={handleEditAndResend}
+        onResend={(message) => {
+          handleResend(message);
+          actionsMenuRef.current?.close();
+        }}
       />
     </Screen>
   );

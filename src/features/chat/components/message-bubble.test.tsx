@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { initI18n } from '@/i18n';
 import type { Message } from '@/features/chat/api/use-messages-infinite';
@@ -77,6 +77,41 @@ describe('MessageBubble', () => {
 
     expect(screen.queryByText(/whatsapp_messaging_window_closed/)).toBeNull();
     expect(screen.getByText(/messaging window is closed/i)).toBeTruthy();
+  });
+
+  it('resends a server-failed row when the failed bubble is tapped', async () => {
+    const onResend = jest.fn();
+    await render(
+      <MessageBubble
+        message={fakeMessage({ sendError: 'Provider said no' })}
+        position="single"
+        showMeta
+        messagesById={new Map()}
+        onResend={onResend}
+      />,
+    );
+
+    expect(screen.getByText('Failed to send: Provider said no. Tap to resend.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Hello there'));
+    expect(onResend).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not offer resend while the messaging window is closed', async () => {
+    const onResend = jest.fn();
+    await render(
+      <MessageBubble
+        message={fakeMessage({ sendError: 'Provider said no' })}
+        position="single"
+        showMeta
+        messagesById={new Map()}
+        isWindowClosed
+        onResend={onResend}
+      />,
+    );
+
+    expect(screen.getByText('Failed to send: Provider said no')).toBeTruthy();
+    fireEvent.press(screen.getByText('Hello there'));
+    expect(onResend).not.toHaveBeenCalled();
   });
 
   it('renders a deleted-message placeholder instead of the original text', async () => {

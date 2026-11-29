@@ -199,7 +199,10 @@
     "windowClosedBannerTiktok": "Er is meer dan 48 uur verstreken sinds het laatste bericht van het contact. Je kunt alleen een flow versturen.",
     "windowHumanAgent": "Menselijke medewerker · nog {{time}}",
     "windowClosedError": "Het berichtvenster is gesloten. Wacht tot het contact antwoordt.",
-    "templateCarousel": "Carrousel"
+    "templateCarousel": "Carrousel",
+    "resend": "Opnieuw verzenden",
+    "resendFailed": "Het bericht kon niet opnieuw worden verzonden. Probeer het opnieuw.",
+    "failedToSendReasonTapResend": "Verzenden mislukt: {{reason}}. Tik om opnieuw te verzenden."
   },
   "contacts": {
     "title": "Contacten",

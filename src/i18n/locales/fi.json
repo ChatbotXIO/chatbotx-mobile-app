@@ -189,7 +189,10 @@
     "windowClosedBannerTiktok": "Yhteyshenkilön viimeisestä viestistä on yli 48 tuntia. Voit lähettää vain kulun.",
     "windowHumanAgent": "Ihmisagentti · {{time}} jäljellä",
     "windowClosedError": "Viestiikkuna on suljettu. Odota, että yhteyshenkilö vastaa.",
-    "templateCarousel": "Karuselli"
+    "templateCarousel": "Karuselli",
+    "resend": "Lähetä uudelleen",
+    "resendFailed": "Viestin uudelleenlähetys epäonnistui. Yritä uudelleen.",
+    "failedToSendReasonTapResend": "Lähetys epäonnistui: {{reason}}. Napauta lähettääksesi uudelleen."
   },
   "contacts": {
     "title": "Yhteystiedot",

@@ -199,7 +199,10 @@
     "windowClosedBannerTiktok": "More than 48h since the contact's last message. You can only send a flow.",
     "windowHumanAgent": "Human agent · {{time}} left",
     "windowClosedError": "The messaging window is closed. Wait for the contact to reply.",
-    "templateCarousel": "Carousel"
+    "templateCarousel": "Carousel",
+    "resend": "Resend",
+    "resendFailed": "Couldn't resend the message. Please try again.",
+    "failedToSendReasonTapResend": "Failed to send: {{reason}}. Tap to resend."
   },
   "contacts": {
     "title": "Contacts",

@@ -189,7 +189,10 @@
     "windowClosedBannerTiktok": "Han pasado más de 48 h desde el último mensaje del contacto. Solo puedes enviar un flujo.",
     "windowHumanAgent": "Agente humano · quedan {{time}}",
     "windowClosedError": "La ventana de mensajería está cerrada. Espera a que el contacto responda.",
-    "templateCarousel": "Carrusel"
+    "templateCarousel": "Carrusel",
+    "resend": "Reenviar",
+    "resendFailed": "No se pudo reenviar el mensaje. Inténtalo de nuevo.",
+    "failedToSendReasonTapResend": "Error al enviar: {{reason}}. Toca para reenviar."
   },
   "contacts": {
     "title": "Contactos",
