@@ -28,7 +28,10 @@ export function canResendMessage(message: Message, isWindowClosed: boolean): boo
     !getOptimisticStatus(message) &&
     Boolean(message.sendError) &&
     !message.deletedAt &&
-    !isWindowClosed
+    !isWindowClosed &&
+    // The backend refuses bot/flow messages and public comment replies (409 messageNotResendable).
+    (message.senderType === 'user' || message.senderType === 'api') &&
+    message.type !== 'comment'
   );
 }
 

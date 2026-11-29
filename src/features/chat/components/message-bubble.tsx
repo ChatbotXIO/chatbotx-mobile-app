@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/ui/avatar';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { resendTrackingKey } from '@/features/chat/api/use-message-actions';
 import type { Message } from '@/features/chat/api/use-messages-infinite';
 import type { GroupPosition } from '@/features/chat/lib/message-groups';
 import { parseTemplate } from '@/features/chat/lib/template-message';
@@ -67,7 +68,7 @@ function failedLabel(status: Extract<SendStatus, { status: 'failed' }>, t: TFunc
     return t('chat.windowClosedError');
   }
   if (!status.retryable && status.resendable) {
-    return t('chat.failedToSendReasonTapResend', { reason: status.errorText });
+    return t('chat.failedToSendReasonTapResend', { reason: status.errorText.replace(/\.$/, '') });
   }
   if (!status.retryable) return t('chat.failedToSendReason', { reason: status.errorText });
   if (status.errorKind === DELIVERY_FAILED_ERROR_KIND) return t('chat.deliveryFailedTapRetry');
@@ -89,8 +90,8 @@ function MessageBubbleImpl({
   const { colors, spacing, radius } = useTheme();
   // Subscribed here (not passed through props) so the bubble flips from "sending" to "sent" when
   // the channel answers, even though the memo comparator below never sees the store.
-  const isAwaitingDelivery = useSendStatusStore((state) =>
-    message.clientId ? message.clientId in state.sends : false,
+  const isAwaitingDelivery = useSendStatusStore(
+    (state) => resendTrackingKey(message) in state.sends,
   );
   // Memoized above the early returns (hook order); parsing walks the whole payload.
   const isDeleted = Boolean(message.deletedAt);

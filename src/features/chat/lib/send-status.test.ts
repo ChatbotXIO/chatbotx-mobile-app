@@ -11,6 +11,8 @@ function message(overrides: Record<string, unknown> = {}): Message {
   return {
     id: 'm-1',
     clientId: 'c-1',
+    senderType: 'user',
+    type: 'message',
     sendError: null,
     attachments: [],
     ...overrides,
@@ -96,6 +98,12 @@ describe('canResendMessage', () => {
   it('is true for a server-failed row when the window is not closed', () => {
     expect(canResendMessage(rejected, false)).toBe(true);
     expect(resolveSendStatus(rejected, false, false)).toMatchObject({ resendable: true });
+  });
+
+  it('is false for bot/flow senders and public comment replies', () => {
+    expect(canResendMessage(message({ sendError: 'x', senderType: 'bot' }), false)).toBe(false);
+    expect(canResendMessage(message({ sendError: 'x', type: 'comment' }), false)).toBe(false);
+    expect(canResendMessage(message({ sendError: 'x', senderType: 'api' }), false)).toBe(true);
   });
 
   it('is false for optimistic, deleted or error-free rows', () => {

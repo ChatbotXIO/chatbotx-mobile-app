@@ -227,7 +227,7 @@ describe('useResendMessage', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
   });
 
-  it('patches the cache without tracking a row that has no clientId', async () => {
+  it('tracks a row that has no clientId under its server id', async () => {
     mockedPost.mockResolvedValue({ data: { id: 'msg-1', queued: true }, error: undefined });
     const queryClient = createTestQueryClient();
     const message = fakeMessage({ sendError: 'Provider said no' });
@@ -240,6 +240,22 @@ describe('useResendMessage', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(cachedSendError(queryClient)).toBeNull();
-    expect(useSendStatusStore.getState().sends).toEqual({});
+    expect(useSendStatusStore.getState().sends['msg-1']).toMatchObject({ messageId: 'msg-1' });
+  });
+
+  it('does not restore sendError when a second tap 409s while the first is pending', async () => {
+    mockedPost
+      .mockResolvedValueOnce({ data: { id: 'msg-1', queued: true }, error: undefined })
+      .mockResolvedValueOnce({ data: undefined, error: { code: 'messageNotResendable' } });
+    const queryClient = createTestQueryClient();
+    const message = fakeMessage({ sendError: 'Provider said no' });
+    queryClient.setQueryData(queryKeys.ws.messages.list('ws-1', 'conv-1'), messagesData([message]));
+    const { result } = await renderHook(() => useResendMessage('ws-1', 'conv-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({ message }));
+    expect(cachedSendError(queryClient)).toBeNull();
+    expect(useSendStatusStore.getState().sends['msg-1']).toBeDefined();
   });
 });

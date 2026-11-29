@@ -154,6 +154,11 @@ export function useSetMessageAttributes(workspaceId: string, conversationId: str
   });
 }
 
+/** Store key for a resend: the row's `clientId` when it has one, else its server id. */
+export function resendTrackingKey(message: Pick<Message, 'id' | 'clientId'>): string {
+  return message.clientId ?? message.id;
+}
+
 /** Re-queues a message the channel rejected (a server row carrying `sendError`). Optimistically
  * clears `sendError` — hiding Resend closes the double-tap window that would 409 — and tracks the
  * send so the bubble reads "sending" until realtime `messageFailed` settles it. No invalidate on
@@ -174,14 +179,15 @@ export function useResendMessage(workspaceId: string, conversationId: string) {
       if (error) throw new ApiError(error);
     },
     onMutate: async ({ message }) => {
-      await queryClient.cancelQueries({ queryKey });
+      // Patch and track synchronously, before any await: a second tap in the same tick must see
+      // `sendError` already cleared (Resend hidden) instead of firing a POST that would 409.
       const previous = findCachedMessage(queryClient, queryKey, message.id);
       patchMessageInCache(queryClient, queryKey, message.id, { sendError: null });
-      if (message.clientId) {
-        const store = useSendStatusStore.getState();
-        store.startTracking(message.clientId, conversationId);
-        store.attachMessageId(message.clientId, message.id);
-      }
+      const key = resendTrackingKey(message);
+      const store = useSendStatusStore.getState();
+      store.startTracking(key, conversationId);
+      store.attachMessageId(key, message.id);
+      await queryClient.cancelQueries({ queryKey });
       return { previous };
     },
     onError: (_error, { message }, context) => {
@@ -190,7 +196,7 @@ export function useResendMessage(workspaceId: string, conversationId: string) {
           sendError: context.previous.sendError,
         });
       }
-      if (message.clientId) useSendStatusStore.getState().stopTracking(message.clientId);
+      useSendStatusStore.getState().stopTracking(resendTrackingKey(message));
       void queryClient.invalidateQueries({ queryKey });
     },
   });
