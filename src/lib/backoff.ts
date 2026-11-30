@@ -1,4 +1,4 @@
-export interface BackoffOptions {
+interface BackoffOptions {
   baseMs: number;
   maxMs: number;
   /** Injectable for tests; defaults to `Math.random`. */

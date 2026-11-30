@@ -126,4 +126,15 @@ describe('useAuthBootstrap', () => {
     expect(clearAuthToken).toHaveBeenCalledTimes(1);
     expect(useAuthStore.getState().status).toBe('signed-out');
   });
+
+  it('still signs out when clearing the stored tokens fails', async () => {
+    jest.mocked(getCurrentUser).mockRejectedValue(new AuthApiError('no', 'UNAUTHORIZED', 401));
+    jest.mocked(clearAuthToken).mockRejectedValueOnce(new Error('keychain locked'));
+
+    const { result } = await renderHook(() => useAuthBootstrap());
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    expect(useAuthStore.getState().status).toBe('signed-out');
+    expect(result.current.unreachable).toBe(true);
+  });
 });

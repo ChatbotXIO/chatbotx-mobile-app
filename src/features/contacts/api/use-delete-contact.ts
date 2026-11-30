@@ -80,7 +80,7 @@ export function useDeleteContact(workspaceId: string) {
       patchConversationListCache(queryClient, workspaceId, (data) =>
         data.filter((item) => item.contactId !== contactId),
       );
-      // Drop the deleted contact's detail instead of refetching it (it would 404).
+      // Remove the deleted contact's detail from the cache; refetching it would 404.
       queryClient.removeQueries({ queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId) });
     },
   });

@@ -29,6 +29,7 @@ import {
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
 import { SequencePickerSheet } from '@/features/sequences/components/sequence-picker-sheet';
 import { WhatsappTemplateSheet } from '@/features/whatsapp-templates/components/whatsapp-template-sheet';
+import { describeApiError } from '@/lib/describe-api-error';
 import { triggerHaptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/use-theme';
 
@@ -129,11 +130,22 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
     if (isEditing && composerMode) {
       setDraft(conversationId, '');
       dismissComposerMode();
-      editMessage.mutate({
-        messageId: composerMode.message.id,
-        createdAt: composerMode.message.createdAt,
-        newText: text,
-      });
+      const editingMode = composerMode;
+      editMessage.mutate(
+        {
+          messageId: editingMode.message.id,
+          createdAt: editingMode.message.createdAt,
+          newText: text,
+        },
+        {
+          onError: (error) => {
+            // Put the typed text back so a failed edit is not lost.
+            setDraft(conversationId, text);
+            setComposerMode(conversationId, editingMode);
+            toast({ message: describeApiError(error, t), tone: 'danger' });
+          },
+        },
+      );
       return;
     }
 

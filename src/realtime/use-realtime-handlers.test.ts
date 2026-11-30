@@ -361,12 +361,13 @@ describe('useRealtimeHandlers', () => {
     expect(detailCalls()).toBeLessThan(10);
   });
 
-  it('refetches instead of patching when a frame exceeds the burst threshold', async () => {
+  it('refreshes page 1 instead of patching when a frame exceeds the burst threshold', async () => {
     const queryClient = new QueryClient();
     const listKey = queryKeys.ws.conversations.list(WORKSPACE_ID, {});
+    const messagesKey = queryKeys.ws.messages.list(WORKSPACE_ID, 'conv-a');
     queryClient.setQueryData(listKey, conversationsCache([fakeConversation({ id: 'conv-a' })]));
+    queryClient.setQueryData(messagesKey, messagesCache([{ id: 'local-failed' }]));
     watch(queryClient, listKey);
-    const setSpy = jest.spyOn(queryClient, 'setQueryData');
     const resetSpy = jest.spyOn(queryClient, 'resetQueries');
     const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
 
@@ -376,11 +377,11 @@ describe('useRealtimeHandlers', () => {
       ),
     );
 
-    expect(setSpy).not.toHaveBeenCalled();
-    expect(resetSpy).toHaveBeenCalledWith({
-      queryKey: ['ws', WORKSPACE_ID, 'conversations', 'list'],
-    });
-    expect(resetSpy).toHaveBeenCalledWith({ queryKey: ['ws', WORKSPACE_ID, 'messages'] });
+    // A reset would empty the cache and drop failed/optimistic rows; the burst must keep them.
+    expect(resetSpy).not.toHaveBeenCalled();
+    const kept = queryClient.getQueryData<ReturnType<typeof messagesCache>>(messagesKey);
+    expect(kept?.pages[0]).toEqual(messagesCache([{ id: 'local-failed' }]).pages[0]);
+    expect(queryClient.getQueryState(messagesKey)?.isInvalidated).toBe(true);
   });
 
   it('keeps event order when messageCreated is interleaved with other events', async () => {

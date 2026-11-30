@@ -5,6 +5,7 @@ import {
   AuthApiError,
   createAppleNonce,
   getCurrentUser,
+  isTransientRefreshError,
   refreshAccessToken,
   requestPasswordReset,
   signInWithAppleIdToken,
@@ -362,5 +363,20 @@ describe('signInWithAppleIdToken', () => {
     await expect(
       signInWithAppleIdToken({ idToken: 'id-token', nonce: 'raw-nonce' }),
     ).rejects.toEqual(expect.objectContaining<Partial<AuthApiError>>({ code: 'INVALID_ID_TOKEN' }));
+  });
+});
+
+describe('isTransientRefreshError', () => {
+  it.each([
+    ['a network TypeError', new TypeError('Network request failed'), true],
+    ['429', new AuthApiError('busy', undefined, 429), true],
+    ['500', new AuthApiError('busy', undefined, 500), true],
+    ['503', new AuthApiError('busy', undefined, 503), true],
+    ['400', new AuthApiError('no', undefined, 400), false],
+    ['401', new AuthApiError('no', undefined, 401), false],
+    ['403', new AuthApiError('no', undefined, 403), false],
+    ['a status-less AuthApiError', new AuthApiError('Not signed in.', 'UNAUTHORIZED'), false],
+  ])('classifies %s', (_name, error, expected) => {
+    expect(isTransientRefreshError(error)).toBe(expected);
   });
 });

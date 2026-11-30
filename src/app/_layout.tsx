@@ -124,17 +124,6 @@ export default function RootLayout() {
     SystemUI.setBackgroundColorAsync(colors.bg);
   }, [colors.bg]);
 
-  if (unreachable) {
-    return (
-      <EmptyState
-        icon="triangle-alert"
-        title={t('common.error')}
-        description={t('errors.network')}
-        action={{ label: t('common.retry'), onPress: retryBootstrap }}
-      />
-    );
-  }
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
@@ -142,17 +131,26 @@ export default function RootLayout() {
           <ThemeProvider value={getNavigationTheme(scheme)}>
             <ToastProvider>
               <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal' }} />
-                <Stack.Screen
-                  name="image-viewer"
-                  options={{
-                    presentation: 'fullScreenModal',
-                    animation: 'fade',
-                    contentStyle: { backgroundColor: 'transparent' },
-                  }}
+              {unreachable ? (
+                <EmptyState
+                  icon="triangle-alert"
+                  title={t('common.error')}
+                  description={t('errors.network')}
+                  action={{ label: t('common.retry'), onPress: retryBootstrap }}
                 />
-              </Stack>
+              ) : (
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal' }} />
+                  <Stack.Screen
+                    name="image-viewer"
+                    options={{
+                      presentation: 'fullScreenModal',
+                      animation: 'fade',
+                      contentStyle: { backgroundColor: 'transparent' },
+                    }}
+                  />
+                </Stack>
+              )}
             </ToastProvider>
           </ThemeProvider>
         </BottomSheetModalProvider>

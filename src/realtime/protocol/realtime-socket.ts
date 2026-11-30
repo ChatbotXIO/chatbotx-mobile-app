@@ -1,3 +1,5 @@
+import { backoffDelay } from '@/lib/backoff';
+
 /**
  * Native-WebSocket transport with reconnect/backoff, ported from the web realtime protocol package
  * (aha.chat commit 47c9c9c0f). Every reconnect mints a fresh URL through `getUrl`.
@@ -268,14 +270,14 @@ export class RealtimeSocket {
     const retryAfterMs =
       serverRetryAfterMs ??
       (event.code === REALTIME_CLOSE_CODE.overloaded ? getRetryAfterMs(event.reason) : null);
-    const ceiling = Math.min(
-      this.#maxReconnectDelayMs,
-      this.#reconnectBaseDelayMs * 2 ** this.#attempt,
-    );
+    const delay =
+      retryAfterMs ??
+      backoffDelay(this.#attempt, {
+        baseMs: this.#reconnectBaseDelayMs,
+        maxMs: this.#maxReconnectDelayMs,
+        random: this.#random,
+      });
     this.#attempt += 1;
-    // "Equal jitter": half the ceiling is guaranteed, the other half random. Full jitter can pick
-    // ~0ms, which burns the per-user rate-limit budget on an immediate retry.
-    const delay = retryAfterMs ?? Math.floor(ceiling / 2 + (this.#random() * ceiling) / 2);
     this.#retryNotBeforeMs = retryAfterMs === null ? null : Date.now() + delay;
     this.#reconnectTimer = setTimeout(() => {
       this.#reconnectTimer = null;

@@ -182,7 +182,7 @@ export function useResendMessage(workspaceId: string, conversationId: string) {
     },
     onMutate: async ({ message }) => {
       // Patch and track synchronously, before any await: a second tap in the same tick must see
-      // `sendError` already cleared (Resend hidden) instead of firing a POST that would 409.
+      // `sendError` already cleared (Resend hidden); a second POST would 409.
       const previous = findCachedMessage(queryClient, queryKey, message.id);
       patchMessageInCache(queryClient, queryKey, message.id, { sendError: null });
       const key = resendTrackingKey(message);

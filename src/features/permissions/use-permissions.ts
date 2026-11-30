@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -31,7 +32,7 @@ export interface WorkspacePermissions {
   /** Set when the members query failed (retries exhausted). Permission bits are the fail-closed
    * defaults in that case; `isLoading` is false so callers can render an error instead of
    * spinning forever. */
-  error: unknown;
+  error: Error | null;
   /** Re-runs the members query; meaningful with `error`. */
   refetch: () => void;
 }
@@ -92,7 +93,8 @@ export function usePermissions(workspaceId: string | null): WorkspacePermissions
     error,
     refetch,
   } = useWorkspaceMembersList(workspaceId ?? '');
-  const meta = { error: null as unknown, refetch: () => void refetch() };
+  const refetchMembers = useCallback(() => void refetch(), [refetch]);
+  const meta = { error: null, refetch: refetchMembers };
 
   if (!workspaceId || !currentUserId) {
     return { ...LOADING_PERMISSIONS, isLoading: true, ...meta };

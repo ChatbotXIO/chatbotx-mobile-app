@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { AuthApiError, getCurrentUser, isTransientRefreshError } from '@/api/auth-endpoints';
+import { getCurrentUser, isTransientRefreshError } from '@/api/auth-endpoints';
 import { clearAuthToken, getAuthTokens } from '@/api/auth-token';
 import { backoffDelay } from '@/lib/backoff';
 import { useAuthStore } from '@/stores/use-auth-store';
@@ -8,13 +8,6 @@ import { waitForWorkspaceHydration } from '@/stores/use-workspace-store';
 
 export const BOOTSTRAP_MAX_ATTEMPTS = 3;
 const BOOTSTRAP_BACKOFF = { baseMs: 500, maxMs: 4_000 } as const;
-
-/** True when a failed `/v1/me` says nothing about the credentials (offline, 5xx, rate limit). */
-function isTransientBootstrapError(error: unknown): boolean {
-  if (error instanceof AuthApiError && error.status === undefined) return false;
-  if (error instanceof AuthApiError && error.status === 401) return false;
-  return isTransientRefreshError(error);
-}
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -59,9 +52,13 @@ export function useAuthBootstrap(): AuthBootstrap {
           return;
         } catch (error) {
           if (cancelled) return;
-          if (!isTransientBootstrapError(error)) {
-            await clearAuthToken();
-            if (!cancelled) setSignedOut();
+          if (!isTransientRefreshError(error)) {
+            // A failing token wipe must not leave the status `pending`; sign out regardless.
+            try {
+              await clearAuthToken();
+            } finally {
+              if (!cancelled) setSignedOut();
+            }
             return;
           }
           if (attempt < BOOTSTRAP_MAX_ATTEMPTS - 1) {
@@ -73,9 +70,13 @@ export function useAuthBootstrap(): AuthBootstrap {
       if (!cancelled) setUnreachable(true);
     }
 
-    bootstrap().finally(() => {
-      if (!cancelled) setReady(true);
-    });
+    bootstrap()
+      .catch(() => {
+        if (!cancelled) setUnreachable(true);
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
 
     return () => {
       cancelled = true;

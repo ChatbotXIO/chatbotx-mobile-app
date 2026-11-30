@@ -65,4 +65,13 @@ describe('useSavedReplies', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
+
+  it('makes no API call for an empty workspace id', async () => {
+    const { result } = await renderHook(() => useSavedReplies(''), {
+      wrapper: wrapper(createTestQueryClient()),
+    });
+
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(mockedGet).not.toHaveBeenCalled();
+  });
 });

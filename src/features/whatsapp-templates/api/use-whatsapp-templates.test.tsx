@@ -121,4 +121,18 @@ describe('whatsapp template hooks', () => {
       }),
     ).rejects.toBeInstanceOf(ApiError);
   });
+
+  it.each([
+    ['workspace', '', 'inbox-1'],
+    ['inbox', 'ws-1', ''],
+  ])('makes no API call for an empty %s id', async (_name, workspaceId, inboxId) => {
+    const { wrapper } = setup();
+
+    const { result } = await renderHook(() => useApprovedWhatsappTemplates(workspaceId, inboxId), {
+      wrapper,
+    });
+
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(apiClient.GET).not.toHaveBeenCalled();
+  });
 });

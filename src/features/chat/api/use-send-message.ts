@@ -21,7 +21,7 @@ interface SendMessageParams {
   conversationId: string;
   text?: string;
   attachments?: MultipartAttachment[];
-  /** Pass the same clientId back in to retry a failed send instead of creating a new pending
+  /** Pass the same clientId back in to retry a failed send in place of a new pending
    * bubble — see composer.tsx / message-bubble.tsx retry handler. */
   clientId?: string;
   /** Send-a-flow: the server emits N messages for the flow's own steps via realtime rather than
@@ -73,8 +73,7 @@ function toOptimisticAttachment(
  * into the query cache's real `Message[]`, so every field message-bubble.tsx reads must be present
  * — notably `attachments`, whose absence previously crashed the chat screen on every send
  * (`message.attachments.length` on undefined). Deliberately NOT cast: the return type is checked
- * against `Message`, so a future schema change that adds a required field fails the build here
- * instead of at runtime on-device. */
+ * against `Message`, so a future schema change that adds a required field fails the build here. */
 export function createOptimisticMessage(params: {
   clientId: string;
   conversationId: string;
@@ -125,7 +124,7 @@ function parseCreatedMessageId(body: unknown): string | null {
 
 /** How long a send may wait for the channel's answer (see use-send-status-store.ts) before the
  * bubble stops trusting realtime and shows whatever the server now holds. Covers a lost event (the
- * socket dropped mid-send, or a reconnect burst that refetched instead of replaying) without
+ * socket dropped mid-send, or a reconnect burst that refetched rather than replayed) without
  * leaving the bubble "sending" forever. The worker retries a failing send several times before it
  * answers, so this is deliberately generous. */
 const DELIVERY_CONFIRM_TIMEOUT_MS = 60_000;
@@ -341,8 +340,8 @@ export function useSendMessage(workspaceId: string, conversationId: string) {
         }
         expireDeliveryTracking(queryClient, queryKey, context.clientId);
       }
-      // Optimistic sends are reconciled above and kept live by realtime, so a refetch (which
-      // reloads every loaded page of the infinite query) is redundant. Flow sends have no
+      // Optimistic sends are reconciled above and kept live by realtime, so no refetch is needed (it
+      // would reload every loaded page of the infinite query). Flow sends have no
       // optimistic row, and a send whose response carried no server id couldn't be reconciled —
       // both still refetch to surface what the send produced.
       if (!context || context.skippedOptimistic || !data.serverId) {

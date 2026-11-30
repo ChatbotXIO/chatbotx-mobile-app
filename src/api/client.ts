@@ -5,10 +5,23 @@ import {
   isTransientRefreshError,
   refreshAccessToken,
 } from '@/api/auth-endpoints';
+import { getAuthTokens } from '@/api/auth-token';
 import { env } from '@/config/env';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
 import type { paths } from './generated/schema';
+
+/**
+ * A 401 burst can arrive after another request already rotated the token. When the stored access
+ * token differs from the bearer the failed request carried, reuse it and skip a second rotation;
+ * otherwise join the shared refresh flight.
+ */
+async function tokenForRetry(request: Request): Promise<string> {
+  const sentBearer = request.headers.get('Authorization')?.replace(/^Bearer /, '');
+  const stored = await getAuthTokens();
+  if (stored && sentBearer && stored.accessToken !== sentBearer) return stored.accessToken;
+  return refreshAccessToken();
+}
 
 /**
  * Adds the mobile credential and selected workspace to every public API call.
@@ -24,7 +37,7 @@ async function fetchWithAuthRetry(request: Request): Promise<Response> {
   }
 
   try {
-    const token = await refreshAccessToken();
+    const token = await tokenForRetry(request);
     const headers = new Headers(request.headers);
     headers.set('Authorization', `Bearer ${token}`);
     headers.set('x-mobile-refresh-retry', '1');
@@ -40,7 +53,7 @@ async function fetchWithAuthRetry(request: Request): Promise<Response> {
 /**
  * Proactive refresh can be rejected (tokens already cleared by `refreshAccessToken`). Send the
  * request without credentials so it 401s through the normal path and the global handler signs the
- * user out now, instead of after extra wasted attempts. Transient failures (429/5xx/offline) are
+ * user out immediately. Transient failures (429/5xx/offline) are
  * rethrown so they surface as failed requests, not sign-outs.
  */
 async function resolveAccessToken(): Promise<string | null> {

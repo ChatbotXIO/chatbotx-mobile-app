@@ -192,3 +192,60 @@ describe('useRemoveContactTag', () => {
     expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([tag]);
   });
 });
+
+describe('concurrent tag mutations', () => {
+  it('rolling back a failed add keeps a tag that a concurrent add already landed', async () => {
+    const queryClient = createTestQueryClient();
+    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    queryClient.setQueryData(detailKey, fakeContact());
+    let failFirst!: () => void;
+    mockedPost
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (failFirst = () => resolve({ error: { message: 'boom' } }))),
+      )
+      .mockResolvedValueOnce({ error: undefined });
+
+    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+    const first = fakeTag('tag-1', 'VIP');
+    const second = fakeTag('tag-2', 'Lead');
+
+    act(() => {
+      result.current.mutate(first);
+    });
+    await waitFor(() =>
+      expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([first]),
+    );
+    act(() => {
+      result.current.mutate(second);
+    });
+    await waitFor(() => expect(mockedPost).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      failFirst();
+    });
+
+    await waitFor(() =>
+      expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([second]),
+    );
+  });
+
+  it('rolling back a failed remove restores only that tag', async () => {
+    mockedDelete.mockResolvedValue({ error: { message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    const keep = fakeTag('tag-1', 'VIP');
+    const removed = fakeTag('tag-2', 'Lead');
+    queryClient.setQueryData(detailKey, fakeContact({ tags: [keep, removed] }));
+
+    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+    act(() => {
+      result.current.mutate('tag-2');
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([keep, removed]);
+  });
+});

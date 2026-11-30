@@ -18,6 +18,7 @@ jest.mock('expo-constants', () => ({
     },
   },
 }));
+jest.mock('@/api/auth-token', () => ({ getAuthTokens: jest.fn().mockResolvedValue(null) }));
 jest.mock('@/api/auth-endpoints', () => ({
   getValidAccessToken: jest.fn(),
   isTransientRefreshError: jest.fn(),
@@ -123,6 +124,45 @@ describe('apiClient', () => {
       const retryRequest = globalFetch.mock.calls[1][0] as Request;
       expect(retryRequest.headers.get('Authorization')).toBe('Bearer fresh-access-token');
       expect(retryRequest.headers.get('x-mobile-refresh-retry')).toBe('1');
+    } finally {
+      global.fetch = originalFetch;
+      jest.resetModules();
+    }
+  });
+
+  it('retries a 401 with the already-rotated stored token without refreshing again', async () => {
+    const originalFetch = global.fetch;
+    const globalFetch = jest
+      .fn()
+      .mockResolvedValueOnce(new ForeignResponse('', { status: 401 }))
+      .mockResolvedValueOnce(
+        new ForeignResponse(JSON.stringify({ id: '123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    global.fetch = globalFetch;
+    jest.resetModules();
+
+    try {
+      const { apiClient: isolatedClient }: typeof import('@/api/client') =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload after replacing global fetch.
+        require('@/api/client');
+      const auth = jest.requireMock('@/api/auth-endpoints') as {
+        getValidAccessToken: jest.Mock;
+        refreshAccessToken: jest.Mock;
+      };
+      const tokenStore = jest.requireMock('@/api/auth-token') as { getAuthTokens: jest.Mock };
+      auth.getValidAccessToken.mockResolvedValue('stale-access-token');
+      tokenStore.getAuthTokens.mockResolvedValue({ accessToken: 'rotated-access-token' });
+
+      await expect(
+        isolatedClient.POST('/v1/contacts', { body: { displayName: 'Ada' } } as never),
+      ).resolves.toMatchObject({ data: { id: '123' } });
+
+      expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+      const retryRequest = globalFetch.mock.calls[1][0] as Request;
+      expect(retryRequest.headers.get('Authorization')).toBe('Bearer rotated-access-token');
     } finally {
       global.fetch = originalFetch;
       jest.resetModules();
