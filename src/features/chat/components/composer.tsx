@@ -351,7 +351,9 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
       {messagingWindow.kind === 'closed' ? (
         <WindowClosedBar
           channel={messagingWindow.channel}
-          onSendFlow={handleOpenFlowPicker}
+          // Only WhatsApp still accepts a send (a template, or a template-first flow). A closed
+          // Messenger/Instagram/TikTok window accepts none, so the bar offers no action there.
+          onSendFlow={whatsappInbox ? handleOpenFlowPicker : undefined}
           onSendTemplate={whatsappInbox ? handleOpenWhatsappTemplates : undefined}
         />
       ) : (
@@ -461,6 +463,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         <FlowPickerSheet
           ref={flowPickerRef}
           workspaceId={workspaceId}
+          templateInboxId={messagingWindow.kind === 'closed' ? whatsappInbox?.inboxId : undefined}
           onSelect={handleSelectFlow}
           onClose={() => flowPicker.dismiss()}
         />

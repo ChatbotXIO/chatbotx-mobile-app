@@ -8,7 +8,8 @@ import { useTheme } from '@/theme/use-theme';
 
 interface WindowClosedBarProps {
   channel: string | null;
-  onSendFlow: () => void;
+  /** Shown only on WhatsApp: a closed Messenger/Instagram/TikTok window allows no send at all. */
+  onSendFlow?: () => void;
   /** Shown only on WhatsApp, the one channel with approved templates that bypass the window. */
   onSendTemplate?: () => void;
 }
@@ -26,7 +27,8 @@ function bannerKey(channel: string | null): string {
 }
 
 /** Replaces the text input once the channel's customer-service window has closed: explains why and
- * offers the one action the channel still allows (sending a flow/template). */
+ * offers what the channel still allows: on WhatsApp a template or a template-first flow, on
+ * Messenger/Instagram/TikTok nothing (the contact must write first). */
 export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowClosedBarProps) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
@@ -61,15 +63,17 @@ export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowC
             </Text>
           </Pressable>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={onSendFlow}
-          style={[styles.action, { backgroundColor: colors.brand, borderRadius: radius.full }]}
-        >
-          <Text variant="bodyStrong" color="onBrand">
-            {t('chat.sendFlow')}
-          </Text>
-        </Pressable>
+        {onSendFlow ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onSendFlow}
+            style={[styles.action, { backgroundColor: colors.brand, borderRadius: radius.full }]}
+          >
+            <Text variant="bodyStrong" color="onBrand">
+              {t('chat.sendFlow')}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

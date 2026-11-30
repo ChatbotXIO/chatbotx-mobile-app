@@ -12,17 +12,28 @@ import type { operations } from '@/api/generated/schema';
  * FlowPickerSheet as defense in depth for stale or malformed responses.
  */
 type ListFlowsOperation = operations['flows.list'];
-type ListFlowsResponse = ListFlowsOperation['responses'][200]['content']['application/json'];
+type ListFlowsQuery = NonNullable<ListFlowsOperation['parameters']['query']>;
+export type ListFlowsResponse = ListFlowsOperation['responses'][200]['content']['application/json'];
 export type FlowListItem = ListFlowsResponse['data'][number];
 
-export function useFlows(workspaceId: string | null) {
+/** Narrows the list to flows whose first step is a template — the only flows a closed messaging
+ * window still lets through (the server refuses any other with 409 `messagingWindowClosed`).
+ * `integrationWhatsappId` pins the WhatsApp number; the backend returns nothing without it. */
+export interface FlowScope {
+  startType: NonNullable<ListFlowsQuery['startType']>;
+  integrationWhatsappId: string;
+}
+
+export function useFlows(workspaceId: string | null, scope?: FlowScope, enabled = true) {
   return useQuery({
-    queryKey: queryKeys.ws.flows.list(workspaceId ?? ''),
-    enabled: workspaceId !== null,
+    queryKey: queryKeys.ws.flows.list(workspaceId ?? '', scope),
+    enabled: workspaceId !== null && enabled,
     queryFn: async (): Promise<FlowListItem[]> => {
       return fetchAllPages(async (page) => {
         const { data, error } = await apiClient.GET('/v1/flows', {
-          params: { query: { active: true, enableInInbox: true, page, perPage: MAX_PER_PAGE } },
+          params: {
+            query: { active: true, enableInInbox: true, ...scope, page, perPage: MAX_PER_PAGE },
+          },
         });
         if (error) throw new ApiError(error);
         return data;
