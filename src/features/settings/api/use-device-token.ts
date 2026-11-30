@@ -69,7 +69,14 @@ export function usePushTokenRotation(workspaceId: string, enabled: boolean): voi
         await unregisterDeviceToken(cached).catch(() => {});
         if (cancelled) return;
       }
-      await registerDeviceToken(token);
+      try {
+        await registerDeviceToken(token);
+      } catch (error) {
+        // The claim above is the concurrency guard; release it so a later identical rotation
+        // event can retry the failed PUT.
+        if (lastSyncedToken === token) lastSyncedToken = null;
+        throw error;
+      }
     }
 
     async function entrySync() {

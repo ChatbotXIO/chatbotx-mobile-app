@@ -45,7 +45,11 @@ export function useConversationsInfinite(workspaceId: string | null) {
   // unlike v4) — without useShallow this re-renders on every render and infinite-loops.
   const filters = useConversationFilters(useShallow(conversationFiltersSnapshot));
   const currentUserId = useAuthStore((state) => state.user?.id);
-  const { onlyAssignedContacts, isLoading: isPermissionsLoading } = usePermissions(workspaceId);
+  const {
+    onlyAssignedContacts,
+    isLoading: isPermissionsLoading,
+    error: permissionsError,
+  } = usePermissions(workspaceId);
   const effectiveAssignedId = onlyAssignedContacts
     ? (currentUserId ?? filters.assignedId)
     : filters.assignedId;
@@ -61,7 +65,7 @@ export function useConversationsInfinite(workspaceId: string | null) {
     // otherwise still be baked into this query's very first request/cache-key if it ran before
     // the real permission bits were known, letting a restricted member's first page briefly use
     // the wrong scope (or an unrestricted member's first page be needlessly scoped down).
-    enabled: workspaceId !== null && !isPermissionsLoading,
+    enabled: workspaceId !== null && !isPermissionsLoading && !permissionsError,
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }): Promise<ListConversationsResponse> => {
       const { data, error } = await apiClient.GET('/v1/conversations', {

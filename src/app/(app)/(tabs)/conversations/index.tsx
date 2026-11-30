@@ -34,6 +34,7 @@ import {
 } from '@/features/conversations/components/conversation-row';
 import { FilterChipsRow } from '@/features/conversations/components/filter-chips-row';
 import { FilterSheet } from '@/features/conversations/components/filter-sheet';
+import { usePermissions } from '@/features/permissions/use-permissions';
 import {
   useConversationsInfinite,
   type ConversationListItem,
@@ -124,6 +125,9 @@ export default function ConversationsScreen() {
   }, [searchText, setKeyword]);
 
   const query = useConversationsInfinite(workspaceId);
+  const permissions = usePermissions(workspaceId);
+  const loadError = query.isError ? query.error : permissions.error;
+  const retryLoad = () => (query.isError ? void query.refetch() : permissions.refetch());
   const conversations = useMemo(() => flattenPages(query.data?.pages), [query.data?.pages]);
   const assignMutation = useAssignConversations(workspaceId ?? '');
   const markRead = useMarkConversationRead(workspaceId ?? '');
@@ -282,17 +286,17 @@ export default function ConversationsScreen() {
 
       <ConnectionErrorCard />
 
-      {query.isError ? (
+      {loadError ? (
         <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
           <ErrorBanner
-            message={describeApiError(query.error, t)}
+            message={describeApiError(loadError, t)}
             actionLabel={t('common.retry') ?? undefined}
-            onAction={() => query.refetch()}
+            onAction={retryLoad}
           />
         </View>
       ) : null}
 
-      {query.isPending ? (
+      {query.isPending && !permissions.error ? (
         <View style={{ paddingTop: spacing.sm }}>
           {Array.from({ length: SKELETON_ROW_COUNT }).map((_, index) => (
             <SkeletonRow.Conversation key={index} />

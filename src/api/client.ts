@@ -37,9 +37,24 @@ async function fetchWithAuthRetry(request: Request): Promise<Response> {
   }
 }
 
+/**
+ * Proactive refresh can be rejected (tokens already cleared by `refreshAccessToken`). Send the
+ * request without credentials so it 401s through the normal path and the global handler signs the
+ * user out now, instead of after extra wasted attempts. Transient failures (429/5xx/offline) are
+ * rethrown so they surface as failed requests, not sign-outs.
+ */
+async function resolveAccessToken(): Promise<string | null> {
+  try {
+    return await getValidAccessToken();
+  } catch (error) {
+    if (isTransientRefreshError(error)) throw error;
+    return null;
+  }
+}
+
 const authMiddleware: Middleware = {
   async onRequest({ request }) {
-    const token = await getValidAccessToken();
+    const token = await resolveAccessToken();
     const workspaceId = useWorkspaceStore.getState().currentWorkspaceId;
 
     if (token) {

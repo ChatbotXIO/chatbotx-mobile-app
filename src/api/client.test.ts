@@ -1,4 +1,4 @@
-import { getValidAccessToken } from '@/api/auth-endpoints';
+import { getValidAccessToken, isTransientRefreshError } from '@/api/auth-endpoints';
 
 import { apiClient } from '@/api/client';
 
@@ -160,6 +160,28 @@ describe('apiClient', () => {
       global.fetch = originalFetch;
       jest.resetModules();
     }
+  });
+
+  it.each([
+    { transient: false, outcome: 'sends the request without credentials' },
+    { transient: true, outcome: 'rejects without sending the request' },
+  ])('when the proactive refresh fails (transient: $transient) $outcome', async ({ transient }) => {
+    jest.mocked(getValidAccessToken).mockRejectedValueOnce(new Error('refresh failed'));
+    jest.mocked(isTransientRefreshError).mockReturnValueOnce(transient);
+
+    const call = apiClient.GET('/v1/contacts/{identifier}', {
+      params: { path: { identifier: 'id:1' } },
+      fetch: fetchMock,
+    });
+
+    if (transient) {
+      await expect(call).rejects.toThrow('refresh failed');
+      expect(fetchMock).not.toHaveBeenCalled();
+      return;
+    }
+    await call;
+    const request = fetchMock.mock.calls[0][0] as Request;
+    expect(request.headers.has('Authorization')).toBe(false);
   });
 
   it('sets Authorization: Bearer <token> when getValidAccessToken resolves a token', async () => {

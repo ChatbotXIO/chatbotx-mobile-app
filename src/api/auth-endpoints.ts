@@ -86,17 +86,30 @@ export async function signInWithEmail(email: string, password: string): Promise<
   return getCurrentUser();
 }
 
+async function fetchCurrentUser(token: string): Promise<SessionUser> {
+  const response = await fetch(`${env.apiBaseUrl}/api/v1/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  await throwIfError(response);
+  return (await response.json()) as SessionUser;
+}
+
+/**
+ * Loads the signed-in user. A 401 on a locally-valid access token (revoked/rotated server-side)
+ * triggers one shared refresh and a single retry, mirroring the API client's 401 path.
+ */
 export async function getCurrentUser(accessToken?: string): Promise<SessionUser> {
   const token = accessToken ?? (await getValidAccessToken());
   if (!token) {
     throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
   }
 
-  const response = await fetch(`${env.apiBaseUrl}/api/v1/me`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  await throwIfError(response);
-  return (await response.json()) as SessionUser;
+  try {
+    return await fetchCurrentUser(token);
+  } catch (error) {
+    if (!(error instanceof AuthApiError) || error.status !== 401) throw error;
+    return fetchCurrentUser(await refreshAccessToken());
+  }
 }
 
 const REFRESH_REJECTED_STATUSES: ReadonlySet<number> = new Set([400, 401, 403]);

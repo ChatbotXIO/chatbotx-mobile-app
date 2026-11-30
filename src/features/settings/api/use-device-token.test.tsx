@@ -184,6 +184,30 @@ describe('usePushTokenRotation', () => {
     });
   });
 
+  it('retries a rotation whose PUT failed on an identical later event', async () => {
+    jest
+      .mocked(getPushTokenAsync)
+      .mockResolvedValue({ status: 'granted', token: 'ExponentPushToken[1]' });
+    jest.mocked(toExpoPushTokenAsync).mockResolvedValue('ExponentPushToken[2]');
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
+
+    await renderHook(() => usePushTokenRotation('workspace-1', true));
+    await act(async () => {});
+    jest.mocked(apiClient.PUT).mockClear();
+    (apiClient.PUT as jest.Mock)
+      .mockResolvedValueOnce({ data: undefined, error: { status: 500 } } as never)
+      .mockResolvedValueOnce({ data: undefined, error: undefined } as never);
+
+    await act(async () => {
+      rotationListener({ type: 'ios', data: 'apns-2' });
+    });
+    await act(async () => {
+      rotationListener({ type: 'ios', data: 'apns-2' });
+    });
+
+    expect(apiClient.PUT).toHaveBeenCalledTimes(2);
+  });
+
   it('ignores a listener event whose token matches the one already synced', async () => {
     jest
       .mocked(getPushTokenAsync)

@@ -53,10 +53,23 @@ export function useContactsInfinite(workspaceId: string | null, keyword: string)
       return data;
     },
     getNextPageParam: (lastPage, allPages) =>
-      allPages.length < lastPage.pageCount ? allPages.length + 1 : undefined,
+      lastPage.data.length > 0 && allPages.length < lastPage.pageCount
+        ? allPages.length + 1
+        : undefined,
   });
 }
 
+/** Offset pages shift under `updatedAt desc` while the list is open, so a row can appear on two
+ * pages; keep the first occurrence. */
 export function flattenContactPages(pages: ListContactsResponse[] | undefined): ContactListItem[] {
-  return pages?.flatMap((page) => page.data) ?? [];
+  const seen = new Set<string>();
+  const items: ContactListItem[] = [];
+  for (const page of pages ?? []) {
+    for (const contact of page.data) {
+      if (seen.has(contact.id)) continue;
+      seen.add(contact.id);
+      items.push(contact);
+    }
+  }
+  return items;
 }

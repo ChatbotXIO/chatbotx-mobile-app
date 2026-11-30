@@ -24,6 +24,7 @@ export function useApprovedWhatsappTemplates(workspaceId: string, inboxId: strin
       if (error) throw new ApiError(error);
       return data;
     },
+    enabled: workspaceId.length > 0 && inboxId.length > 0,
   });
 }
 
