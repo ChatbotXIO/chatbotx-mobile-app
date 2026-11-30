@@ -1,3 +1,5 @@
+import { backoffDelay } from '@/lib/backoff';
+
 /**
  * Native-WebSocket transport with reconnect/backoff, ported from the web realtime protocol package
  * (aha.chat commit 47c9c9c0f). Every reconnect mints a fresh URL through `getUrl`.
@@ -50,6 +52,9 @@ type RealtimeWebSocket = {
 type RealtimeSocketOptions = {
   getUrl: () => Promise<string>;
   heartbeatTimeoutMs?: number;
+  /** Consecutive failed reconnects (without a 10s healthy uptime in between) before giving up and
+   * calling `onGiveUp`. Defaults to 8, about three minutes of backoff. */
+  maxReconnectAttempts?: number;
   maxReconnectDelayMs?: number;
   minUptimeBeforeResetMs?: number;
   onClose?: (event: { code: number; reason: string }) => void;
@@ -57,6 +62,9 @@ type RealtimeSocketOptions = {
    * surface "connecting" instead of leaving the previous "closed" state up during backoff loops. */
   onConnecting?: (info: { attempt: number }) => void;
   onError?: (error: unknown) => void;
+  /** The reconnect budget is spent; no further automatic retries. `reconnectNow()` (a user or OS
+   * event such as foreground / network regained) starts one new bounded round. */
+  onGiveUp?: () => void;
   onMessage: (data: string) => void;
   onOpen?: () => void;
   onResync?: () => void;
@@ -68,6 +76,7 @@ type RealtimeSocketOptions = {
 type TimerHandle = ReturnType<typeof setTimeout>;
 
 const DEFAULT_HEARTBEAT_TIMEOUT_MS = 60_000;
+const DEFAULT_MAX_RECONNECT_ATTEMPTS = 8;
 const DEFAULT_MAX_RECONNECT_DELAY_MS = 30_000;
 const DEFAULT_MIN_UPTIME_BEFORE_RESET_MS = 10_000;
 const DEFAULT_RECONNECT_BASE_DELAY_MS = 3_000;
@@ -91,12 +100,14 @@ export class RealtimeSocket {
   #attempt = 0;
   #connecting = false;
   #closed = false;
+  #gaveUp = false;
   #heartbeatTimer: TimerHandle | null = null;
   #reconnectTimer: TimerHandle | null = null;
   #retryNotBeforeMs: number | null = null;
   #socket: RealtimeWebSocket | null = null;
   #uptimeResetTimer: TimerHandle | null = null;
   readonly #heartbeatTimeoutMs: number;
+  readonly #maxReconnectAttempts: number;
   readonly #maxReconnectDelayMs: number;
   readonly #minUptimeBeforeResetMs: number;
   readonly #random: () => number;
@@ -107,6 +118,7 @@ export class RealtimeSocket {
   constructor(options: RealtimeSocketOptions) {
     this.options = options;
     this.#heartbeatTimeoutMs = options.heartbeatTimeoutMs ?? DEFAULT_HEARTBEAT_TIMEOUT_MS;
+    this.#maxReconnectAttempts = options.maxReconnectAttempts ?? DEFAULT_MAX_RECONNECT_ATTEMPTS;
     this.#maxReconnectDelayMs = options.maxReconnectDelayMs ?? DEFAULT_MAX_RECONNECT_DELAY_MS;
     this.#minUptimeBeforeResetMs =
       options.minUptimeBeforeResetMs ?? DEFAULT_MIN_UPTIME_BEFORE_RESET_MS;
@@ -175,6 +187,7 @@ export class RealtimeSocket {
 
   close = (): void => {
     this.#closed = true;
+    this.#gaveUp = false;
     this.#clearHeartbeat();
     this.#clearReconnect();
     this.#clearUptimeReset();
@@ -189,6 +202,8 @@ export class RealtimeSocket {
     if (this.#retryNotBeforeMs !== null && Date.now() < this.#retryNotBeforeMs) {
       return;
     }
+    if (this.#gaveUp) this.#resetAttempt();
+    this.#gaveUp = false;
     this.#clearReconnect();
     this.connect();
   };
@@ -247,17 +262,22 @@ export class RealtimeSocket {
     if (event.code === REALTIME_CLOSE_CODE.resync) {
       this.options.onResync?.();
     }
+    if (this.#attempt >= this.#maxReconnectAttempts) {
+      this.#gaveUp = true;
+      this.options.onGiveUp?.();
+      return;
+    }
     const retryAfterMs =
       serverRetryAfterMs ??
       (event.code === REALTIME_CLOSE_CODE.overloaded ? getRetryAfterMs(event.reason) : null);
-    const ceiling = Math.min(
-      this.#maxReconnectDelayMs,
-      this.#reconnectBaseDelayMs * 2 ** this.#attempt,
-    );
+    const delay =
+      retryAfterMs ??
+      backoffDelay(this.#attempt, {
+        baseMs: this.#reconnectBaseDelayMs,
+        maxMs: this.#maxReconnectDelayMs,
+        random: this.#random,
+      });
     this.#attempt += 1;
-    // "Equal jitter": half the ceiling is guaranteed, the other half random. Full jitter can pick
-    // ~0ms, which burns the per-user rate-limit budget on an immediate retry.
-    const delay = retryAfterMs ?? Math.floor(ceiling / 2 + (this.#random() * ceiling) / 2);
     this.#retryNotBeforeMs = retryAfterMs === null ? null : Date.now() + delay;
     this.#reconnectTimer = setTimeout(() => {
       this.#reconnectTimer = null;

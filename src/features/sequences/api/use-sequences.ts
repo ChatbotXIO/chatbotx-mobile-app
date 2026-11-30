@@ -12,7 +12,7 @@ import type { operations } from '@/api/generated/schema';
  * ever shows sequences that can currently be enrolled into.
  */
 type ListSequencesOperation = operations['sequences.list'];
-export type ListSequencesResponse =
+type ListSequencesResponse =
   ListSequencesOperation['responses'][200]['content']['application/json'];
 export type SequenceListItem = ListSequencesResponse['data'][number];
 

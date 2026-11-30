@@ -7,8 +7,8 @@ import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier'
 import type { ContactDetail } from '@/features/contacts/api/use-contact-detail';
 import {
   conversationListPredicate,
+  type ConversationListSnapshot,
   patchConversationListCache,
-  rollbackConversationListCache,
 } from '@/features/conversations/lib/patch-conversation-list-cache';
 
 async function postBlockContact(contactId: string, action: 'block' | 'unblock'): Promise<void> {
@@ -38,7 +38,16 @@ function patchContactBlockedInConversations(
   );
 }
 
-const rollbackConversations = rollbackConversationListCache;
+/** `blockedAt` this contact had on the first cached conversation row before the patch. */
+function firstBlockedAt(snapshot: ConversationListSnapshot, contactId: string): string | null {
+  for (const data of snapshot.values()) {
+    for (const page of data?.pages ?? []) {
+      const row = page.data.find((item) => item.contactId === contactId && item.contact);
+      if (row?.contact) return row.contact.blockedAt ?? null;
+    }
+  }
+  return null;
+}
 
 /** Takes `contactId` as the mutate-time argument (not bound at hook-call-time) — a list screen
  * rendering many rows needs one shared hook instance per action, invoked with whichever row's id
@@ -64,6 +73,9 @@ function useToggleContactBlock(workspaceId: string, action: 'block' | 'unblock')
         queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) }),
       ]);
       const previousDetail = queryClient.getQueryData<ContactDetail>(detailKey);
+      // Only the blockedAt this mutation replaced is reverted on error, so a concurrent
+      // block/unblock of another contact is never clobbered by a whole-cache restore.
+      const previousBlockedAt = previousDetail?.blockedAt ?? null;
       if (previousDetail) {
         queryClient.setQueryData<ContactDetail>(detailKey, { ...previousDetail, blockedAt });
       }
@@ -73,21 +85,29 @@ function useToggleContactBlock(workspaceId: string, action: 'block' | 'unblock')
         contactId,
         blockedAt,
       );
-      return { detailKey, previousDetail, previousConversations };
+      const previousListBlockedAt = firstBlockedAt(previousConversations, contactId);
+      return { detailKey, hadDetail: !!previousDetail, previousBlockedAt, previousListBlockedAt };
     },
-    onError: (_err, _contactId, context) => {
-      if (context?.previousDetail) {
-        queryClient.setQueryData(context.detailKey, context.previousDetail);
+    onError: (_err, contactId, context) => {
+      if (context?.hadDetail) {
+        queryClient.setQueryData<ContactDetail>(context.detailKey, (current) =>
+          current ? { ...current, blockedAt: context.previousBlockedAt } : current,
+        );
       }
-      if (context?.previousConversations) {
-        rollbackConversations(queryClient, context.previousConversations);
+      if (context) {
+        patchContactBlockedInConversations(
+          queryClient,
+          workspaceId,
+          contactId,
+          context.previousListBlockedAt,
+        );
       }
-    },
-    onSettled: (_data, _error, contactId) => {
-      queryClient.invalidateQueries({
+      // Success is already reflected by the optimistic patches (and the contactBlocked realtime
+      // event); invalidating the conversations list would refetch every loaded page.
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
       });
-      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
+      void queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
     },
   });
 }

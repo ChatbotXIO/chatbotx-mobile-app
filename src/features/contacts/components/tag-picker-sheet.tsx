@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { ListItem } from '@/components/ui/list-item';
+import { useToast } from '@/components/ui/toast';
 import { Sheet, SheetHeader } from '@/components/ui/sheet';
 import type { ContactDetail } from '@/features/contacts/api/use-contact-detail';
 import {
@@ -13,6 +14,7 @@ import {
   useWorkspaceTags,
   type WorkspaceTag,
 } from '@/features/contacts/api/use-contact-tags';
+import { describeApiError } from '@/lib/describe-api-error';
 import { useTheme } from '@/theme/use-theme';
 
 interface TagPickerSheetProps {
@@ -29,6 +31,7 @@ interface TagPickerSheetProps {
 export function TagPickerSheet({ sheetRef, workspaceId, contact }: TagPickerSheetProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const showToast = useToast();
   const { data: catalog } = useWorkspaceTags(workspaceId);
   const addTag = useAddContactTag(workspaceId, contact.id);
 
@@ -36,7 +39,9 @@ export function TagPickerSheet({ sheetRef, workspaceId, contact }: TagPickerShee
   const available = (catalog ?? []).filter((tag) => !assignedIds.has(tag.id));
 
   function handleSelect(tag: WorkspaceTag) {
-    addTag.mutate(tag);
+    addTag.mutate(tag, {
+      onError: (error) => showToast({ message: describeApiError(error, t), tone: 'danger' }),
+    });
     sheetRef.current?.close();
   }
 

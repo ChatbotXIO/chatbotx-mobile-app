@@ -81,11 +81,14 @@ export function useEditMessage(workspaceId: string, conversationId: string) {
       return { previous };
     },
     onError: (_error, params, context) => {
-      if (!context?.previous) return;
-      patchMessageInCache(queryClient, queryKey, params.messageId, { text: context.previous.text });
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      if (context?.previous) {
+        patchMessageInCache(queryClient, queryKey, params.messageId, {
+          text: context.previous.text,
+        });
+      }
+      // The optimistic patch plus realtime keep the list current on success; only a failure needs
+      // a refetch to reconcile.
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }
@@ -114,13 +117,12 @@ export function useDeleteMessage(workspaceId: string, conversationId: string) {
       return { previous };
     },
     onError: (_error, params, context) => {
-      if (!context?.previous) return;
-      patchMessageInCache(queryClient, queryKey, params.messageId, {
-        deletedAt: context.previous.deletedAt,
-      });
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      if (context?.previous) {
+        patchMessageInCache(queryClient, queryKey, params.messageId, {
+          deletedAt: context.previous.deletedAt,
+        });
+      }
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }
@@ -149,7 +151,7 @@ export function useSetMessageAttributes(workspaceId: string, conversationId: str
       if (error) throw new ApiError(error);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }
@@ -180,7 +182,7 @@ export function useResendMessage(workspaceId: string, conversationId: string) {
     },
     onMutate: async ({ message }) => {
       // Patch and track synchronously, before any await: a second tap in the same tick must see
-      // `sendError` already cleared (Resend hidden) instead of firing a POST that would 409.
+      // `sendError` already cleared (Resend hidden); a second POST would 409.
       const previous = findCachedMessage(queryClient, queryKey, message.id);
       patchMessageInCache(queryClient, queryKey, message.id, { sendError: null });
       const key = resendTrackingKey(message);

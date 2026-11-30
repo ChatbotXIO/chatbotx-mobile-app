@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { PropsWithChildren } from 'react';
 
 import { apiClient } from '@/api/client';
@@ -55,6 +55,26 @@ describe('useConversationsInfinite', () => {
     );
     const [, options] = mockedGet.mock.calls[0];
     expect(options.params.query).not.toHaveProperty('status');
+
+    await unmount();
+    queryClient.clear();
+    queryClient.unmount();
+  });
+
+  it('does not fetch while the permissions query has errored', async () => {
+    mockedUsePermissions.mockReturnValue({
+      onlyAssignedContacts: true,
+      isLoading: false,
+      error: new Error('permissions failed'),
+    });
+
+    const queryClient = new QueryClient();
+    const { unmount } = await renderHook(() => useConversationsInfinite('ws-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    await act(async () => {});
+    expect(mockedGet).not.toHaveBeenCalled();
 
     await unmount();
     queryClient.clear();

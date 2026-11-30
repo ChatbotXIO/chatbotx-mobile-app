@@ -26,6 +26,7 @@ import {
   applyConversationAssigned,
   applyConversationUpdated,
 } from './apply-conversation-events';
+import { refreshLiveWorkspaceQueries } from './app-state';
 import { scheduleTypingExpiry, clearTypingTimer } from './typing-timers';
 import {
   RealtimeEventType,
@@ -37,32 +38,56 @@ import {
  * per the plan, a payload that doesn't specify a TTL still shouldn't stick forever. */
 const DEFAULT_TYPING_TTL_SECONDS = 5;
 
-/** How long to wait, after a `messageCreated` event whose conversation isn't found in ANY cached
- * list page, before invalidating the conversations list — debounced (rather than firing per
- * event) so a burst of messages for the same not-yet-cached conversation doesn't trigger a
- * refetch storm. Keyed by workspaceId since this hook is itself workspace-scoped. */
+/** Trailing-debounce window for realtime-triggered refetches: the conversations list (when a
+ * `messageCreated` event's conversation isn't in any cached page) and each conversation's detail.
+ * A burst of events for the same target then triggers one refetch instead of a storm. */
 const CONVERSATION_INVALIDATE_DEBOUNCE_MS = 500;
-const pendingConversationInvalidate = new Map<string, ReturnType<typeof setTimeout>>();
+/** Upper bound on how long a steady stream of events can keep postponing a debounced refetch;
+ * without it a busy workspace would starve the list/detail refresh indefinitely. */
+const DEBOUNCE_MAX_WAIT_MS = 3_000;
 
-function debounceInvalidateConversationsList(queryClient: QueryClient, workspaceId: string) {
-  const existing = pendingConversationInvalidate.get(workspaceId);
-  if (existing) clearTimeout(existing);
-
-  const timer = setTimeout(() => {
-    pendingConversationInvalidate.delete(workspaceId);
-    queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'conversations', 'list'] });
-  }, CONVERSATION_INVALIDATE_DEBOUNCE_MS);
-  pendingConversationInvalidate.set(workspaceId, timer);
+interface PendingRefetch {
+  timer: ReturnType<typeof setTimeout>;
+  startedAt: number;
 }
 
-/** Clears every pending debounced conversations-list invalidation across all workspaces —
- * these are module-scope timers (not tied to any component's lifecycle), so without an explicit
- * teardown they outlive the realtime connection that scheduled them, leaking a timer per
- * not-yet-cached conversation and holding the Jest process open after tests finish. Call this
- * alongside `clearAllTypingTimers()` wherever the realtime connection itself is torn down. */
-export function clearPendingConversationInvalidates(): void {
-  pendingConversationInvalidate.forEach((timer) => clearTimeout(timer));
-  pendingConversationInvalidate.clear();
+/** Trailing debounce with a max wait, keyed so each target (a workspace's list, one conversation's
+ * detail) has its own window. */
+function debounceKeyed(pending: Map<string, PendingRefetch>, key: string, run: () => void): void {
+  const existing = pending.get(key);
+  const now = Date.now();
+  const startedAt = existing?.startedAt ?? now;
+  if (existing) clearTimeout(existing.timer);
+
+  const delay = Math.min(
+    CONVERSATION_INVALIDATE_DEBOUNCE_MS,
+    Math.max(0, DEBOUNCE_MAX_WAIT_MS - (now - startedAt)),
+  );
+  const timer = setTimeout(() => {
+    pending.delete(key);
+    run();
+  }, delay);
+  pending.set(key, { timer, startedAt });
+}
+
+const pendingConversationInvalidate = new Map<string, PendingRefetch>();
+const pendingDetailRefresh = new Map<string, PendingRefetch>();
+
+function debounceInvalidateConversationsList(queryClient: QueryClient, workspaceId: string) {
+  debounceKeyed(pendingConversationInvalidate, workspaceId, () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.ws.conversations.lists(workspaceId) });
+  });
+}
+
+/** Clears every pending debounced refetch (conversations list and per-conversation detail) across
+ * all workspaces. These are module-scope timers, not tied to any component's lifecycle, so they
+ * outlive the realtime connection that scheduled them unless cleared. Call this alongside
+ * `clearAllTypingTimers()` wherever the realtime connection is torn down. */
+export function clearPendingRealtimeRefetches(): void {
+  for (const pending of [pendingConversationInvalidate, pendingDetailRefresh]) {
+    pending.forEach(({ timer }) => clearTimeout(timer));
+    pending.clear();
+  }
 }
 
 /** A single frame holding more events than this (e.g. a 500-event reconnect replay) is cheaper to
@@ -70,7 +95,7 @@ export function clearPendingConversationInvalidates(): void {
 const BURST_REFETCH_THRESHOLD = 100;
 
 function conversationsListKey(workspaceId: string) {
-  return ['ws', workspaceId, 'conversations', 'list'] as const;
+  return queryKeys.ws.conversations.lists(workspaceId);
 }
 
 /** Patches every cached conversations-list query that someone is watching. A cache with no
@@ -100,8 +125,10 @@ function refreshConversationDetail(
   workspaceId: string,
   conversationId: string,
 ): void {
-  void queryClient.invalidateQueries({
-    queryKey: queryKeys.ws.conversations.detail(workspaceId, conversationId),
+  debounceKeyed(pendingDetailRefresh, `${workspaceId}:${conversationId}`, () => {
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.ws.conversations.detail(workspaceId, conversationId),
+    });
   });
 }
 
@@ -160,7 +187,7 @@ function forEachMessagesCache(
 ): void {
   queryClient
     .getQueryCache()
-    .findAll({ queryKey: ['ws', workspaceId, 'messages'] })
+    .findAll({ queryKey: queryKeys.ws.messages.all(workspaceId) })
     .forEach((query) => {
       queryClient.setQueryData<InfiniteMessagesData>(query.queryKey, update);
     });
@@ -289,7 +316,8 @@ function applyOtherEvent(
  * Dispatches one realtime frame's events to the cache appliers, returning `handleEvents`.
  *
  * A frame larger than `BURST_REFETCH_THRESHOLD` skips per-event patching: the conversations lists
- * are reset (an infinite query refetches just its first page) and the messages caches invalidated.
+ * and messages caches are trimmed to their first page and invalidated, so only page 1 refetches
+ * and local (optimistic/failed) rows on it survive.
  * Otherwise the frame runs inside `notifyManager.batch` so observers re-render once, and
  * consecutive `messageCreated` events are applied together (see `applyMessagesCreatedBatch`);
  * any other event type flushes the pending run first so ordering is preserved.
@@ -305,11 +333,7 @@ export function useRealtimeHandlers(queryClient: QueryClient, workspaceId: strin
       if (events.length === 0) return;
 
       if (events.length > BURST_REFETCH_THRESHOLD) {
-        void queryClient.resetQueries({ queryKey: conversationsListKey(workspaceId) });
-        void queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'messages'] });
-        void queryClient.invalidateQueries({
-          queryKey: ['ws', workspaceId, 'conversations', 'detail'],
-        });
+        refreshLiveWorkspaceQueries(queryClient, workspaceId);
         return;
       }
 

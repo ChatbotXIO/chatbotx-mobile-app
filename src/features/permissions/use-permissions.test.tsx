@@ -64,6 +64,19 @@ describe('usePermissions', () => {
     }
   });
 
+  it('stops loading and exposes the error when the members query fails', async () => {
+    mockedGet.mockResolvedValue({ data: undefined, error: { status: 500 } });
+    const queryClient = createTestQueryClient();
+    queryClient.setDefaultOptions({ queries: { gcTime: Infinity, retry: false } });
+    const { result } = await renderPermissions(queryClient, 'ws-1');
+
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.onlyAssignedContacts).toBe(true);
+    expect(result.current.canSeeEmailAndPhone).toBe(false);
+  });
+
   it('fails closed on PII-masking bits while the members query is loading', async () => {
     // Never resolves during this assertion window — simulates the loading state.
     mockedGet.mockReturnValue(new Promise(() => {}));

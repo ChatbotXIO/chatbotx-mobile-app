@@ -20,7 +20,7 @@ export interface MultipartAttachment {
   fileName: string;
 }
 
-export interface SendMultipartMessageParams {
+interface SendMultipartMessageParams {
   workspaceId: string;
   conversationId: string;
   text?: string;

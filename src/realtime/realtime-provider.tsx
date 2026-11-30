@@ -5,14 +5,18 @@ import { AppState } from 'react-native';
 
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
-import { invalidateWorkspaceQueries, useRealtimeAppState } from './app-state';
+import {
+  createThrottledCatchUp,
+  refreshLiveWorkspaceQueries,
+  useRealtimeAppState,
+} from './app-state';
 import { mintRealtimeUrl } from './mint-realtime-url';
 import { RealtimeControlsContext } from './realtime-context';
 import { createRealtimeConnection } from './realtime-connection';
 import { clearAllTypingTimers } from './typing-timers';
 import { resetConnectionStore, useConnectionStore } from './use-connection-store';
 import { useNetworkReachability } from './use-network-reachability';
-import { clearPendingConversationInvalidates, useRealtimeHandlers } from './use-realtime-handlers';
+import { clearPendingRealtimeRefetches, useRealtimeHandlers } from './use-realtime-handlers';
 
 /** Connects the selected workspace to the v2 realtime gateway. The backend mints a short-lived
  * connect token and returns the workspace-specific socket URL, so mobile no longer needs a
@@ -31,6 +35,9 @@ function ConnectedRealtimeProvider({
   // per selected workspace. It must stay free of store writes: updating the zustand store during
   // render would notify other mounted components (e.g. the connection title) mid-render.
   const [connection] = useState(() => {
+    const catchUp = createThrottledCatchUp(() =>
+      refreshLiveWorkspaceQueries(queryClient, workspaceId),
+    );
     return createRealtimeConnection({
       getUrl: mintRealtimeUrl,
       onEvents: handleEvents,
@@ -39,12 +46,12 @@ function ConnectedRealtimeProvider({
         // With a cursor the server replays missed frames (and closes with `resync`, which
         // refetches, if it cannot), so only a cursor-less reconnect needs a catch-up refetch.
         if (!hasCursor && useConnectionStore.getState().hasEverOpened) {
-          invalidateWorkspaceQueries(queryClient, workspaceId);
+          catchUp.run();
         }
         markOpened();
       },
       onFailed: markFailed,
-      onResync: () => invalidateWorkspaceQueries(queryClient, workspaceId),
+      onResync: catchUp.runNow,
       onDiagnostic: (error) => {
         if (__DEV__) console.warn('[realtime] connection error', error);
       },
@@ -59,7 +66,7 @@ function ConnectedRealtimeProvider({
     return () => {
       connection.stop();
       clearAllTypingTimers();
-      clearPendingConversationInvalidates();
+      clearPendingRealtimeRefetches();
     };
   }, [connection]);
 

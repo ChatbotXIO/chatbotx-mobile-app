@@ -7,6 +7,7 @@ import { apiClient } from '@/api/client';
 import { queryKeys } from '@/api/query-keys';
 import {
   useDeleteMessage,
+  useEditMessage,
   useResendMessage,
   useSetMessageAttributes,
 } from '@/features/chat/api/use-message-actions';
@@ -17,12 +18,14 @@ jest.mock('@/api/client', () => ({
   apiClient: {
     DELETE: jest.fn(),
     POST: jest.fn(),
+    PUT: jest.fn(),
     PATCH: jest.fn(),
   },
 }));
 
 const mockedDelete = apiClient.DELETE as jest.Mock;
 const mockedPost = apiClient.POST as jest.Mock;
+const mockedPut = apiClient.PUT as jest.Mock;
 
 const activeQueryClients: QueryClient[] = [];
 
@@ -36,6 +39,7 @@ afterEach(() => {
   useSendStatusStore.setState({ sends: {} });
   mockedDelete.mockReset();
   mockedPost.mockReset();
+  mockedPut.mockReset();
   while (activeQueryClients.length > 0) {
     const queryClient = activeQueryClients.pop()!;
     queryClient.clear();
@@ -78,6 +82,56 @@ function messagesData(messages: Message[]) {
   return { pages: [{ data: messages, nextCursor: null }], pageParams: [undefined] };
 }
 
+describe('useEditMessage', () => {
+  const editParams = {
+    messageId: 'msg-1',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    newText: 'edited',
+  };
+
+  it('keeps the optimistic text and does not refetch the list on success', async () => {
+    mockedPut.mockResolvedValue({ data: undefined, error: undefined });
+    const queryClient = createTestQueryClient();
+    const queryKey = queryKeys.ws.messages.list('ws-1', 'conv-1');
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+    queryClient.setQueryData(queryKey, messagesData([fakeMessage({ text: 'hello' })]));
+
+    const { result } = await renderHook(() => useEditMessage('ws-1', 'conv-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(editParams);
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const cached = queryClient.getQueryData<ReturnType<typeof messagesData>>(queryKey);
+    expect(cached?.pages[0]?.data[0]?.text).toBe('edited');
+    expect(invalidateSpy).not.toHaveBeenCalled();
+  });
+
+  it('rolls the text back and refetches the list on error', async () => {
+    mockedPut.mockResolvedValue({ data: undefined, error: { message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    const queryKey = queryKeys.ws.messages.list('ws-1', 'conv-1');
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+    queryClient.setQueryData(queryKey, messagesData([fakeMessage({ text: 'hello' })]));
+
+    const { result } = await renderHook(() => useEditMessage('ws-1', 'conv-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(editParams);
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    const cached = queryClient.getQueryData<ReturnType<typeof messagesData>>(queryKey);
+    expect(cached?.pages[0]?.data[0]?.text).toBe('hello');
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
+  });
+});
+
 describe('useDeleteMessage', () => {
   it('optimistically sets deletedAt and rolls it back on error', async () => {
     mockedDelete.mockResolvedValue({ data: undefined, error: { message: 'boom' } });
@@ -104,7 +158,7 @@ describe('useDeleteMessage', () => {
     expect(rolledBack?.pages[0]?.data[0]?.deletedAt).toBeNull();
   });
 
-  it('keeps deletedAt set and invalidates the list on success', async () => {
+  it('keeps deletedAt set and does not refetch the list on success', async () => {
     mockedDelete.mockResolvedValue({ data: undefined, error: undefined });
     const queryClient = createTestQueryClient();
     const queryKey = queryKeys.ws.messages.list('ws-1', 'conv-1');
@@ -120,7 +174,7 @@ describe('useDeleteMessage', () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
+    expect(invalidateSpy).not.toHaveBeenCalled();
   });
 });
 

@@ -88,13 +88,42 @@ export async function getPushTokenAsync({
 
   await ensureAndroidNotificationChannel();
 
+  const { data: token } = await Notifications.getExpoPushTokenAsync({
+    projectId: getEasProjectId(),
+  });
+  return { status: 'granted', token };
+}
+
+/** The app config lacks what push registration needs. A developer mistake, not a runtime
+ * condition, so best-effort callers surface it loudly in dev instead of swallowing it. */
+export class PushConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PushConfigError';
+  }
+}
+
+function getEasProjectId(): string {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
   if (!projectId) {
-    throw new Error(
+    throw new PushConfigError(
       'Missing extra.eas.projectId in app config — run `eas init` before requesting a push token.',
     );
   }
+  return projectId;
+}
 
-  const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-  return { status: 'granted', token };
+/**
+ * Converts a native APNs/FCM token (the `addPushTokenListener` payload) to its Expo push token.
+ * Passing `devicePushToken` makes expo skip `getDevicePushTokenAsync`, which on iOS re-registers
+ * with APNs and re-emits the token event — calling the plain getter from that listener loops.
+ */
+export async function toExpoPushTokenAsync(
+  devicePushToken: Notifications.DevicePushToken,
+): Promise<string> {
+  const { data } = await Notifications.getExpoPushTokenAsync({
+    projectId: getEasProjectId(),
+    devicePushToken,
+  });
+  return data;
 }

@@ -20,11 +20,11 @@ jest.mock('./realtime-connection', () => ({
   createRealtimeConnection: (...args: unknown[]) => mockCreateRealtimeConnection(...args),
 }));
 jest.mock('./use-realtime-handlers', () => ({
-  clearPendingConversationInvalidates: jest.fn(),
+  clearPendingRealtimeRefetches: jest.fn(),
   useRealtimeHandlers: () => jest.fn(),
 }));
 jest.mock('./app-state', () => ({
-  invalidateWorkspaceQueries: jest.fn(),
+  ...jest.requireActual('./app-state'),
   useRealtimeAppState: jest.fn(),
 }));
 

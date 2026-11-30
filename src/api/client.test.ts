@@ -1,4 +1,4 @@
-import { getValidAccessToken } from '@/api/auth-endpoints';
+import { getValidAccessToken, isTransientRefreshError } from '@/api/auth-endpoints';
 
 import { apiClient } from '@/api/client';
 
@@ -18,8 +18,10 @@ jest.mock('expo-constants', () => ({
     },
   },
 }));
+jest.mock('@/api/auth-token', () => ({ getAuthTokens: jest.fn().mockResolvedValue(null) }));
 jest.mock('@/api/auth-endpoints', () => ({
   getValidAccessToken: jest.fn(),
+  isTransientRefreshError: jest.fn(),
   refreshAccessToken: jest.fn(),
 }));
 
@@ -126,6 +128,148 @@ describe('apiClient', () => {
       global.fetch = originalFetch;
       jest.resetModules();
     }
+  });
+
+  it('retries a 401 with the already-rotated stored token without refreshing again', async () => {
+    const originalFetch = global.fetch;
+    const globalFetch = jest
+      .fn()
+      .mockResolvedValueOnce(new ForeignResponse('', { status: 401 }))
+      .mockResolvedValueOnce(
+        new ForeignResponse(JSON.stringify({ id: '123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    global.fetch = globalFetch;
+    jest.resetModules();
+
+    try {
+      const { apiClient: isolatedClient }: typeof import('@/api/client') =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload after replacing global fetch.
+        require('@/api/client');
+      const auth = jest.requireMock('@/api/auth-endpoints') as {
+        getValidAccessToken: jest.Mock;
+        refreshAccessToken: jest.Mock;
+      };
+      const tokenStore = jest.requireMock('@/api/auth-token') as { getAuthTokens: jest.Mock };
+      auth.getValidAccessToken.mockResolvedValue('stale-access-token');
+      tokenStore.getAuthTokens.mockResolvedValue({ accessToken: 'rotated-access-token' });
+
+      await expect(
+        isolatedClient.POST('/v1/contacts', { body: { displayName: 'Ada' } } as never),
+      ).resolves.toMatchObject({ data: { id: '123' } });
+
+      expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+      const retryRequest = globalFetch.mock.calls[1][0] as Request;
+      expect(retryRequest.headers.get('Authorization')).toBe('Bearer rotated-access-token');
+    } finally {
+      global.fetch = originalFetch;
+      jest.resetModules();
+    }
+  });
+
+  it.each([
+    {
+      name: 'the stored token equals the sent bearer',
+      stored: { accessToken: 'sent-token' },
+      sent: 'sent-token',
+    },
+    { name: 'no tokens are stored', stored: null, sent: 'sent-token' },
+    { name: 'the request has no Authorization header', stored: { accessToken: 'any' }, sent: null },
+  ])('refreshes on a 401 when $name', async ({ stored, sent }) => {
+    const originalFetch = global.fetch;
+    const globalFetch = jest
+      .fn()
+      .mockResolvedValueOnce(new ForeignResponse('', { status: 401 }))
+      .mockResolvedValueOnce(
+        new ForeignResponse(JSON.stringify({ id: '123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    global.fetch = globalFetch;
+    jest.resetModules();
+
+    try {
+      const { apiClient: isolatedClient }: typeof import('@/api/client') =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload after replacing global fetch.
+        require('@/api/client');
+      const auth = jest.requireMock('@/api/auth-endpoints') as {
+        getValidAccessToken: jest.Mock;
+        refreshAccessToken: jest.Mock;
+      };
+      const tokenStore = jest.requireMock('@/api/auth-token') as { getAuthTokens: jest.Mock };
+      auth.getValidAccessToken.mockResolvedValue(sent);
+      auth.refreshAccessToken.mockResolvedValue('fresh-access-token');
+      tokenStore.getAuthTokens.mockResolvedValue(stored);
+
+      await expect(
+        isolatedClient.POST('/v1/contacts', { body: { displayName: 'Ada' } } as never),
+      ).resolves.toMatchObject({ data: { id: '123' } });
+
+      expect(auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+      const retryRequest = globalFetch.mock.calls[1][0] as Request;
+      expect(retryRequest.headers.get('Authorization')).toBe('Bearer fresh-access-token');
+    } finally {
+      global.fetch = originalFetch;
+      jest.resetModules();
+    }
+  });
+
+  it.each([
+    { transient: true, outcome: 'rejects instead of returning the 401' },
+    { transient: false, outcome: 'returns the 401' },
+  ])('when the refresh fails (transient: $transient) $outcome', async ({ transient }) => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue(new ForeignResponse('{}', { status: 401 }));
+    jest.resetModules();
+
+    try {
+      const clientModule: typeof import('@/api/client') =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload after replacing global fetch.
+        require('@/api/client');
+      const auth = jest.requireMock('@/api/auth-endpoints') as {
+        getValidAccessToken: jest.Mock;
+        isTransientRefreshError: jest.Mock;
+        refreshAccessToken: jest.Mock;
+      };
+      auth.getValidAccessToken.mockResolvedValue('token');
+      auth.refreshAccessToken.mockRejectedValue(new Error('refresh failed'));
+      auth.isTransientRefreshError.mockReturnValue(transient);
+
+      const call = clientModule.apiClient.GET('/v1/me' as never, {} as never);
+      if (transient) {
+        await expect(call).rejects.toThrow('refresh failed');
+      } else {
+        await expect(call).resolves.toMatchObject({ response: { status: 401 } });
+      }
+    } finally {
+      global.fetch = originalFetch;
+      jest.resetModules();
+    }
+  });
+
+  it.each([
+    { transient: false, outcome: 'sends the request without credentials' },
+    { transient: true, outcome: 'rejects without sending the request' },
+  ])('when the proactive refresh fails (transient: $transient) $outcome', async ({ transient }) => {
+    jest.mocked(getValidAccessToken).mockRejectedValueOnce(new Error('refresh failed'));
+    jest.mocked(isTransientRefreshError).mockReturnValueOnce(transient);
+
+    const call = apiClient.GET('/v1/contacts/{identifier}', {
+      params: { path: { identifier: 'id:1' } },
+      fetch: fetchMock,
+    });
+
+    if (transient) {
+      await expect(call).rejects.toThrow('refresh failed');
+      expect(fetchMock).not.toHaveBeenCalled();
+      return;
+    }
+    await call;
+    const request = fetchMock.mock.calls[0][0] as Request;
+    expect(request.headers.has('Authorization')).toBe(false);
   });
 
   it('sets Authorization: Bearer <token> when getValidAccessToken resolves a token', async () => {

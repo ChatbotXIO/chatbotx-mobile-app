@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import type { RealtimeFailureReason } from './realtime-connection';
+
 /**
  * Client-state store mirroring the v2 realtime connection lifecycle. It reflects socket and
  * network state but does not own reconnect logic; `createRealtimeConnection` handles retry and
@@ -7,7 +9,7 @@ import { create } from 'zustand';
  * `use-connection-presentation.ts`, which adds the grace period).
  */
 export type ConnectionStatus = 'connecting' | 'open' | 'closed' | 'failed';
-export type ConnectionFailureReason = 'revoked' | 'auth' | 'unknown';
+export type ConnectionFailureReason = RealtimeFailureReason | 'unknown';
 
 /** What the user should be told, independent of timing. */
 export type ConnectionPresentation =

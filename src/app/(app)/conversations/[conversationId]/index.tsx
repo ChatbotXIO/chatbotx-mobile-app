@@ -266,7 +266,10 @@ export default function ChatScreen() {
           actionsMenuRef.current?.close();
         }}
         onDelete={(message) => {
-          deleteMessage.mutate({ messageId: message.id, createdAt: message.createdAt });
+          deleteMessage.mutate(
+            { messageId: message.id, createdAt: message.createdAt },
+            { onError: (error) => toast({ message: describeApiError(error, t), tone: 'danger' }) },
+          );
           actionsMenuRef.current?.close();
         }}
         onLike={(message) => {

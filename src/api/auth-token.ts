@@ -35,11 +35,6 @@ export async function getAuthTokens(): Promise<AuthTokens | null> {
   }
 }
 
-/** Returns the persisted access token without refreshing it. */
-export async function getAuthToken(): Promise<string | null> {
-  return (await getAuthTokens())?.accessToken ?? null;
-}
-
 export async function setAuthTokens(tokens: AuthTokens): Promise<void> {
   // The grant responses carry more fields (deviceId, mustChangePassword, …); persist only the
   // credential triple so stale extras can't be read back later.

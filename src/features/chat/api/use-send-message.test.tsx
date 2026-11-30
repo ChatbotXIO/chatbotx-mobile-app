@@ -370,4 +370,51 @@ describe('useSendMessage', () => {
       expect.objectContaining({ body: expect.objectContaining({ clientId: cachedClientId }) }),
     );
   });
+
+  describe('refetch after a successful send', () => {
+    const listKey = queryKeys.ws.messages.list('ws-1', 'conv-1');
+
+    async function send(queryClient: QueryClient, params: Record<string, unknown>): Promise<void> {
+      const { result } = await renderHook(() => useSendMessage('ws-1', 'conv-1'), {
+        wrapper: wrapper(queryClient),
+      });
+      act(() => {
+        result.current.mutate({ workspaceId: 'ws-1', conversationId: 'conv-1', ...params });
+      });
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    }
+
+    it('does not refetch an optimistic send that was reconciled with its server id', async () => {
+      mockedPost.mockResolvedValue({ data: { id: 'server-1' }, error: undefined });
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryData(listKey, messagesData());
+      const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+      await send(queryClient, { text: 'hello' });
+
+      expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: listKey });
+    });
+
+    it('refetches a flow send, which has no optimistic row', async () => {
+      mockedPost.mockResolvedValue({ data: { id: 'server-1' }, error: undefined });
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryData(listKey, messagesData());
+      const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+      await send(queryClient, { flowId: 'flow-1', nodeId: 'node-1' });
+
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: listKey });
+    });
+
+    it('refetches when the response carried no server id to reconcile with', async () => {
+      mockedPost.mockResolvedValue({ data: {}, error: undefined });
+      const queryClient = createTestQueryClient();
+      queryClient.setQueryData(listKey, messagesData());
+      const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+      await send(queryClient, { text: 'hello' });
+
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: listKey });
+    });
+  });
 });

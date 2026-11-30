@@ -17,5 +17,7 @@ export function useSavedReplies(workspaceId: string) {
         if (error) throw new ApiError(error);
         return data;
       }),
+    // Callers pass '' to mean "don't fetch yet".
+    enabled: workspaceId.length > 0,
   });
 }

@@ -17,8 +17,7 @@ import { I18nManager } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 
-import { getCurrentUser } from '@/api/auth-endpoints';
-import { clearAuthToken, getAuthTokens } from '@/api/auth-token';
+import { useAuthBootstrap } from '@/features/auth/use-auth-bootstrap';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ToastProvider } from '@/components/ui/toast';
 import { initI18n } from '@/i18n';
@@ -30,9 +29,7 @@ import { capturePendingDeepLink } from '@/lib/pending-deep-link';
 // `Notifications.setNotificationHandler` unconditionally at app start — see notifications.ts.
 import { ensureAndroidNotificationChannel } from '@/lib/notifications';
 import { initNotificationTapHandling } from '@/lib/notification-tap';
-import { useAuthStore } from '@/stores/use-auth-store';
 import { useSettingsStore, waitForSettingsHydration } from '@/stores/use-settings-store';
-import { waitForWorkspaceHydration } from '@/stores/use-workspace-store';
 import { getNavigationTheme } from '@/theme/navigation-theme';
 import { useResolvedScheme, useTheme } from '@/theme/use-theme';
 
@@ -84,62 +81,6 @@ function useLanguageBootstrap(): boolean {
 }
 
 /**
- * Bootstrap gate: resolves the auth store's `pending` status to `signed-in` or
- * `signed-out` by checking stored mobile credentials and validating them with
- * `GET /v1/me`, then hides the splash screen. It also waits for the persisted
- * workspace-store snapshot so a cold start never reads `currentWorkspaceId ===
- * null` before the real value has loaded and bounces an already-selected
- * workspace to the picker.
- */
-function useAuthBootstrap(): boolean {
-  const [ready, setReady] = useState(false);
-  const setSignedIn = useAuthStore((state) => state.setSignedIn);
-  const setSignedOut = useAuthStore((state) => state.setSignedOut);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function bootstrap() {
-      await waitForWorkspaceHydration();
-
-      const tokens = await getAuthTokens();
-      if (!tokens) {
-        if (!cancelled) setSignedOut();
-        return;
-      }
-
-      try {
-        const user = await getCurrentUser();
-        if (cancelled) return;
-
-        if (user) {
-          setSignedIn(user);
-        } else {
-          await clearAuthToken();
-          setSignedOut();
-        }
-      } catch {
-        // A network/server failure validating the session is not proof the token is invalid —
-        // treat it as signed-out for this launch without clearing SecureStore, so the next
-        // successful bootstrap can still sign the user back in with the same token.
-        if (!cancelled) setSignedOut();
-      }
-    }
-
-    bootstrap().finally(() => {
-      if (!cancelled) setReady(true);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once at mount; store setters are stable.
-  }, []);
-
-  return ready;
-}
-
-/**
  * Provider stack (outer → inner): gesture handler root (required once at the app root by
  * react-native-gesture-handler) > QueryClientProvider > BottomSheetModalProvider (so any screen
  * can open a modal bottom sheet without its own provider) > ThemeProvider (our tokens, adapted for
@@ -149,7 +90,8 @@ function useAuthBootstrap(): boolean {
 export default function RootLayout() {
   const scheme = useResolvedScheme();
   const { colors } = useTheme();
-  const authReady = useAuthBootstrap();
+  const { t } = useTranslation();
+  const { ready: authReady, unreachable, retry: retryBootstrap } = useAuthBootstrap();
   const languageReady = useLanguageBootstrap();
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_600SemiBold,
@@ -189,17 +131,26 @@ export default function RootLayout() {
           <ThemeProvider value={getNavigationTheme(scheme)}>
             <ToastProvider>
               <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal' }} />
-                <Stack.Screen
-                  name="image-viewer"
-                  options={{
-                    presentation: 'fullScreenModal',
-                    animation: 'fade',
-                    contentStyle: { backgroundColor: 'transparent' },
-                  }}
+              {unreachable ? (
+                <EmptyState
+                  icon="triangle-alert"
+                  title={t('common.error')}
+                  description={t('errors.network')}
+                  action={{ label: t('common.retry'), onPress: retryBootstrap }}
                 />
-              </Stack>
+              ) : (
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal' }} />
+                  <Stack.Screen
+                    name="image-viewer"
+                    options={{
+                      presentation: 'fullScreenModal',
+                      animation: 'fade',
+                      contentStyle: { backgroundColor: 'transparent' },
+                    }}
+                  />
+                </Stack>
+              )}
             </ToastProvider>
           </ThemeProvider>
         </BottomSheetModalProvider>

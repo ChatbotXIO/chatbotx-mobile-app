@@ -273,4 +273,65 @@ describe('createRealtimeConnection', () => {
     expect(FakeSocket.instances).toHaveLength(2);
     expect(handlers.onStatus).toHaveBeenLastCalledWith('connecting');
   });
+
+  describe('reconnect cap', () => {
+    const failingSetup = () => {
+      const { connection, handlers } = setup(async () => {
+        throw new Error('offline');
+      });
+      return { connection, handlers };
+    };
+
+    it('gives up after the configured attempts and reports an exhausted failure', async () => {
+      const { connection, handlers } = failingSetup();
+      connection.start();
+      for (let i = 0; i < 20; i += 1) {
+        await flush();
+        jest.advanceTimersByTime(60_000);
+      }
+      await flush();
+
+      expect(handlers.getUrl).toHaveBeenCalledTimes(9);
+      expect(handlers.onFailed).toHaveBeenCalledTimes(1);
+      expect(handlers.onFailed).toHaveBeenCalledWith('exhausted');
+    });
+
+    it('starts one new bounded round when resumed after giving up', async () => {
+      const { connection, handlers } = failingSetup();
+      connection.start();
+      for (let i = 0; i < 20; i += 1) {
+        await flush();
+        jest.advanceTimersByTime(60_000);
+      }
+      await flush();
+      handlers.getUrl.mockClear();
+
+      connection.resume();
+      for (let i = 0; i < 20; i += 1) {
+        await flush();
+        jest.advanceTimersByTime(60_000);
+      }
+      await flush();
+
+      expect(handlers.getUrl).toHaveBeenCalledTimes(9);
+      expect(handlers.onFailed).toHaveBeenCalledTimes(2);
+    });
+
+    it('a healthy uptime resets the attempt counter', async () => {
+      const { connection, handlers } = setup();
+      connection.start();
+      await flush();
+      for (let round = 0; round < 12; round += 1) {
+        const socket = FakeSocket.instances.at(-1)!;
+        socket.onopen?.();
+        jest.advanceTimersByTime(10_000);
+        socket.serverClose(1006);
+        jest.advanceTimersByTime(60_000);
+        await flush();
+      }
+
+      expect(handlers.onFailed).not.toHaveBeenCalled();
+      expect(FakeSocket.instances.length).toBeGreaterThan(9);
+    });
+  });
 });

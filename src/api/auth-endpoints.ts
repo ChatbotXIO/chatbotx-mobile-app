@@ -4,6 +4,8 @@ import { brand } from '@/config/brand';
 import { env } from '@/config/env';
 import { getMobileDeviceId } from '@/api/auth-device';
 
+import { AuthApiError } from './auth-error';
+import { parseRetryAfterMs } from './retry-after';
 import { clearAuthToken, getAuthTokens, setAuthTokens, type AuthTokens } from './auth-token';
 
 /**
@@ -38,15 +40,7 @@ export interface SessionUser {
 
 type MobileTokenResponse = AuthTokens;
 
-export class AuthApiError extends Error {
-  readonly code?: string;
-
-  constructor(message: string, code?: string) {
-    super(message);
-    this.name = 'AuthApiError';
-    this.code = code;
-  }
-}
+export { AuthApiError };
 
 interface AuthErrorBody {
   message?: string;
@@ -62,7 +56,9 @@ async function throwIfError(response: Response): Promise<void> {
   } catch {
     // Non-JSON error body — fall back to statusText below.
   }
-  throw new AuthApiError(body.message ?? response.statusText, body.code);
+  const message = body.message ?? response.statusText;
+  const retryAfterMs = parseRetryAfterMs(response.headers.get('Retry-After'), message);
+  throw new AuthApiError(message, body.code, response.status, retryAfterMs ?? undefined);
 }
 
 /** The mobile grant endpoint never creates a better-auth session. */
@@ -79,16 +75,11 @@ export async function signInWithEmail(email: string, password: string): Promise<
   });
 
   await throwIfError(response);
-  await setAuthTokens((await response.json()) as MobileTokenResponse);
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
   return getCurrentUser();
 }
 
-export async function getCurrentUser(accessToken?: string): Promise<SessionUser> {
-  const token = accessToken ?? (await getValidAccessToken());
-  if (!token) {
-    throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
-  }
-
+async function fetchCurrentUser(token: string): Promise<SessionUser> {
   const response = await fetch(`${env.apiBaseUrl}/api/v1/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -96,10 +87,79 @@ export async function getCurrentUser(accessToken?: string): Promise<SessionUser>
   return (await response.json()) as SessionUser;
 }
 
+/**
+ * Loads the signed-in user. A 401 on a locally-valid access token (revoked/rotated server-side)
+ * triggers one shared refresh and a single retry, mirroring the API client's 401 path.
+ */
+export async function getCurrentUser(accessToken?: string): Promise<SessionUser> {
+  const token = accessToken ?? (await getValidAccessToken());
+  if (!token) {
+    throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
+  }
+
+  try {
+    return await fetchCurrentUser(token);
+  } catch (error) {
+    if (!(error instanceof AuthApiError) || error.status !== 401) throw error;
+    return fetchCurrentUser(await refreshAccessToken());
+  }
+}
+
+const REFRESH_REJECTED_STATUSES: ReadonlySet<number> = new Set([400, 401, 403]);
+
+function isRefreshRejected(error: unknown): boolean {
+  return (
+    error instanceof AuthApiError &&
+    error.status !== undefined &&
+    REFRESH_REJECTED_STATUSES.has(error.status)
+  );
+}
+
+const TRANSIENT_REFRESH_STATUSES: ReadonlySet<number> = new Set([408, 429]);
+const SERVER_ERROR_MIN_STATUS = 500;
+/** Cooldown after a transient refresh failure when the server sent no `Retry-After`. */
+const DEFAULT_REFRESH_COOLDOWN_MS = 5_000;
+
+/** A refresh failure that says nothing about the refresh token's validity: a network failure
+ * (non-`AuthApiError`), 408, 429 or 5xx. Callers should surface it as a failed request, not as a
+ * 401 / sign-out. Any other status (404/410/422/…) and a status-less `AuthApiError` ("Not signed
+ * in": no stored tokens) are definitive answers, so the user is sent to sign-in rather than an
+ * endless "unreachable" screen. */
+export function isTransientRefreshError(error: unknown): boolean {
+  if (!(error instanceof AuthApiError)) return true;
+  const { status } = error;
+  if (status === undefined) return false;
+  return TRANSIENT_REFRESH_STATUSES.has(status) || status >= SERVER_ERROR_MIN_STATUS;
+}
+
 let refreshPromise: Promise<string> | null = null;
+let refreshBlockedUntil = 0;
+let lastTransientError: unknown = null;
+
+/** Lifts the refresh cooldown and drops the remembered failure (new tokens, sign-out, tests). */
+export function resetRefreshCooldown(): void {
+  refreshBlockedUntil = 0;
+  lastTransientError = null;
+}
+
+function startRefreshCooldown(error: unknown): void {
+  const retryAfterMs = error instanceof AuthApiError ? error.retryAfterMs : undefined;
+  refreshBlockedUntil = Date.now() + (retryAfterMs ?? DEFAULT_REFRESH_COOLDOWN_MS);
+  lastTransientError = error;
+}
+
+/** Stores a fresh token pair from a sign-in path and lifts any refresh cooldown, since the new
+ * refresh token has not failed yet. */
+async function storeSignedInTokens(tokens: MobileTokenResponse): Promise<void> {
+  await setAuthTokens(tokens);
+  resetRefreshCooldown();
+}
 
 export async function refreshAccessToken(): Promise<string> {
   if (refreshPromise) return refreshPromise;
+  if (lastTransientError !== null && Date.now() < refreshBlockedUntil) {
+    throw lastTransientError;
+  }
 
   refreshPromise = (async () => {
     const tokens = await getAuthTokens();
@@ -119,10 +179,19 @@ export async function refreshAccessToken(): Promise<string> {
     try {
       await throwIfError(response);
       const refreshed = (await response.json()) as MobileTokenResponse;
-      await setAuthTokens(refreshed);
+      await storeSignedInTokens(refreshed);
       return refreshed.accessToken;
     } catch (error) {
-      await clearAuthToken();
+      // Only an explicit rejection means the refresh token is dead. Rate limits (429), 5xx and
+      // network failures are transient: wiping the tokens there would sign the user out just
+      // because the server was busy or the phone briefly offline.
+      if (isRefreshRejected(error)) {
+        // A failed wipe must not replace the rejection (a SecureStore error would read as
+        // transient and the sign-out would never happen).
+        await clearAuthToken().catch(() => {});
+      } else if (isTransientRefreshError(error)) {
+        startRefreshCooldown(error);
+      }
       throw error;
     }
   })().finally(() => {
@@ -165,7 +234,7 @@ export async function changePassword(currentPassword: string, newPassword: strin
   await throwIfError(response);
   // Changing the password revokes every refresh token, including this device's; the response
   // carries a fresh pair so the user stays signed in here.
-  await setAuthTokens((await response.json()) as MobileTokenResponse);
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
 }
 
 export async function revokeMobileToken(): Promise<void> {
@@ -249,7 +318,7 @@ export async function exchangeSocialCode(code: string, codeVerifier: string): Pr
     }),
   });
   await throwIfError(response);
-  await setAuthTokens((await response.json()) as MobileTokenResponse);
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
   return getCurrentUser();
 }
 
@@ -295,6 +364,6 @@ export async function signInWithAppleIdToken(input: AppleIdTokenInput): Promise<
     }),
   });
   await throwIfError(response);
-  await setAuthTokens((await response.json()) as MobileTokenResponse);
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
   return getCurrentUser();
 }

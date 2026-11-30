@@ -4,6 +4,7 @@ import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { fetchAllPages, MAX_PER_PAGE } from '@/api/pagination';
 import { queryKeys } from '@/api/query-keys';
+import { invalidateContactDetail } from '@/features/contacts/api/use-contact-detail';
 import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier';
 
 /**
@@ -44,11 +45,7 @@ export function useSetContactField(workspaceId: string, contactId: string) {
       });
       if (error) throw new ApiError(error);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
-      });
-    },
+    onSuccess: () => invalidateContactDetail(queryClient, workspaceId, contactId),
   });
 }
 
@@ -68,10 +65,6 @@ export function useDeleteContactField(workspaceId: string, contactId: string) {
       );
       if (error) throw new ApiError(error);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
-      });
-    },
+    onSuccess: () => invalidateContactDetail(queryClient, workspaceId, contactId),
   });
 }

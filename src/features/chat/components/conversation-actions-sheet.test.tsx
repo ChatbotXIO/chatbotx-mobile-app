@@ -25,9 +25,7 @@ jest.mock('@/api/client', () => ({
   },
 }));
 
-jest.mock('@/api/auth-token', () => ({
-  getAuthToken: jest.fn().mockResolvedValue('test-token'),
-}));
+jest.mock('@/api/auth-token', () => ({}));
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },

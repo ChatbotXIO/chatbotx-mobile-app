@@ -33,8 +33,8 @@ export function useWorkspaceTags(workspaceId: string | null) {
  * `contacts.addTags` — `POST /v1/contacts/{identifier}/tags`, body `{ tagIds: string[] }`.
  *
  * Optimistic: takes the full tag object (not just an id) so `onMutate` can push it straight into
- * the cached contact-detail's `tags` array and the UI shows the new chip immediately, instead of
- * waiting on a refetch. Rolls back via the pre-mutation snapshot on error; `onSettled` always
+ * the cached contact-detail's `tags` array and the UI shows the new chip immediately.
+ * On error only this tag is reverted (concurrent tag mutations stay intact); `onError`
  * invalidates to reconcile with server truth (the response body is untyped in the generated
  * schema, so there's nothing authoritative to merge in on success).
  */
@@ -53,21 +53,24 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
     onMutate: async (tag: WorkspaceTag) => {
       await queryClient.cancelQueries({ queryKey: detailKey });
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
-      if (previous && !previous.tags.some((existing) => existing.id === tag.id)) {
+      const added = !!previous && !previous.tags.some((existing) => existing.id === tag.id);
+      if (previous && added) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
           tags: [...previous.tags, tag],
         });
       }
-      return { previous };
+      return { added };
     },
-    onError: (_err, _tag, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(detailKey, context.previous);
+    onError: (_err, tag, context) => {
+      // Revert only a tag this mutation added (a tag that was already present stays), and only
+      // this tag so concurrent tag mutations are not undone with it.
+      if (context?.added) {
+        queryClient.setQueryData<ContactDetail>(detailKey, (current) =>
+          current ? { ...current, tags: current.tags.filter((t) => t.id !== tag.id) } : current,
+        );
       }
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: detailKey });
+      void queryClient.invalidateQueries({ queryKey: detailKey });
     },
   });
 }
@@ -75,7 +78,7 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
 /** `contacts.removeTags` —
  * `DELETE /v1/contacts/{identifier}/tags`, body `{ tagIds: string[] }`.
  * Optimistic: removes the tag from the cached contact-detail's `tags` array immediately, rolls
- * back on error, reconciles with a settle-time invalidation. */
+ * back on error, reconciles with an invalidation only on failure. */
 export function useRemoveContactTag(workspaceId: string, contactId: string) {
   const queryClient = useQueryClient();
   const detailKey = queryKeys.ws.contacts.detail(workspaceId, contactId);
@@ -97,15 +100,19 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
           tags: previous.tags.filter((tag) => tag.id !== tagId),
         });
       }
-      return { previous };
+      return { removedTag: previous?.tags.find((tag) => tag.id === tagId) };
     },
     onError: (_err, _tagId, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(detailKey, context.previous);
+      // Restore only this tag so concurrent tag mutations are not undone with it.
+      const removedTag = context?.removedTag;
+      if (removedTag) {
+        queryClient.setQueryData<ContactDetail>(detailKey, (current) =>
+          current && !current.tags.some((t) => t.id === removedTag.id)
+            ? { ...current, tags: [...current.tags, removedTag] }
+            : current,
+        );
       }
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: detailKey });
+      void queryClient.invalidateQueries({ queryKey: detailKey });
     },
   });
 }

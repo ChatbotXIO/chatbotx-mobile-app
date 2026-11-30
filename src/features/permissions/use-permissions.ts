@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -28,10 +29,16 @@ export interface WorkspacePermissions {
    * being settled (e.g. `useConversationsInfinite`'s `onlyAssignedContacts` enforcement) should
    * wait on this rather than firing against the fail-closed defaults below. */
   isLoading: boolean;
+  /** Set when the members query failed (retries exhausted). Permission bits are the fail-closed
+   * defaults in that case; `isLoading` is false so callers can render an error instead of
+   * spinning forever. */
+  error: Error | null;
+  /** Re-runs the members query; meaningful with `error`. */
+  refetch: () => void;
 }
 
 /** Super admins bypass every restriction, mirroring the backend's own authorization checks. */
-const DEFAULT_PERMISSIONS: Omit<WorkspacePermissions, 'isLoading'> = {
+const DEFAULT_PERMISSIONS: Omit<WorkspacePermissions, 'isLoading' | 'error' | 'refetch'> = {
   isSuperAdmin: false,
   onlyAssignedContacts: false,
   canSeeEmailAndPhone: true,
@@ -51,7 +58,7 @@ const DEFAULT_PERMISSIONS: Omit<WorkspacePermissions, 'isLoading'> = {
  * "assigned to me") for the same reason: a restricted member's conversation list must never
  * briefly show everyone else's conversations while permissions are still loading.
  */
-const LOADING_PERMISSIONS: Omit<WorkspacePermissions, 'isLoading'> = {
+const LOADING_PERMISSIONS: Omit<WorkspacePermissions, 'isLoading' | 'error' | 'refetch'> = {
   ...DEFAULT_PERMISSIONS,
   onlyAssignedContacts: true,
   canSeeEmailAndPhone: false,
@@ -80,20 +87,33 @@ export function useWorkspaceMembersList(workspaceId: string) {
  * still enforces real authorization server-side regardless of this UI gate. */
 export function usePermissions(workspaceId: string | null): WorkspacePermissions {
   const currentUserId = useAuthStore((state) => state.user?.id);
-  const { data: members, isLoading: isMembersLoading } = useWorkspaceMembersList(workspaceId ?? '');
+  const {
+    data: members,
+    isLoading: isMembersLoading,
+    error,
+    refetch,
+  } = useWorkspaceMembersList(workspaceId ?? '');
+  const refetchMembers = useCallback(() => void refetch(), [refetch]);
+  const meta = { error: null, refetch: refetchMembers };
 
-  if (!workspaceId || !currentUserId || isMembersLoading || !members) {
-    return { ...LOADING_PERMISSIONS, isLoading: true };
+  if (!workspaceId || !currentUserId) {
+    return { ...LOADING_PERMISSIONS, isLoading: true, ...meta };
+  }
+  if (error && !members) {
+    return { ...LOADING_PERMISSIONS, isLoading: false, ...meta, error };
+  }
+  if (isMembersLoading || !members) {
+    return { ...LOADING_PERMISSIONS, isLoading: true, ...meta };
   }
 
   const ownMember = members.find((member) => member.userId === currentUserId);
   if (!ownMember) {
-    return { ...LOADING_PERMISSIONS, isLoading: false };
+    return { ...LOADING_PERMISSIONS, isLoading: false, ...meta };
   }
 
   const { permissions } = ownMember;
   if (permissions.superAdmin) {
-    return { ...DEFAULT_PERMISSIONS, isSuperAdmin: true, isLoading: false };
+    return { ...DEFAULT_PERMISSIONS, isSuperAdmin: true, isLoading: false, ...meta };
   }
 
   return {
@@ -106,5 +126,6 @@ export function usePermissions(workspaceId: string | null): WorkspacePermissions
     canSeeBroadcast: permissions.broadcast,
     canSeeEcommerce: permissions.ecommerce,
     isLoading: false,
+    ...meta,
   };
 }
