@@ -7,7 +7,7 @@ import { create } from 'zustand';
  * `use-connection-presentation.ts`, which adds the grace period).
  */
 export type ConnectionStatus = 'connecting' | 'open' | 'closed' | 'failed';
-export type ConnectionFailureReason = 'revoked' | 'auth' | 'unknown';
+export type ConnectionFailureReason = 'revoked' | 'auth' | 'exhausted' | 'unknown';
 
 /** What the user should be told, independent of timing. */
 export type ConnectionPresentation =

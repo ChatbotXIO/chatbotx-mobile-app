@@ -8,6 +8,7 @@ import { useConnectionStore, type ConnectionFailureReason } from './use-connecti
 const REASON_KEYS: Record<ConnectionFailureReason, string> = {
   revoked: 'realtime.failedRevoked',
   auth: 'realtime.failedAuth',
+  exhausted: 'realtime.failedGeneric',
   unknown: 'realtime.failedGeneric',
 };
 

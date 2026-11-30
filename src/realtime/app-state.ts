@@ -2,8 +2,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { isWorkspaceQuery } from '@/api/query-keys';
-
 interface UseRealtimeAppStateOptions {
   onBackground: () => void;
   onForeground: () => void;
@@ -11,8 +9,7 @@ interface UseRealtimeAppStateOptions {
 
 /**
  * Wraps AppState so the realtime provider can close its socket on background (saves battery/data)
- * and resume it on foreground. `onForeground` also invalidates active-workspace queries as a
- * defense-in-depth reconciliation step alongside v2 cursor replay.
+ * and resume it on foreground; the reconnect's own catch-up owns any refetch.
  */
 export function useRealtimeAppState({ onBackground, onForeground }: UseRealtimeAppStateOptions) {
   const previousState = useRef(AppState.currentState);
@@ -34,11 +31,34 @@ export function useRealtimeAppState({ onBackground, onForeground }: UseRealtimeA
   }, [onBackground, onForeground]);
 }
 
-/** Invalidates every cached query for the given workspace — used as the "refresh on foreground"
- * half of the app-state handling, so a reconnect always heals against whatever changed while
- * backgrounded. */
-export function invalidateWorkspaceQueries(queryClient: QueryClient, workspaceId: string) {
-  queryClient.invalidateQueries({
-    predicate: (query) => isWorkspaceQuery(query.queryKey, workspaceId),
-  });
+/** Minimum gap between realtime catch-up refetches. An open → resync-close → reconnect cycle (or a
+ * foreground overlapping a cursor-less open) would otherwise refetch everything on every hop. */
+export const CATCH_UP_MIN_INTERVAL_MS = 30_000;
+
+/**
+ * Catch-up after a reconnect: refreshes only what realtime events keep live — the conversations
+ * list, message lists and conversation details — instead of every workspace query. The lists are
+ * reset (only the first page refetches) rather than invalidated, which would refetch every loaded
+ * page of an infinite query. Static catalogs (tags, flows, members, …) keep their normal staleTime.
+ */
+export function resyncWorkspaceQueries(queryClient: QueryClient, workspaceId: string): void {
+  void queryClient.resetQueries({ queryKey: ['ws', workspaceId, 'conversations', 'list'] });
+  void queryClient.resetQueries({ queryKey: ['ws', workspaceId, 'messages'] });
+  void queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'conversations', 'detail'] });
+}
+
+/** Wraps `run` so it executes at most once per `minIntervalMs`; calls inside the window are
+ * dropped (the earlier run already covered the gap). */
+export function createThrottledCatchUp(
+  run: () => void,
+  minIntervalMs: number = CATCH_UP_MIN_INTERVAL_MS,
+  now: () => number = Date.now,
+): () => void {
+  let lastRunAt: number | null = null;
+  return () => {
+    const current = now();
+    if (lastRunAt !== null && current - lastRunAt < minIntervalMs) return;
+    lastRunAt = current;
+    run();
+  };
 }

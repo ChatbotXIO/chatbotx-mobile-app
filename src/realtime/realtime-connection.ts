@@ -8,7 +8,7 @@ import {
 } from './protocol/realtime-socket';
 
 export type RealtimeConnectionStatus = 'connecting' | 'open' | 'closed';
-export type RealtimeFailureReason = 'revoked' | 'auth';
+export type RealtimeFailureReason = 'revoked' | 'auth' | 'exhausted';
 
 type RealtimeSocketOptions = ConstructorParameters<typeof RealtimeSocket>[0];
 
@@ -108,6 +108,11 @@ export function createRealtimeConnection(options: RealtimeConnectionOptions): Re
           failed = true;
           options.onFailed?.('auth');
         }
+      },
+      onGiveUp: () => {
+        // Not `failed`: a foreground / network-regained `resume()` may start one new bounded round.
+        options.onStatus('closed');
+        options.onFailed?.('exhausted');
       },
       onConnecting: () => options.onStatus('connecting'),
     });

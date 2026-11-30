@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
-import { invalidateWorkspaceQueries, useRealtimeAppState } from './app-state';
+import { createThrottledCatchUp, resyncWorkspaceQueries, useRealtimeAppState } from './app-state';
 import { mintRealtimeUrl } from './mint-realtime-url';
 import { RealtimeControlsContext } from './realtime-context';
 import { createRealtimeConnection } from './realtime-connection';
@@ -31,6 +31,7 @@ function ConnectedRealtimeProvider({
   // per selected workspace. It must stay free of store writes: updating the zustand store during
   // render would notify other mounted components (e.g. the connection title) mid-render.
   const [connection] = useState(() => {
+    const catchUp = createThrottledCatchUp(() => resyncWorkspaceQueries(queryClient, workspaceId));
     return createRealtimeConnection({
       getUrl: mintRealtimeUrl,
       onEvents: handleEvents,
@@ -39,12 +40,12 @@ function ConnectedRealtimeProvider({
         // With a cursor the server replays missed frames (and closes with `resync`, which
         // refetches, if it cannot), so only a cursor-less reconnect needs a catch-up refetch.
         if (!hasCursor && useConnectionStore.getState().hasEverOpened) {
-          invalidateWorkspaceQueries(queryClient, workspaceId);
+          catchUp();
         }
         markOpened();
       },
       onFailed: markFailed,
-      onResync: () => invalidateWorkspaceQueries(queryClient, workspaceId),
+      onResync: catchUp,
       onDiagnostic: (error) => {
         if (__DEV__) console.warn('[realtime] connection error', error);
       },

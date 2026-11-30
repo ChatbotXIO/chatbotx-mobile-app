@@ -24,7 +24,7 @@ jest.mock('./use-realtime-handlers', () => ({
   useRealtimeHandlers: () => jest.fn(),
 }));
 jest.mock('./app-state', () => ({
-  invalidateWorkspaceQueries: jest.fn(),
+  ...jest.requireActual('./app-state'),
   useRealtimeAppState: jest.fn(),
 }));
 
