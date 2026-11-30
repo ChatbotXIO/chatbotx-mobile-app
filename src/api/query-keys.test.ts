@@ -11,8 +11,7 @@ describe('queryKeys', () => {
     ]);
   });
 
-  it('builds global session/workspaces keys without a workspace id', () => {
-    expect(queryKeys.session()).toEqual(['session']);
+  it('builds global workspaces key without a workspace id', () => {
     expect(queryKeys.workspaces()).toEqual(['workspaces']);
   });
 

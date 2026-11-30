@@ -20,8 +20,8 @@ export interface ContactTag {
   folderId: string | null;
 }
 
-export type ContactCustomFieldValue = ContactCustomFieldsResponse['data'][number];
-export type ContactSequenceEnrollment = ContactSequencesResponse['data'][number];
+type ContactCustomFieldValue = ContactCustomFieldsResponse['data'][number];
+type ContactSequenceEnrollment = ContactSequencesResponse['data'][number];
 
 /**
  * The detail view's single contact object. `contacts.get` supplies the profile, tags, notes and

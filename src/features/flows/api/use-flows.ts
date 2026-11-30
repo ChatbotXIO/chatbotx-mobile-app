@@ -12,7 +12,7 @@ import type { operations } from '@/api/generated/schema';
  * FlowPickerSheet as defense in depth for stale or malformed responses.
  */
 type ListFlowsOperation = operations['flows.list'];
-export type ListFlowsResponse = ListFlowsOperation['responses'][200]['content']['application/json'];
+type ListFlowsResponse = ListFlowsOperation['responses'][200]['content']['application/json'];
 export type FlowListItem = ListFlowsResponse['data'][number];
 
 export function useFlows(workspaceId: string | null) {

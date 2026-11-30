@@ -5,7 +5,6 @@
  * call. Session/workspace-list keys are global (not workspace-scoped).
  */
 export const queryKeys = {
-  session: () => ['session'] as const,
   workspaces: () => ['workspaces'] as const,
 
   ws: {

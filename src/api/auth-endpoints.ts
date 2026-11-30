@@ -123,7 +123,9 @@ function isRefreshRejected(error: unknown): boolean {
 }
 
 /** A refresh failure that says nothing about the refresh token's validity (rate limit, 5xx,
- * network). Callers should surface it as a failed request, not as a 401 / sign-out. */
+ * network). Callers should surface it as a failed request, not as a 401 / sign-out.
+ * A status-less `AuthApiError` ("Not signed in": no stored tokens) is a definitive local answer,
+ * so it counts as a rejection, not as transient. 429 is retried by the query layer, not here. */
 export function isTransientRefreshError(error: unknown): boolean {
   if (!(error instanceof AuthApiError)) return true;
   return error.status !== undefined && !REFRESH_REJECTED_STATUSES.has(error.status);

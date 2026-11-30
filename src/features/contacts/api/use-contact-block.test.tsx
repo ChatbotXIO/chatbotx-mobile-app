@@ -11,9 +11,7 @@ import { useBlockContact, useUnblockContact } from './use-contact-block';
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
 
-jest.mock('@/api/auth-token', () => ({
-  getAuthToken: jest.fn().mockResolvedValue('test-token'),
-}));
+jest.mock('@/api/auth-token', () => ({}));
 
 const activeQueryClients: QueryClient[] = [];
 

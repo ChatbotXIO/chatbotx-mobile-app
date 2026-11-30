@@ -25,8 +25,8 @@ export interface OffsetPage<T> {
  */
 export function getNextPageParam<T>(
   page: CursorPage<T>,
-  _allPages?: unknown,
-  lastPageParam?: unknown,
+  _allPages?: CursorPage<T>[],
+  lastPageParam?: string | null,
 ): string | undefined {
   if (page.data.length === 0) return undefined;
   if (page.nextCursor == null || page.nextCursor === lastPageParam) return undefined;
