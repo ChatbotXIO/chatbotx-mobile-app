@@ -77,6 +77,7 @@ describe('useBlockContact', () => {
     const queryClient = createTestQueryClient();
     const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
     queryClient.setQueryData(detailKey, fakeContact());
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
 
     const { result } = await renderHook(() => useBlockContact('ws-1'), {
       wrapper: wrapper(queryClient),
@@ -88,6 +89,9 @@ describe('useBlockContact', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(queryClient.getQueryData<ContactDetail>(detailKey)?.blockedAt).toBeNull();
+    // Reconciles with the server (detail + conversations lists) only because the mutation failed.
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: detailKey });
+    expect(invalidateSpy).toHaveBeenCalledTimes(2);
   });
 });
 

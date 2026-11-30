@@ -21,6 +21,8 @@ export function useEnrollContactInSequences(workspaceId: string, contactId: stri
       if (error) throw new ApiError(error);
     },
     onSuccess: () => {
+      // The response carries no enrollment rows, so the contact detail (which embeds them) is
+      // refetched rather than patched.
       queryClient.invalidateQueries({
         queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
       });

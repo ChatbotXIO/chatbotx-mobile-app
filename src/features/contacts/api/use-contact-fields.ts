@@ -45,6 +45,9 @@ export function useSetContactField(workspaceId: string, contactId: string) {
       if (error) throw new ApiError(error);
     },
     onSuccess: () => {
+      // The API answers 204 with no body, and the server may normalize what was sent (e.g. date
+      // values are anchored to a timezone), so there is nothing reliable to patch into the detail
+      // cache locally; refetch it instead.
       queryClient.invalidateQueries({
         queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
       });
@@ -69,6 +72,9 @@ export function useDeleteContactField(workspaceId: string, contactId: string) {
       if (error) throw new ApiError(error);
     },
     onSuccess: () => {
+      // The API answers 204 with no body, and the server may normalize what was sent (e.g. date
+      // values are anchored to a timezone), so there is nothing reliable to patch into the detail
+      // cache locally; refetch it instead.
       queryClient.invalidateQueries({
         queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
       });

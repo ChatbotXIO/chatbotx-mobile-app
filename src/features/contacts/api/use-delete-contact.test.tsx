@@ -137,4 +137,45 @@ describe('useDeleteContact', () => {
     );
     expect(cached?.pages[0]?.data.map((item) => item.id)).toEqual(['conv-2']);
   });
+
+  it('removes the deleted contact detail query and does not refetch contacts on success', async () => {
+    mockDelete.mockResolvedValue({ data: {}, error: undefined });
+    const queryClient = createTestQueryClient();
+    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    const otherDetailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-2');
+    queryClient.setQueryData(detailKey, { id: 'contact-1' });
+    queryClient.setQueryData(otherDetailKey, { id: 'contact-2' });
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+    const { result } = await renderHook(() => useDeleteContact('ws-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate('contact-1');
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(queryClient.getQueryState(detailKey)).toBeUndefined();
+    expect(queryClient.getQueryData(otherDetailKey)).toEqual({ id: 'contact-2' });
+    expect(invalidateSpy).not.toHaveBeenCalled();
+  });
+
+  it('invalidates the contacts queries on error to reconcile with the server', async () => {
+    mockDelete.mockResolvedValue({ data: undefined, error: { message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    queryClient.setQueryData(detailKey, { id: 'contact-1' });
+
+    const { result } = await renderHook(() => useDeleteContact('ws-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate('contact-1');
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true);
+  });
 });
