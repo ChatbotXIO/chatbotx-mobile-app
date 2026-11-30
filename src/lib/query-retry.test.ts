@@ -1,3 +1,4 @@
+import { AuthApiError } from '@/api/auth-error';
 import { ApiError } from '@/api/errors';
 
 import {
@@ -10,11 +11,8 @@ import {
 
 const apiError = (status: number, message = 'boom') => new ApiError({ status, message });
 
-function authError(status?: number) {
-  const error = new Error('auth') as Error & { status?: number };
-  error.name = 'AuthApiError';
-  error.status = status;
-  return error;
+function authError(status?: number, retryAfterMs?: number) {
+  return new AuthApiError('auth', undefined, status, retryAfterMs);
 }
 
 describe('shouldRetry', () => {
@@ -52,6 +50,10 @@ describe('shouldRetry', () => {
 
 describe('retryDelay', () => {
   afterEach(() => jest.restoreAllMocks());
+
+  it('uses retryAfterMs from an AuthApiError 429', () => {
+    expect(retryDelay(1, authError(429, 12_000))).toBe(12_000);
+  });
 
   it('waits the server-requested delay on a 429', () => {
     jest.spyOn(Math, 'random').mockReturnValue(0);

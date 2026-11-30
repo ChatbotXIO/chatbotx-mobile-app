@@ -53,19 +53,24 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
     onMutate: async (tag: WorkspaceTag) => {
       await queryClient.cancelQueries({ queryKey: detailKey });
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
-      if (previous && !previous.tags.some((existing) => existing.id === tag.id)) {
+      const added = !!previous && !previous.tags.some((existing) => existing.id === tag.id);
+      if (previous && added) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
           tags: [...previous.tags, tag],
         });
       }
+      return { added };
     },
-    onError: (_err, tag) => {
-      // Revert only this tag so concurrent tag mutations are not undone with it.
-      queryClient.setQueryData<ContactDetail>(detailKey, (current) =>
-        current ? { ...current, tags: current.tags.filter((t) => t.id !== tag.id) } : current,
-      );
-      queryClient.invalidateQueries({ queryKey: detailKey });
+    onError: (_err, tag, context) => {
+      // Revert only a tag this mutation added (a tag that was already present stays), and only
+      // this tag so concurrent tag mutations are not undone with it.
+      if (context?.added) {
+        queryClient.setQueryData<ContactDetail>(detailKey, (current) =>
+          current ? { ...current, tags: current.tags.filter((t) => t.id !== tag.id) } : current,
+        );
+      }
+      void queryClient.invalidateQueries({ queryKey: detailKey });
     },
   });
 }
@@ -107,7 +112,7 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
             : current,
         );
       }
-      queryClient.invalidateQueries({ queryKey: detailKey });
+      void queryClient.invalidateQueries({ queryKey: detailKey });
     },
   });
 }

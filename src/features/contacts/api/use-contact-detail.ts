@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -67,5 +67,18 @@ export function useContactDetail(workspaceId: string | null, contactId: string |
         sequences: sequencesResult.data.data,
       };
     },
+  });
+}
+
+/** Refetches a contact's detail. Used where the API answers without a body (204, or no enrollment
+ * rows) or may normalize what was sent (e.g. date values are anchored to a timezone), so there is
+ * nothing reliable to patch into the cache locally. */
+export function invalidateContactDetail(
+  queryClient: QueryClient,
+  workspaceId: string,
+  contactId: string,
+): void {
+  void queryClient.invalidateQueries({
+    queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
   });
 }

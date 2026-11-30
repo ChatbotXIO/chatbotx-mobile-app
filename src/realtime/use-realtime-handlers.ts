@@ -75,7 +75,7 @@ const pendingDetailRefresh = new Map<string, PendingRefetch>();
 
 function debounceInvalidateConversationsList(queryClient: QueryClient, workspaceId: string) {
   debounceKeyed(pendingConversationInvalidate, workspaceId, () => {
-    queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'conversations', 'list'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.ws.conversations.lists(workspaceId) });
   });
 }
 
@@ -95,7 +95,7 @@ export function clearPendingRealtimeRefetches(): void {
 const BURST_REFETCH_THRESHOLD = 100;
 
 function conversationsListKey(workspaceId: string) {
-  return ['ws', workspaceId, 'conversations', 'list'] as const;
+  return queryKeys.ws.conversations.lists(workspaceId);
 }
 
 /** Patches every cached conversations-list query that someone is watching. A cache with no
@@ -187,7 +187,7 @@ function forEachMessagesCache(
 ): void {
   queryClient
     .getQueryCache()
-    .findAll({ queryKey: ['ws', workspaceId, 'messages'] })
+    .findAll({ queryKey: queryKeys.ws.messages.all(workspaceId) })
     .forEach((query) => {
       queryClient.setQueryData<InfiniteMessagesData>(query.queryKey, update);
     });

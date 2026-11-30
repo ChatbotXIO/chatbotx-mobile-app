@@ -9,16 +9,20 @@ export const queryKeys = {
 
   ws: {
     conversations: {
+      lists: (workspaceId: string) => ['ws', workspaceId, 'conversations', 'list'] as const,
+      details: (workspaceId: string) => ['ws', workspaceId, 'conversations', 'detail'] as const,
       list: (workspaceId: string, filters: Record<string, unknown>) =>
         ['ws', workspaceId, 'conversations', 'list', filters] as const,
       detail: (workspaceId: string, conversationId: string) =>
         ['ws', workspaceId, 'conversations', 'detail', conversationId] as const,
     },
     messages: {
+      all: (workspaceId: string) => ['ws', workspaceId, 'messages'] as const,
       list: (workspaceId: string, conversationId: string) =>
         ['ws', workspaceId, 'messages', 'list', conversationId] as const,
     },
     contacts: {
+      all: (workspaceId: string) => ['ws', workspaceId, 'contacts'] as const,
       list: (workspaceId: string, filters: Record<string, unknown>) =>
         ['ws', workspaceId, 'contacts', 'list', filters] as const,
       detail: (workspaceId: string, contactId: string) =>

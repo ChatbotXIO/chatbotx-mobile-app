@@ -1,6 +1,8 @@
-import type { QueryClient } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
+
+import { queryKeys } from '@/api/query-keys';
 
 interface UseRealtimeAppStateOptions {
   onBackground: () => void;
@@ -35,17 +37,12 @@ export function useRealtimeAppState({ onBackground, onForeground }: UseRealtimeA
  * foreground overlapping a cursor-less open) would otherwise refetch everything on every hop. */
 const CATCH_UP_MIN_INTERVAL_MS = 30_000;
 
-interface InfinitePages {
-  pages: unknown[];
-  pageParams: unknown[];
-}
-
-function isInfinitePages(data: unknown): data is InfinitePages {
+function isInfinitePages(data: unknown): data is InfiniteData<unknown, unknown> {
   return (
     typeof data === 'object' &&
     data !== null &&
-    Array.isArray((data as InfinitePages).pages) &&
-    Array.isArray((data as InfinitePages).pageParams)
+    Array.isArray((data as InfiniteData<unknown, unknown>).pages) &&
+    Array.isArray((data as InfiniteData<unknown, unknown>).pageParams)
   );
 }
 
@@ -64,14 +61,14 @@ function trimToFirstPage(data: unknown): unknown {
  * which a reset would have emptied).
  */
 export function refreshLiveWorkspaceQueries(queryClient: QueryClient, workspaceId: string): void {
-  const listKey = ['ws', workspaceId, 'conversations', 'list'] as const;
-  const messagesKey = ['ws', workspaceId, 'messages'] as const;
+  const listKey = queryKeys.ws.conversations.lists(workspaceId);
+  const messagesKey = queryKeys.ws.messages.all(workspaceId);
 
   for (const queryKey of [listKey, messagesKey]) {
     queryClient.setQueriesData({ queryKey }, trimToFirstPage);
     void queryClient.invalidateQueries({ queryKey });
   }
-  void queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'conversations', 'detail'] });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.ws.conversations.details(workspaceId) });
 }
 
 /**

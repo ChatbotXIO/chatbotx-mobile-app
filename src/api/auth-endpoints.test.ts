@@ -7,6 +7,7 @@ import {
   getCurrentUser,
   isTransientRefreshError,
   refreshAccessToken,
+  resetRefreshCooldown,
   requestPasswordReset,
   signInWithAppleIdToken,
   startSocialSignIn,
@@ -41,6 +42,10 @@ jest.mock('expo-crypto', () => ({
 jest.mock('@/api/auth-device', () => ({
   getMobileDeviceId: jest.fn(),
 }));
+
+beforeEach(() => {
+  resetRefreshCooldown();
+});
 
 describe('refreshAccessToken', () => {
   beforeEach(() => {
@@ -126,6 +131,61 @@ describe('refreshAccessToken failure handling', () => {
     await expect(refreshAccessToken()).rejects.toThrow('Network request failed');
 
     expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('preserves the rejection when wiping the tokens fails', async () => {
+    jest.mocked(SecureStore.deleteItemAsync).mockRejectedValue(new Error('keychain locked'));
+    global.fetch = jest.fn().mockResolvedValue(new Response('{}', { status: 401 }));
+
+    await expect(refreshAccessToken()).rejects.toMatchObject({ status: 401 });
+  });
+
+  describe('cooldown after a transient failure', () => {
+    afterEach(() => jest.useRealTimers());
+
+    it('rethrows without a request inside the window and refreshes again after it', async () => {
+      jest.useFakeTimers({ now: Date.now() });
+      const fetchMock = jest
+        .fn()
+        .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              accessToken: 'new',
+              expiresAt: Date.now() + 600_000,
+              refreshToken: 'r2',
+            }),
+            { status: 200 },
+          ),
+        );
+      global.fetch = fetchMock;
+      jest.mocked(SecureStore.setItemAsync).mockResolvedValue();
+      jest.mocked(getMobileDeviceId).mockResolvedValue('device-1');
+
+      await expect(refreshAccessToken()).rejects.toMatchObject({ status: 503 });
+      await expect(refreshAccessToken()).rejects.toMatchObject({ status: 503 });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+
+      jest.advanceTimersByTime(5_001);
+      await expect(refreshAccessToken()).resolves.toBe('new');
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('honours Retry-After for the window length', async () => {
+      jest.useFakeTimers({ now: Date.now() });
+      jest.spyOn(Math, 'random').mockReturnValue(0);
+      const fetchMock = jest
+        .fn()
+        .mockResolvedValue(new Response('{}', { status: 429, headers: { 'Retry-After': '30' } }));
+      global.fetch = fetchMock;
+      jest.mocked(getMobileDeviceId).mockResolvedValue('device-1');
+
+      await expect(refreshAccessToken()).rejects.toMatchObject({ retryAfterMs: 30_000 });
+      jest.advanceTimersByTime(20_000);
+      await expect(refreshAccessToken()).rejects.toMatchObject({ status: 429 });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      jest.restoreAllMocks();
+    });
   });
 });
 
@@ -369,10 +429,13 @@ describe('signInWithAppleIdToken', () => {
 describe('isTransientRefreshError', () => {
   it.each([
     ['a network TypeError', new TypeError('Network request failed'), true],
+    ['408', new AuthApiError('slow', undefined, 408), true],
     ['429', new AuthApiError('busy', undefined, 429), true],
     ['500', new AuthApiError('busy', undefined, 500), true],
     ['503', new AuthApiError('busy', undefined, 503), true],
     ['400', new AuthApiError('no', undefined, 400), false],
+    ['404', new AuthApiError('gone', undefined, 404), false],
+    ['422', new AuthApiError('bad', undefined, 422), false],
     ['401', new AuthApiError('no', undefined, 401), false],
     ['403', new AuthApiError('no', undefined, 403), false],
     ['a status-less AuthApiError', new AuthApiError('Not signed in.', 'UNAUTHORIZED'), false],

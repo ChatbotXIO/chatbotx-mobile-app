@@ -151,7 +151,7 @@ export function useSetMessageAttributes(workspaceId: string, conversationId: str
       if (error) throw new ApiError(error);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }

@@ -135,6 +135,6 @@ describe('useAuthBootstrap', () => {
     await waitFor(() => expect(result.current.ready).toBe(true));
 
     expect(useAuthStore.getState().status).toBe('signed-out');
-    expect(result.current.unreachable).toBe(true);
+    expect(result.current.unreachable).toBe(false);
   });
 });

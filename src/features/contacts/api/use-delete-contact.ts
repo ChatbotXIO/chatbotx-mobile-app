@@ -33,10 +33,7 @@ export function useDeleteContact(workspaceId: string) {
       await deleteContactRequest(contactId);
     },
     onMutate: async (contactId: string) => {
-      await queryClient.cancelQueries({
-        predicate: (query) =>
-          isWorkspaceQuery(query.queryKey, workspaceId) && query.queryKey[2] === 'contacts',
-      });
+      await queryClient.cancelQueries({ queryKey: queryKeys.ws.contacts.all(workspaceId) });
 
       const previous = new Map<readonly unknown[], InfiniteData | undefined>();
       queryClient
@@ -68,10 +65,7 @@ export function useDeleteContact(workspaceId: string) {
         queryClient.setQueryData(key, data);
       });
       // Reconcile with the server only on failure; on success the lists were already patched.
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          isWorkspaceQuery(query.queryKey, workspaceId) && query.queryKey[2] === 'contacts',
-      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ws.contacts.all(workspaceId) });
     },
     onSuccess: async (_data, contactId) => {
       // Cancel first so an in-flight conversations-list refetch can't clobber this patch with

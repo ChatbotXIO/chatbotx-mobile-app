@@ -26,6 +26,7 @@ jest.mock('@/api/client', () => ({
   apiClient: { DELETE: jest.fn(), PUT: jest.fn() },
 }));
 jest.mock('@/lib/notifications', () => ({
+  PushConfigError: class PushConfigError extends Error {},
   getPushTokenAsync: jest.fn(),
   toExpoPushTokenAsync: jest.fn(),
 }));

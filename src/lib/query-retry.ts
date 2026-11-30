@@ -1,3 +1,4 @@
+import { AuthApiError } from '@/api/auth-error';
 import { ApiError } from '@/api/errors';
 import { parseRetryAfterMs } from '@/api/retry-after';
 import { backoffDelay } from '@/lib/backoff';
@@ -8,17 +9,21 @@ export const MAX_QUERY_ATTEMPTS = 3;
 export const BASE_RETRY_DELAY_MS = 1_000;
 export const MAX_RETRY_DELAY_MS = 10_000;
 
-/**
- * HTTP status carried by a failed query, if any. `AuthApiError` (thrown by the refresh flow from
- * inside the API client) is matched structurally to keep this module free of the auth-endpoints
- * import graph (SecureStore, env, device id).
- */
-function statusOf(error: unknown): number | undefined | null {
-  if (error instanceof ApiError) return error.body.status;
-  if (error instanceof Error && error.name === 'AuthApiError') {
-    return (error as Error & { status?: number }).status ?? null;
+type ErrorStatus = { kind: 'http'; status: number } | { kind: 'localAuth' } | { kind: 'unknown' };
+
+/** HTTP status carried by a failed query, if any. A status-less `AuthApiError` is a local
+ * answer ("Not signed in"), distinct from an error that carries no status information at all. */
+function statusOf(error: unknown): ErrorStatus {
+  if (error instanceof ApiError) {
+    const { status } = error.body;
+    return status === undefined ? { kind: 'unknown' } : { kind: 'http', status };
   }
-  return undefined;
+  if (error instanceof AuthApiError) {
+    return error.status === undefined
+      ? { kind: 'localAuth' }
+      : { kind: 'http', status: error.status };
+  }
+  return { kind: 'unknown' };
 }
 
 /** Skip retrying 4xx responses — they're the server telling us the request itself is wrong
@@ -31,10 +36,11 @@ function statusOf(error: unknown): number | undefined | null {
  * Mutations deliberately keep TanStack's default `retry: 0`: writes aren't idempotent, and
  * message sends have their own user-driven resend. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  const status = statusOf(error);
-  if (status === null) return false;
-  if (status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429) {
-    return false;
+  const result = statusOf(error);
+  if (result.kind === 'localAuth') return false;
+  if (result.kind === 'http') {
+    const { status } = result;
+    if (status >= 400 && status < 500 && status !== 408 && status !== 429) return false;
   }
   return failureCount < MAX_QUERY_ATTEMPTS - 1;
 }
@@ -45,6 +51,9 @@ export function retryDelay(failureCount: number, error: unknown): number {
   if (error instanceof ApiError && error.body.status === 429) {
     const serverDelay = parseRetryAfterMs(null, error.message);
     if (serverDelay !== null) return serverDelay;
+  }
+  if (error instanceof AuthApiError && error.status === 429 && error.retryAfterMs !== undefined) {
+    return error.retryAfterMs;
   }
   return backoffDelay(Math.max(0, failureCount - 1), {
     baseMs: BASE_RETRY_DELAY_MS,

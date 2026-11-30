@@ -170,6 +170,54 @@ describe('apiClient', () => {
   });
 
   it.each([
+    {
+      name: 'the stored token equals the sent bearer',
+      stored: { accessToken: 'sent-token' },
+      sent: 'sent-token',
+    },
+    { name: 'no tokens are stored', stored: null, sent: 'sent-token' },
+    { name: 'the request has no Authorization header', stored: { accessToken: 'any' }, sent: null },
+  ])('refreshes on a 401 when $name', async ({ stored, sent }) => {
+    const originalFetch = global.fetch;
+    const globalFetch = jest
+      .fn()
+      .mockResolvedValueOnce(new ForeignResponse('', { status: 401 }))
+      .mockResolvedValueOnce(
+        new ForeignResponse(JSON.stringify({ id: '123' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    global.fetch = globalFetch;
+    jest.resetModules();
+
+    try {
+      const { apiClient: isolatedClient }: typeof import('@/api/client') =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload after replacing global fetch.
+        require('@/api/client');
+      const auth = jest.requireMock('@/api/auth-endpoints') as {
+        getValidAccessToken: jest.Mock;
+        refreshAccessToken: jest.Mock;
+      };
+      const tokenStore = jest.requireMock('@/api/auth-token') as { getAuthTokens: jest.Mock };
+      auth.getValidAccessToken.mockResolvedValue(sent);
+      auth.refreshAccessToken.mockResolvedValue('fresh-access-token');
+      tokenStore.getAuthTokens.mockResolvedValue(stored);
+
+      await expect(
+        isolatedClient.POST('/v1/contacts', { body: { displayName: 'Ada' } } as never),
+      ).resolves.toMatchObject({ data: { id: '123' } });
+
+      expect(auth.refreshAccessToken).toHaveBeenCalledTimes(1);
+      const retryRequest = globalFetch.mock.calls[1][0] as Request;
+      expect(retryRequest.headers.get('Authorization')).toBe('Bearer fresh-access-token');
+    } finally {
+      global.fetch = originalFetch;
+      jest.resetModules();
+    }
+  });
+
+  it.each([
     { transient: true, outcome: 'rejects instead of returning the 401' },
     { transient: false, outcome: 'returns the 401' },
   ])('when the refresh fails (transient: $transient) $outcome', async ({ transient }) => {

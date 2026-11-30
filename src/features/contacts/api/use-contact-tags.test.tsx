@@ -112,6 +112,25 @@ describe('useAddContactTag', () => {
     expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([]);
   });
 
+  it('keeps a tag that was already present when the add fails', async () => {
+    mockedPost.mockResolvedValue({ error: { message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    const existing = fakeTag('tag-1', 'VIP');
+    queryClient.setQueryData(detailKey, fakeContact({ tags: [existing] }));
+
+    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(existing);
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([existing]);
+  });
+
   it('does not refetch the detail after a successful optimistic add', async () => {
     mockedPost.mockResolvedValue({ error: undefined });
     const queryClient = createTestQueryClient();

@@ -94,10 +94,19 @@ export async function getPushTokenAsync({
   return { status: 'granted', token };
 }
 
+/** The app config lacks what push registration needs. A developer mistake, not a runtime
+ * condition, so best-effort callers surface it loudly in dev instead of swallowing it. */
+export class PushConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PushConfigError';
+  }
+}
+
 function getEasProjectId(): string {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
   if (!projectId) {
-    throw new Error(
+    throw new PushConfigError(
       'Missing extra.eas.projectId in app config — run `eas init` before requesting a push token.',
     );
   }

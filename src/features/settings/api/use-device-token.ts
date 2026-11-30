@@ -8,7 +8,7 @@ import {
   unregisterCachedDeviceToken,
   unregisterDeviceToken,
 } from '@/api/device-tokens';
-import { getPushTokenAsync, toExpoPushTokenAsync } from '@/lib/notifications';
+import { getPushTokenAsync, PushConfigError, toExpoPushTokenAsync } from '@/lib/notifications';
 
 /** The OS withheld push permission (user choice or unsupported device) — not a retryable failure. */
 export class PushPermissionError extends Error {
@@ -19,6 +19,14 @@ export class PushPermissionError extends Error {
     this.name = 'PushPermissionError';
     this.status = status;
   }
+}
+
+/** Best-effort sync failures stay quiet in production, but in dev a config mistake is rethrown
+ * and anything else is logged so it isn't invisible. */
+function reportSyncFailure(context: string, error: unknown): void {
+  if (!__DEV__) return;
+  if (error instanceof PushConfigError) throw error;
+  console.warn(`[push-token] ${context} failed`, error);
 }
 
 export function useRegisterDeviceToken() {
@@ -85,8 +93,9 @@ export function usePushTokenRotation(workspaceId: string, enabled: boolean): voi
         const result = await getPushTokenAsync({ requestPermission: false });
         if (cancelled || result.status !== 'granted') return;
         await registerIfChanged(result.token, { force: true });
-      } catch {
+      } catch (error) {
         // Best-effort; the Settings toggle remains the manual path.
+        reportSyncFailure('entry sync', error);
       }
     }
 
@@ -103,8 +112,9 @@ export function usePushTokenRotation(workspaceId: string, enabled: boolean): voi
           const token = await toExpoPushTokenAsync(devicePushToken);
           if (cancelled) return;
           await registerIfChanged(token, { force: false });
-        } catch {
+        } catch (error) {
           // Best-effort; the Settings toggle remains the manual path.
+          reportSyncFailure('rotation sync', error);
         }
       })();
     });

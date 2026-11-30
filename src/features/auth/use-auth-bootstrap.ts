@@ -53,12 +53,10 @@ export function useAuthBootstrap(): AuthBootstrap {
         } catch (error) {
           if (cancelled) return;
           if (!isTransientRefreshError(error)) {
-            // A failing token wipe must not leave the status `pending`; sign out regardless.
-            try {
-              await clearAuthToken();
-            } finally {
-              if (!cancelled) setSignedOut();
-            }
+            // A failing token wipe must neither leave the status `pending` nor surface as
+            // `unreachable`; sign out regardless.
+            await clearAuthToken().catch(() => {});
+            if (!cancelled) setSignedOut();
             return;
           }
           if (attempt < BOOTSTRAP_MAX_ATTEMPTS - 1) {
