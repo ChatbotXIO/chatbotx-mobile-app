@@ -20,6 +20,7 @@ jest.mock('expo-constants', () => ({
 }));
 jest.mock('@/api/auth-endpoints', () => ({
   getValidAccessToken: jest.fn(),
+  isTransientRefreshError: jest.fn(),
   refreshAccessToken: jest.fn(),
 }));
 
@@ -122,6 +123,39 @@ describe('apiClient', () => {
       const retryRequest = globalFetch.mock.calls[1][0] as Request;
       expect(retryRequest.headers.get('Authorization')).toBe('Bearer fresh-access-token');
       expect(retryRequest.headers.get('x-mobile-refresh-retry')).toBe('1');
+    } finally {
+      global.fetch = originalFetch;
+      jest.resetModules();
+    }
+  });
+
+  it.each([
+    { transient: true, outcome: 'rejects instead of returning the 401' },
+    { transient: false, outcome: 'returns the 401' },
+  ])('when the refresh fails (transient: $transient) $outcome', async ({ transient }) => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue(new ForeignResponse('{}', { status: 401 }));
+    jest.resetModules();
+
+    try {
+      const clientModule: typeof import('@/api/client') =
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- reload after replacing global fetch.
+        require('@/api/client');
+      const auth = jest.requireMock('@/api/auth-endpoints') as {
+        getValidAccessToken: jest.Mock;
+        isTransientRefreshError: jest.Mock;
+        refreshAccessToken: jest.Mock;
+      };
+      auth.getValidAccessToken.mockResolvedValue('token');
+      auth.refreshAccessToken.mockRejectedValue(new Error('refresh failed'));
+      auth.isTransientRefreshError.mockReturnValue(transient);
+
+      const call = clientModule.apiClient.GET('/v1/me' as never, {} as never);
+      if (transient) {
+        await expect(call).rejects.toThrow('refresh failed');
+      } else {
+        await expect(call).resolves.toMatchObject({ response: { status: 401 } });
+      }
     } finally {
       global.fetch = originalFetch;
       jest.resetModules();

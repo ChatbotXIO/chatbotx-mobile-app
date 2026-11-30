@@ -11,6 +11,16 @@ describe('getNextPageParam', () => {
     const page: CursorPage<number> = { data: [1, 2], nextCursor: null };
     expect(getNextPageParam(page)).toBeUndefined();
   });
+
+  it('returns undefined for an empty page even when a cursor is present', () => {
+    const page: CursorPage<number> = { data: [], nextCursor: 'abc' };
+    expect(getNextPageParam(page)).toBeUndefined();
+  });
+
+  it('returns undefined when the cursor repeats the one just requested', () => {
+    const page: CursorPage<number> = { data: [1], nextCursor: 'abc' };
+    expect(getNextPageParam(page, [], 'abc')).toBeUndefined();
+  });
 });
 
 describe('flattenPages', () => {

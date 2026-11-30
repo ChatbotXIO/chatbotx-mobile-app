@@ -8,7 +8,7 @@ import {
   unregisterCachedDeviceToken,
   unregisterDeviceToken,
 } from '@/api/device-tokens';
-import { getPushTokenAsync } from '@/lib/notifications';
+import { getPushTokenAsync, toExpoPushTokenAsync } from '@/lib/notifications';
 
 /** The OS withheld push permission (user choice or unsupported device) — not a retryable failure. */
 export class PushPermissionError extends Error {
@@ -46,6 +46,10 @@ export function useUnregisterDeviceToken() {
  * registers this install) and whenever the OS rotates the token. The stale token is unregistered
  * first so the backend never holds two tokens for one install.
  *
+ * The rotation listener must NOT call `getPushTokenAsync`/`getDevicePushTokenAsync`: on iOS that
+ * re-registers with APNs, which re-emits the token event even when unchanged — an infinite loop
+ * of PUTs. It converts the event payload instead and only PUTs when the token really changed.
+ *
  * `workspaceId` stays in the effect dependencies on purpose so a workspace switch re-syncs.
  */
 export function usePushTokenRotation(workspaceId: string, enabled: boolean): void {
@@ -53,30 +57,49 @@ export function usePushTokenRotation(workspaceId: string, enabled: boolean): voi
     if (!enabled) return undefined;
 
     let cancelled = false;
+    let lastSyncedToken: string | null = null;
 
-    async function sync() {
+    async function registerIfChanged(token: string, { force }: { force: boolean }) {
+      const cached = await getCachedDeviceToken();
+      if (cancelled) return;
+      if (!force && (token === lastSyncedToken || token === cached)) return;
+
+      lastSyncedToken = token;
+      if (cached && cached !== token) {
+        await unregisterDeviceToken(cached).catch(() => {});
+        if (cancelled) return;
+      }
+      await registerDeviceToken(token);
+    }
+
+    async function entrySync() {
       try {
         // Never prompt from a background sync.
         const result = await getPushTokenAsync({ requestPermission: false });
         if (cancelled || result.status !== 'granted') return;
-
-        const cached = await getCachedDeviceToken();
-        if (cancelled) return;
-        if (cached && cached !== result.token) {
-          await unregisterDeviceToken(cached).catch(() => {});
-          if (cancelled) return;
-        }
-        await registerDeviceToken(result.token);
+        await registerIfChanged(result.token, { force: true });
       } catch {
         // Best-effort; the Settings toggle remains the manual path.
       }
     }
 
-    void sync();
+    const entry = entrySync();
 
-    // The listener payload is the native APNs/FCM token, not the Expo token, so re-fetch instead.
-    const subscription = Notifications.addPushTokenListener(() => {
-      void sync();
+    const subscription = Notifications.addPushTokenListener((devicePushToken) => {
+      void (async () => {
+        try {
+          // Events emitted while the entry sync runs are its own echo; let it settle first.
+          await entry;
+          if (cancelled) return;
+          const permissions = await Notifications.getPermissionsAsync();
+          if (cancelled || permissions.status !== 'granted') return;
+          const token = await toExpoPushTokenAsync(devicePushToken);
+          if (cancelled) return;
+          await registerIfChanged(token, { force: false });
+        } catch {
+          // Best-effort; the Settings toggle remains the manual path.
+        }
+      })();
     });
 
     return () => {

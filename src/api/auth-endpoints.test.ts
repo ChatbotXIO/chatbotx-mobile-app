@@ -86,6 +86,47 @@ describe('refreshAccessToken', () => {
   });
 });
 
+describe('refreshAccessToken failure handling', () => {
+  const storedTokens = JSON.stringify({
+    accessToken: 'expired-access-token',
+    expiresAt: Date.now() - 1,
+    refreshToken: 'refresh-token',
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(storedTokens);
+    jest.mocked(SecureStore.deleteItemAsync).mockResolvedValue();
+  });
+
+  it.each([400, 401, 403])(
+    'clears the tokens when the server rejects the refresh (%i)',
+    async (status) => {
+      global.fetch = jest.fn().mockResolvedValue(new Response('{}', { status }));
+
+      await expect(refreshAccessToken()).rejects.toThrow();
+
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalled();
+    },
+  );
+
+  it.each([429, 500, 502, 503])('keeps the tokens on a transient failure (%i)', async (status) => {
+    global.fetch = jest.fn().mockResolvedValue(new Response('{}', { status }));
+
+    await expect(refreshAccessToken()).rejects.toThrow();
+
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('keeps the tokens when the network request itself fails', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new TypeError('Network request failed'));
+
+    await expect(refreshAccessToken()).rejects.toThrow('Network request failed');
+
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
+});
+
 describe('startSocialSignIn', () => {
   beforeEach(() => {
     jest.clearAllMocks();

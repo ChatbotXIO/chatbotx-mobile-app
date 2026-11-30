@@ -40,11 +40,14 @@ type MobileTokenResponse = AuthTokens;
 
 export class AuthApiError extends Error {
   readonly code?: string;
+  /** HTTP status when the error came from a response; absent for client-side errors. */
+  readonly status?: number;
 
-  constructor(message: string, code?: string) {
+  constructor(message: string, code?: string, status?: number) {
     super(message);
     this.name = 'AuthApiError';
     this.code = code;
+    this.status = status;
   }
 }
 
@@ -62,7 +65,7 @@ async function throwIfError(response: Response): Promise<void> {
   } catch {
     // Non-JSON error body — fall back to statusText below.
   }
-  throw new AuthApiError(body.message ?? response.statusText, body.code);
+  throw new AuthApiError(body.message ?? response.statusText, body.code, response.status);
 }
 
 /** The mobile grant endpoint never creates a better-auth session. */
@@ -96,6 +99,23 @@ export async function getCurrentUser(accessToken?: string): Promise<SessionUser>
   return (await response.json()) as SessionUser;
 }
 
+const REFRESH_REJECTED_STATUSES: ReadonlySet<number> = new Set([400, 401, 403]);
+
+function isRefreshRejected(error: unknown): boolean {
+  return (
+    error instanceof AuthApiError &&
+    error.status !== undefined &&
+    REFRESH_REJECTED_STATUSES.has(error.status)
+  );
+}
+
+/** A refresh failure that says nothing about the refresh token's validity (rate limit, 5xx,
+ * network). Callers should surface it as a failed request, not as a 401 / sign-out. */
+export function isTransientRefreshError(error: unknown): boolean {
+  if (!(error instanceof AuthApiError)) return true;
+  return error.status !== undefined && !REFRESH_REJECTED_STATUSES.has(error.status);
+}
+
 let refreshPromise: Promise<string> | null = null;
 
 export async function refreshAccessToken(): Promise<string> {
@@ -122,7 +142,10 @@ export async function refreshAccessToken(): Promise<string> {
       await setAuthTokens(refreshed);
       return refreshed.accessToken;
     } catch (error) {
-      await clearAuthToken();
+      // Only an explicit rejection means the refresh token is dead. Rate limits (429), 5xx and
+      // network failures are transient: wiping the tokens there would sign the user out just
+      // because the server was busy or the phone briefly offline.
+      if (isRefreshRejected(error)) await clearAuthToken();
       throw error;
     }
   })().finally(() => {

@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import type { PropsWithChildren } from 'react';
 
 import { apiClient } from '@/api/client';
-import { getPushTokenAsync } from '@/lib/notifications';
+import { getPushTokenAsync, toExpoPushTokenAsync } from '@/lib/notifications';
 import * as Notifications from 'expo-notifications';
 import {
   PushPermissionError,
@@ -15,6 +15,7 @@ import {
 
 jest.mock('expo-notifications', () => ({
   addPushTokenListener: jest.fn(),
+  getPermissionsAsync: jest.fn(),
 }));
 jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(),
@@ -26,6 +27,7 @@ jest.mock('@/api/client', () => ({
 }));
 jest.mock('@/lib/notifications', () => ({
   getPushTokenAsync: jest.fn(),
+  toExpoPushTokenAsync: jest.fn(),
 }));
 
 function createWrapper(queryClient: QueryClient) {
@@ -119,13 +121,18 @@ describe('device-token mutations', () => {
 
 describe('usePushTokenRotation', () => {
   const remove = jest.fn();
-  let rotationListener: () => void;
+  let rotationListener: (token: Notifications.DevicePushToken) => void;
 
   beforeEach(() => {
-    jest.mocked(Notifications.addPushTokenListener).mockImplementation(((cb: () => void) => {
+    jest.mocked(Notifications.addPushTokenListener).mockImplementation(((
+      cb: (token: Notifications.DevicePushToken) => void,
+    ) => {
       rotationListener = cb;
       return { remove };
     }) as never);
+    jest
+      .mocked(Notifications.getPermissionsAsync)
+      .mockResolvedValue({ status: 'granted' } as never);
     (apiClient.PUT as jest.Mock).mockResolvedValue({ data: undefined, error: undefined } as never);
     (apiClient.DELETE as jest.Mock).mockResolvedValue({
       data: undefined,
@@ -152,10 +159,11 @@ describe('usePushTokenRotation', () => {
     });
   });
 
-  it('re-fetches the Expo token on rotation and unregisters the stale one', async () => {
+  it('converts the rotated native token and unregisters the stale one', async () => {
     jest
       .mocked(getPushTokenAsync)
-      .mockResolvedValue({ status: 'granted', token: 'ExponentPushToken[2]' });
+      .mockResolvedValue({ status: 'granted', token: 'ExponentPushToken[1]' });
+    jest.mocked(toExpoPushTokenAsync).mockResolvedValue('ExponentPushToken[2]');
     jest.mocked(SecureStore.getItemAsync).mockResolvedValue('ExponentPushToken[1]');
 
     await renderHook(() => usePushTokenRotation('workspace-1', true));
@@ -164,15 +172,51 @@ describe('usePushTokenRotation', () => {
     jest.mocked(apiClient.DELETE).mockClear();
 
     await act(async () => {
-      rotationListener();
+      rotationListener({ type: 'ios', data: 'apns-2' });
     });
 
+    expect(toExpoPushTokenAsync).toHaveBeenCalledWith({ type: 'ios', data: 'apns-2' });
     expect(apiClient.DELETE).toHaveBeenCalledWith('/v1/me/device-tokens', {
       body: { token: 'ExponentPushToken[1]' },
     });
     expect(apiClient.PUT).toHaveBeenCalledWith('/v1/me/device-tokens', {
       body: { platform: 'ios', token: 'ExponentPushToken[2]' },
     });
+  });
+
+  it('ignores a listener event whose token matches the one already synced', async () => {
+    jest
+      .mocked(getPushTokenAsync)
+      .mockResolvedValue({ status: 'granted', token: 'ExponentPushToken[1]' });
+    jest.mocked(toExpoPushTokenAsync).mockResolvedValue('ExponentPushToken[1]');
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
+
+    await renderHook(() => usePushTokenRotation('workspace-1', true));
+    await act(async () => {});
+    jest.mocked(apiClient.PUT).mockClear();
+
+    await act(async () => {
+      rotationListener({ type: 'ios', data: 'apns-1' });
+    });
+
+    expect(apiClient.PUT).not.toHaveBeenCalled();
+  });
+
+  it('does not loop when fetching the token re-emits the native token event (iOS)', async () => {
+    jest.mocked(toExpoPushTokenAsync).mockResolvedValue('ExponentPushToken[1]');
+    jest.mocked(getPushTokenAsync).mockImplementation(async () => {
+      // iOS re-emits `onDevicePushToken` on every getDevicePushTokenAsync call.
+      rotationListener({ type: 'ios', data: 'apns-1' });
+      return { status: 'granted', token: 'ExponentPushToken[1]' };
+    });
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
+
+    await renderHook(() => usePushTokenRotation('workspace-1', true));
+    await act(async () => {});
+    await act(async () => {});
+
+    expect(getPushTokenAsync).toHaveBeenCalledTimes(1);
+    expect(apiClient.PUT).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing when disabled', async () => {

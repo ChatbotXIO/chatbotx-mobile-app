@@ -18,8 +18,19 @@ export interface OffsetPage<T> {
   totalCount?: number;
 }
 
-export function getNextPageParam<T>(page: CursorPage<T>): string | undefined {
-  return page.nextCursor ?? undefined;
+/**
+ * Next cursor, or `undefined` to stop. Also stops on an empty page or a cursor identical to the one
+ * just requested, so a misbehaving server can never make `fetchNextPage` loop forever. Signature
+ * matches TanStack's `(lastPage, allPages, lastPageParam)`.
+ */
+export function getNextPageParam<T>(
+  page: CursorPage<T>,
+  _allPages?: unknown,
+  lastPageParam?: unknown,
+): string | undefined {
+  if (page.data.length === 0) return undefined;
+  if (page.nextCursor == null || page.nextCursor === lastPageParam) return undefined;
+  return page.nextCursor;
 }
 
 export function flattenPages<T>(pages: CursorPage<T>[] | undefined): T[] {

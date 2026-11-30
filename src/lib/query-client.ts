@@ -9,7 +9,7 @@ import { addNetworkStateListener } from 'expo-network';
 import { AppState } from 'react-native';
 
 import { normalizeApiError } from '@/api/errors';
-import { clearAuthToken, getAuthToken } from '@/api/auth-token';
+import { clearAuthToken } from '@/api/auth-token';
 import { retryDelay, shouldRetry } from '@/lib/query-retry';
 import { isNetworkStateReachable } from '@/realtime/use-network-reachability';
 import { useAuthStore } from '@/stores/use-auth-store';
@@ -29,12 +29,10 @@ async function handleGlobalError(error: unknown): Promise<void> {
     return;
   }
   if (normalized.kind === 'unauthorized') {
-    // A 401 fired before auth bootstrap resolved (or from a request that never carried a token in
-    // the first place) doesn't mean the stored token is invalid — only force a sign-out when one
-    // was actually present, otherwise this races the bootstrap and immediately re-signs-out a
-    // user who was never actually rejected.
-    const token = await getAuthToken();
-    if (!token) return;
+    // Only a 401 received while signed in forces a sign-out. A 401 during bootstrap (`pending`)
+    // doesn't mean the stored token is invalid. Keying on status rather than token presence also
+    // covers a failed refresh, which clears the token before this handler runs.
+    if (useAuthStore.getState().status !== 'signed-in') return;
 
     clearAuthToken().catch(() => {});
     useAuthStore.getState().setSignedOut();

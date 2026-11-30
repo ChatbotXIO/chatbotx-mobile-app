@@ -1,6 +1,10 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 
-import { getValidAccessToken, refreshAccessToken } from '@/api/auth-endpoints';
+import {
+  getValidAccessToken,
+  isTransientRefreshError,
+  refreshAccessToken,
+} from '@/api/auth-endpoints';
 import { env } from '@/config/env';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
@@ -25,7 +29,10 @@ async function fetchWithAuthRetry(request: Request): Promise<Response> {
     headers.set('Authorization', `Bearer ${token}`);
     headers.set('x-mobile-refresh-retry', '1');
     return await fetch(new Request(retryRequest ?? request, { headers }));
-  } catch {
+  } catch (error) {
+    // A transient refresh failure (429/5xx/offline) must not masquerade as a 401, or the global
+    // handler would sign the user out. Surface it as a failed request instead.
+    if (isTransientRefreshError(error)) throw error;
     return response;
   }
 }
