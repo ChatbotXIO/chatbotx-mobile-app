@@ -104,7 +104,7 @@ describe('useDeleteMessage', () => {
     expect(rolledBack?.pages[0]?.data[0]?.deletedAt).toBeNull();
   });
 
-  it('keeps deletedAt set and invalidates the list on success', async () => {
+  it('keeps deletedAt set and does not refetch the list on success', async () => {
     mockedDelete.mockResolvedValue({ data: undefined, error: undefined });
     const queryClient = createTestQueryClient();
     const queryKey = queryKeys.ws.messages.list('ws-1', 'conv-1');
@@ -120,7 +120,7 @@ describe('useDeleteMessage', () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
+    expect(invalidateSpy).not.toHaveBeenCalled();
   });
 });
 

@@ -42,27 +42,53 @@ const DEFAULT_TYPING_TTL_SECONDS = 5;
  * event) so a burst of messages for the same not-yet-cached conversation doesn't trigger a
  * refetch storm. Keyed by workspaceId since this hook is itself workspace-scoped. */
 const CONVERSATION_INVALIDATE_DEBOUNCE_MS = 500;
-const pendingConversationInvalidate = new Map<string, ReturnType<typeof setTimeout>>();
+/** Upper bound on how long a steady stream of events can keep postponing a debounced refetch;
+ * without it a busy workspace would starve the list/detail refresh indefinitely. */
+const DEBOUNCE_MAX_WAIT_MS = 3_000;
 
-function debounceInvalidateConversationsList(queryClient: QueryClient, workspaceId: string) {
-  const existing = pendingConversationInvalidate.get(workspaceId);
-  if (existing) clearTimeout(existing);
-
-  const timer = setTimeout(() => {
-    pendingConversationInvalidate.delete(workspaceId);
-    queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'conversations', 'list'] });
-  }, CONVERSATION_INVALIDATE_DEBOUNCE_MS);
-  pendingConversationInvalidate.set(workspaceId, timer);
+interface PendingRefetch {
+  timer: ReturnType<typeof setTimeout>;
+  startedAt: number;
 }
 
-/** Clears every pending debounced conversations-list invalidation across all workspaces —
+/** Trailing debounce with a max wait, keyed so each target (a workspace's list, one conversation's
+ * detail) has its own window. */
+function debounceKeyed(pending: Map<string, PendingRefetch>, key: string, run: () => void): void {
+  const existing = pending.get(key);
+  const now = Date.now();
+  const startedAt = existing?.startedAt ?? now;
+  if (existing) clearTimeout(existing.timer);
+
+  const delay = Math.min(
+    CONVERSATION_INVALIDATE_DEBOUNCE_MS,
+    Math.max(0, DEBOUNCE_MAX_WAIT_MS - (now - startedAt)),
+  );
+  const timer = setTimeout(() => {
+    pending.delete(key);
+    run();
+  }, delay);
+  pending.set(key, { timer, startedAt });
+}
+
+const pendingConversationInvalidate = new Map<string, PendingRefetch>();
+const pendingDetailRefresh = new Map<string, PendingRefetch>();
+
+function debounceInvalidateConversationsList(queryClient: QueryClient, workspaceId: string) {
+  debounceKeyed(pendingConversationInvalidate, workspaceId, () => {
+    queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'conversations', 'list'] });
+  });
+}
+
+/** Clears every pending debounced refetch across all workspaces —
  * these are module-scope timers (not tied to any component's lifecycle), so without an explicit
  * teardown they outlive the realtime connection that scheduled them, leaking a timer per
  * not-yet-cached conversation and holding the Jest process open after tests finish. Call this
  * alongside `clearAllTypingTimers()` wherever the realtime connection itself is torn down. */
 export function clearPendingConversationInvalidates(): void {
-  pendingConversationInvalidate.forEach((timer) => clearTimeout(timer));
-  pendingConversationInvalidate.clear();
+  for (const pending of [pendingConversationInvalidate, pendingDetailRefresh]) {
+    pending.forEach(({ timer }) => clearTimeout(timer));
+    pending.clear();
+  }
 }
 
 /** A single frame holding more events than this (e.g. a 500-event reconnect replay) is cheaper to
@@ -100,8 +126,10 @@ function refreshConversationDetail(
   workspaceId: string,
   conversationId: string,
 ): void {
-  void queryClient.invalidateQueries({
-    queryKey: queryKeys.ws.conversations.detail(workspaceId, conversationId),
+  debounceKeyed(pendingDetailRefresh, `${workspaceId}:${conversationId}`, () => {
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.ws.conversations.detail(workspaceId, conversationId),
+    });
   });
 }
 
@@ -306,7 +334,7 @@ export function useRealtimeHandlers(queryClient: QueryClient, workspaceId: strin
 
       if (events.length > BURST_REFETCH_THRESHOLD) {
         void queryClient.resetQueries({ queryKey: conversationsListKey(workspaceId) });
-        void queryClient.invalidateQueries({ queryKey: ['ws', workspaceId, 'messages'] });
+        void queryClient.resetQueries({ queryKey: ['ws', workspaceId, 'messages'] });
         void queryClient.invalidateQueries({
           queryKey: ['ws', workspaceId, 'conversations', 'detail'],
         });

@@ -33,6 +33,8 @@ import { triggerHaptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/use-theme';
 
 import { ComposerActionsSheet } from './composer-actions-sheet';
+import { useLazySheet } from '@/hooks/use-lazy-sheet';
+
 import { FlowPickerSheet } from './flow-picker-sheet';
 import { QuotaBanner } from './quota-banner';
 import { SavedReplySuggestions } from './saved-reply-suggestions';
@@ -69,10 +71,10 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
   const editMessage = useEditMessage(workspaceId, conversationId);
 
   const actionsSheetRef = useRef<BottomSheetModal>(null);
-  const savedRepliesRef = useRef<BottomSheetModal>(null);
-  const flowPickerRef = useRef<BottomSheetModal>(null);
-  const sequencePickerRef = useRef<BottomSheetModal>(null);
-  const whatsappTemplateRef = useRef<BottomSheetModal>(null);
+  const [savedRepliesRef, savedReplies] = useLazySheet();
+  const [flowPickerRef, flowPicker] = useLazySheet();
+  const [sequencePickerRef, sequencePicker] = useLazySheet();
+  const [whatsappTemplateRef, whatsappTemplate] = useLazySheet();
 
   // Same query key as the chat header's, so this is a cache hit rather than a second request.
   // Also supplies `contactId` for the send-sequence entry and the messaging window.
@@ -222,7 +224,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
   function handleOpenFlowPicker() {
     Keyboard.dismiss();
     actionsSheetRef.current?.dismiss();
-    flowPickerRef.current?.present();
+    flowPicker.present();
   }
 
   // Same inbox the messaging window is derived from, so the template button only appears on a
@@ -232,17 +234,17 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
 
   function handleOpenWhatsappTemplates() {
     Keyboard.dismiss();
-    whatsappTemplateRef.current?.present();
+    whatsappTemplate.present();
   }
 
   function handleOpenSendSequence() {
     Keyboard.dismiss();
     actionsSheetRef.current?.dismiss();
-    sequencePickerRef.current?.present();
+    sequencePicker.present();
   }
 
   async function handleSelectFlow(flow: FlowListItem) {
-    flowPickerRef.current?.dismiss();
+    flowPicker.dismiss();
     toast({ message: t('chat.sendingFlow', { name: flow.name }), tone: 'info' });
     try {
       await sendMessage.mutateAsync({ workspaceId, conversationId, flowId: flow.id });
@@ -261,7 +263,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
   function handleOpenSavedReplies() {
     Keyboard.dismiss();
     actionsSheetRef.current?.dismiss();
-    savedRepliesRef.current?.present();
+    savedReplies.present();
   }
 
   const modeBarLabel = isEditing
@@ -443,23 +445,27 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         onSendSequence={conversation?.contactId ? handleOpenSendSequence : undefined}
       />
 
-      <FlowPickerSheet
-        ref={flowPickerRef}
-        workspaceId={workspaceId}
-        onSelect={handleSelectFlow}
-        onClose={() => flowPickerRef.current?.dismiss()}
-      />
+      {flowPicker.mounted ? (
+        <FlowPickerSheet
+          ref={flowPickerRef}
+          workspaceId={workspaceId}
+          onSelect={handleSelectFlow}
+          onClose={() => flowPicker.dismiss()}
+        />
+      ) : null}
 
-      <SavedRepliesSheet
-        ref={savedRepliesRef}
-        workspaceId={workspaceId}
-        onSelect={(text) => {
-          setDraft(conversationId, text);
-          savedRepliesRef.current?.dismiss();
-        }}
-      />
+      {savedReplies.mounted ? (
+        <SavedRepliesSheet
+          ref={savedRepliesRef}
+          workspaceId={workspaceId}
+          onSelect={(text) => {
+            setDraft(conversationId, text);
+            savedReplies.dismiss();
+          }}
+        />
+      ) : null}
 
-      {whatsappInbox ? (
+      {whatsappInbox && whatsappTemplate.mounted ? (
         <WhatsappTemplateSheet
           sheetRef={whatsappTemplateRef}
           workspaceId={workspaceId}
@@ -468,7 +474,7 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         />
       ) : null}
 
-      {conversation?.contactId ? (
+      {conversation?.contactId && sequencePicker.mounted ? (
         <SequencePickerSheet
           sheetRef={sequencePickerRef}
           workspaceId={workspaceId}

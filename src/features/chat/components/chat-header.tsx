@@ -27,6 +27,8 @@ import { useTheme } from '@/theme/use-theme';
 
 import { BotStatusPill } from './bot-status-pill';
 import { ConversationActionsSheet } from './conversation-actions-sheet';
+import { useLazySheet } from '@/hooks/use-lazy-sheet';
+
 import { FlowPickerSheet } from './flow-picker-sheet';
 import { SavedRepliesSheet } from './saved-replies-sheet';
 
@@ -58,8 +60,8 @@ export function ChatHeader({ workspaceId, conversationId, onBack }: ChatHeaderPr
   const queryClient = useQueryClient();
   const toast = useToast();
   const actionsSheetRef = useRef<BottomSheetModal>(null);
-  const flowPickerRef = useRef<BottomSheetModal>(null);
-  const savedRepliesRef = useRef<BottomSheetModal>(null);
+  const [flowPickerRef, flowPicker] = useLazySheet();
+  const [savedRepliesRef, savedReplies] = useLazySheet();
 
   const { data: conversation } = useConversationDetail(workspaceId, conversationId, {
     placeholderData: () => findConversationInListCache(queryClient, workspaceId, conversationId),
@@ -94,7 +96,7 @@ export function ChatHeader({ workspaceId, conversationId, onBack }: ChatHeaderPr
   }
 
   async function handleSelectFlow(flow: FlowListItem) {
-    flowPickerRef.current?.dismiss();
+    flowPicker.dismiss();
     toast({ message: t('chat.sendingFlow', { name: flow.name }), tone: 'info' });
     try {
       await sendMessage.mutateAsync({ workspaceId, conversationId, flowId: flow.id });
@@ -207,25 +209,29 @@ export function ChatHeader({ workspaceId, conversationId, onBack }: ChatHeaderPr
         conversationId={conversationId}
         conversation={conversation}
         onClose={() => actionsSheetRef.current?.dismiss()}
-        onSendFlow={() => flowPickerRef.current?.present()}
-        onSavedReplies={() => savedRepliesRef.current?.present()}
+        onSendFlow={() => flowPicker.present()}
+        onSavedReplies={() => savedReplies.present()}
       />
 
-      <FlowPickerSheet
-        ref={flowPickerRef}
-        workspaceId={workspaceId}
-        onSelect={handleSelectFlow}
-        onClose={() => flowPickerRef.current?.dismiss()}
-      />
+      {flowPicker.mounted ? (
+        <FlowPickerSheet
+          ref={flowPickerRef}
+          workspaceId={workspaceId}
+          onSelect={handleSelectFlow}
+          onClose={() => flowPicker.dismiss()}
+        />
+      ) : null}
 
-      <SavedRepliesSheet
-        ref={savedRepliesRef}
-        workspaceId={workspaceId}
-        onSelect={(text) => {
-          setDraft(conversationId, text);
-          savedRepliesRef.current?.dismiss();
-        }}
-      />
+      {savedReplies.mounted ? (
+        <SavedRepliesSheet
+          ref={savedRepliesRef}
+          workspaceId={workspaceId}
+          onSelect={(text) => {
+            setDraft(conversationId, text);
+            savedReplies.dismiss();
+          }}
+        />
+      ) : null}
     </View>
   );
 }

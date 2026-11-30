@@ -34,7 +34,7 @@ export function useWorkspaceTags(workspaceId: string | null) {
  *
  * Optimistic: takes the full tag object (not just an id) so `onMutate` can push it straight into
  * the cached contact-detail's `tags` array and the UI shows the new chip immediately, instead of
- * waiting on a refetch. Rolls back via the pre-mutation snapshot on error; `onSettled` always
+ * waiting on a refetch. Rolls back via the pre-mutation snapshot on error; `onError`
  * invalidates to reconcile with server truth (the response body is untyped in the generated
  * schema, so there's nothing authoritative to merge in on success).
  */
@@ -65,8 +65,6 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
       if (context?.previous) {
         queryClient.setQueryData(detailKey, context.previous);
       }
-    },
-    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: detailKey });
     },
   });
@@ -75,7 +73,7 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
 /** `contacts.removeTags` —
  * `DELETE /v1/contacts/{identifier}/tags`, body `{ tagIds: string[] }`.
  * Optimistic: removes the tag from the cached contact-detail's `tags` array immediately, rolls
- * back on error, reconciles with a settle-time invalidation. */
+ * back on error, reconciles with an invalidation only on failure. */
 export function useRemoveContactTag(workspaceId: string, contactId: string) {
   const queryClient = useQueryClient();
   const detailKey = queryKeys.ws.contacts.detail(workspaceId, contactId);
@@ -103,8 +101,6 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
       if (context?.previous) {
         queryClient.setQueryData(detailKey, context.previous);
       }
-    },
-    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: detailKey });
     },
   });

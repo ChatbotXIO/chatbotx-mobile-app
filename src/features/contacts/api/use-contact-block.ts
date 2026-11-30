@@ -75,15 +75,15 @@ function useToggleContactBlock(workspaceId: string, action: 'block' | 'unblock')
       );
       return { detailKey, previousDetail, previousConversations };
     },
-    onError: (_err, _contactId, context) => {
+    onError: (_err, contactId, context) => {
       if (context?.previousDetail) {
         queryClient.setQueryData(context.detailKey, context.previousDetail);
       }
       if (context?.previousConversations) {
         rollbackConversations(queryClient, context.previousConversations);
       }
-    },
-    onSettled: (_data, _error, contactId) => {
+      // Success is already reflected by the optimistic patches (and the contactBlocked realtime
+      // event); invalidating the conversations list would refetch every loaded page.
       queryClient.invalidateQueries({
         queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
       });

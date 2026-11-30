@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
-import { isWorkspaceQuery } from '@/api/query-keys';
+import { isWorkspaceQuery, queryKeys } from '@/api/query-keys';
 import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier';
 import type { ListContactsResponse } from '@/features/contacts/api/use-contacts-infinite';
 import {
@@ -67,6 +67,11 @@ export function useDeleteContact(workspaceId: string) {
       context?.previous.forEach((data, key) => {
         queryClient.setQueryData(key, data);
       });
+      // Reconcile with the server only on failure; on success the lists were already patched.
+      queryClient.invalidateQueries({
+        predicate: (query) =>
+          isWorkspaceQuery(query.queryKey, workspaceId) && query.queryKey[2] === 'contacts',
+      });
     },
     onSuccess: async (_data, contactId) => {
       // Cancel first so an in-flight conversations-list refetch can't clobber this patch with
@@ -75,12 +80,8 @@ export function useDeleteContact(workspaceId: string) {
       patchConversationListCache(queryClient, workspaceId, (data) =>
         data.filter((item) => item.contactId !== contactId),
       );
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          isWorkspaceQuery(query.queryKey, workspaceId) && query.queryKey[2] === 'contacts',
-      });
+      // Drop the deleted contact's detail instead of refetching it (it would 404).
+      queryClient.removeQueries({ queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId) });
     },
   });
 }

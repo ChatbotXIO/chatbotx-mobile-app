@@ -341,9 +341,13 @@ export function useSendMessage(workspaceId: string, conversationId: string) {
         }
         expireDeliveryTracking(queryClient, queryKey, context.clientId);
       }
-      // Refetch to pick up anything else the send produced. Flow sends (no optimistic entry) rely
-      // on this (or realtime) to surface the flow's resulting messages.
-      queryClient.invalidateQueries({ queryKey });
+      // Optimistic sends are reconciled above and kept live by realtime, so a refetch (which
+      // reloads every loaded page of the infinite query) is redundant. Flow sends have no
+      // optimistic row, and a send whose response carried no server id couldn't be reconciled —
+      // both still refetch to surface what the send produced.
+      if (!context || context.skippedOptimistic || !data.serverId) {
+        queryClient.invalidateQueries({ queryKey });
+      }
 
       // Recorded in the shared chat store (not local mutation state) so the chat screen's
       // force-scroll-to-own-send logic sees it regardless of which `useSendMessage(...)` instance

@@ -112,7 +112,7 @@ describe('useAddContactTag', () => {
     expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([]);
   });
 
-  it('invalidates the detail query on settle to reconcile with server truth', async () => {
+  it('does not refetch the detail after a successful optimistic add', async () => {
     mockedPost.mockResolvedValue({ error: undefined });
     const queryClient = createTestQueryClient();
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
@@ -128,6 +128,25 @@ describe('useAddContactTag', () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(invalidateSpy).not.toHaveBeenCalled();
+  });
+
+  it('invalidates the detail query on failure to reconcile with server truth', async () => {
+    mockedPost.mockResolvedValue({ error: { status: 500, message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    queryClient.setQueryData(detailKey, fakeContact());
+
+    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(fakeTag('tag-1', 'VIP'));
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: detailKey });
   });
 });

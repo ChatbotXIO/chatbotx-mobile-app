@@ -81,11 +81,14 @@ export function useEditMessage(workspaceId: string, conversationId: string) {
       return { previous };
     },
     onError: (_error, params, context) => {
-      if (!context?.previous) return;
-      patchMessageInCache(queryClient, queryKey, params.messageId, { text: context.previous.text });
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      if (context?.previous) {
+        patchMessageInCache(queryClient, queryKey, params.messageId, {
+          text: context.previous.text,
+        });
+      }
+      // The optimistic patch plus realtime keep the list current on success; only a failure needs
+      // a refetch to reconcile.
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }
@@ -114,13 +117,12 @@ export function useDeleteMessage(workspaceId: string, conversationId: string) {
       return { previous };
     },
     onError: (_error, params, context) => {
-      if (!context?.previous) return;
-      patchMessageInCache(queryClient, queryKey, params.messageId, {
-        deletedAt: context.previous.deletedAt,
-      });
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      if (context?.previous) {
+        patchMessageInCache(queryClient, queryKey, params.messageId, {
+          deletedAt: context.previous.deletedAt,
+        });
+      }
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }

@@ -288,7 +288,8 @@ describe('useRealtimeHandlers', () => {
     expect(setSpy).toHaveBeenCalledTimes(20 + 5);
   });
 
-  it('invalidates the conversation detail on an incoming contact message only', async () => {
+  it('invalidates the conversation detail (debounced) on an incoming contact message only', async () => {
+    jest.useFakeTimers();
     const queryClient = new QueryClient();
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
     const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
@@ -308,10 +309,13 @@ describe('useRealtimeHandlers', () => {
         data: { id: 'in', conversationId: 'conv-a', senderType: 'contact', attachments: [] },
       },
     ]);
+    expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: detailKey });
+    jest.advanceTimersByTime(500);
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: detailKey });
   });
 
   it('invalidates the conversation detail once for several contact messages in one batch', async () => {
+    jest.useFakeTimers();
     const queryClient = new QueryClient();
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
     const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
@@ -324,10 +328,37 @@ describe('useRealtimeHandlers', () => {
       })),
     );
 
+    jest.advanceTimersByTime(500);
     const detailCalls = invalidateSpy.mock.calls.filter(
       ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(detailKey),
     );
     expect(detailCalls).toHaveLength(1);
+  });
+
+  it('coalesces a stream of contact messages into refreshes bounded by the max wait', async () => {
+    jest.useFakeTimers();
+    const queryClient = new QueryClient();
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+    const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
+    const detailKey = queryKeys.ws.conversations.detail(WORKSPACE_ID, 'conv-a');
+    const detailCalls = () =>
+      invalidateSpy.mock.calls.filter(
+        ([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(detailKey),
+      ).length;
+
+    // One event every 400ms keeps resetting a plain 500ms debounce; the max wait must still fire.
+    for (let i = 0; i < 10; i += 1) {
+      result.current([
+        {
+          eventType: RealtimeEventType.messageCreated,
+          data: { id: `m${i}`, conversationId: 'conv-a', senderType: 'contact', attachments: [] },
+        },
+      ]);
+      jest.advanceTimersByTime(400);
+    }
+
+    expect(detailCalls()).toBeGreaterThanOrEqual(1);
+    expect(detailCalls()).toBeLessThan(10);
   });
 
   it('refetches instead of patching when a frame exceeds the burst threshold', async () => {
@@ -337,7 +368,6 @@ describe('useRealtimeHandlers', () => {
     watch(queryClient, listKey);
     const setSpy = jest.spyOn(queryClient, 'setQueryData');
     const resetSpy = jest.spyOn(queryClient, 'resetQueries');
-    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
     const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
 
     result.current(
@@ -350,7 +380,7 @@ describe('useRealtimeHandlers', () => {
     expect(resetSpy).toHaveBeenCalledWith({
       queryKey: ['ws', WORKSPACE_ID, 'conversations', 'list'],
     });
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['ws', WORKSPACE_ID, 'messages'] });
+    expect(resetSpy).toHaveBeenCalledWith({ queryKey: ['ws', WORKSPACE_ID, 'messages'] });
   });
 
   it('keeps event order when messageCreated is interleaved with other events', async () => {
