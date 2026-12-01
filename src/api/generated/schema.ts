@@ -135740,6 +135740,8 @@ export interface operations {
                                     clickIdType: "gclid" | "gbraid";
                                     receivedAt: string | null;
                                 } | null;
+                                /** @description Id of the WhatsApp integration behind this inbox; null on other channels. */
+                                integrationWhatsappId: string | null;
                                 lastMessageAt: string | null;
                                 /** @description Messaging window of this contact inbox, computed from `lastIncomingMessageAt`. */
                                 messagingWindow: {
@@ -136528,6 +136530,8 @@ export interface operations {
                                     clickIdType: "gclid" | "gbraid";
                                     receivedAt: string | null;
                                 } | null;
+                                /** @description Id of the WhatsApp integration behind this inbox; null on other channels. */
+                                integrationWhatsappId: string | null;
                                 lastMessageAt: string | null;
                                 /** @description Messaging window of this contact inbox, computed from `lastIncomingMessageAt`. */
                                 messagingWindow: {

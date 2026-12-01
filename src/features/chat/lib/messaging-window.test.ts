@@ -11,12 +11,9 @@ const win = (
   state: ServerMessagingWindow['state'],
   changesAt: string | null = null,
   closesAt: string | null = null,
-): ServerMessagingWindow => ({
-  state,
-  closedSendOptions: [],
-  changesAt,
-  closesAt,
-});
+  closedSendOptions: string[] = [],
+): ServerMessagingWindow =>
+  ({ state, changesAt, closesAt, closedSendOptions }) as ServerMessagingWindow;
 
 describe('deriveMessagingWindow', () => {
   it.each(['unlimited', 'notApplicable', 'unknown'] as const)('is free for %s', (state) => {
@@ -58,13 +55,32 @@ describe('deriveMessagingWindow', () => {
     expect(deriveMessagingWindow(win('closed'), 'tiktok', NOW)).toEqual({
       kind: 'closed',
       channel: 'tiktok',
+      sendOptions: [],
     });
+  });
+
+  it('carries the server closedSendOptions and drops unknown values', () => {
+    const server = win('closed', null, null, ['messengerTemplateFlow', 'somethingNew']);
+    expect(deriveMessagingWindow(server, 'messenger', NOW)).toEqual({
+      kind: 'closed',
+      channel: 'messenger',
+      sendOptions: ['messengerTemplateFlow'],
+    });
+  });
+
+  it('falls back to the WhatsApp options when an older backend omits the field', () => {
+    const legacy = { state: 'closed', changesAt: null, closesAt: null } as ServerMessagingWindow;
+    expect(deriveMessagingWindow(legacy, 'whatsapp', NOW)).toMatchObject({
+      sendOptions: ['whatsappTemplate', 'whatsappTemplateFlow'],
+    });
+    expect(deriveMessagingWindow(legacy, 'messenger', NOW)).toMatchObject({ sendOptions: [] });
   });
 
   it('is closed once the local clock passes closesAt', () => {
     expect(deriveMessagingWindow(win('open', null, at(-0.1)), 'instagram', NOW)).toEqual({
       kind: 'closed',
       channel: 'instagram',
+      sendOptions: [],
     });
   });
 });

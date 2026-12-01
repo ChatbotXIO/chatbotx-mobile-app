@@ -8,17 +8,17 @@ import { useTheme } from '@/theme/use-theme';
 
 interface WindowClosedBarProps {
   channel: string | null;
-  /** Shown only on WhatsApp: a closed Messenger/Instagram/TikTok window allows no send at all. */
+  /** Shown when the server still accepts a template-first flow on this channel. */
   onSendFlow?: () => void;
-  /** Shown only on WhatsApp, the one channel with approved templates that bypass the window. */
+  /** Shown when the server accepts an approved WhatsApp template outside the window. */
   onSendTemplate?: () => void;
 }
 
-function bannerKey(channel: string | null): string {
+function bannerKey(channel: string | null, canSend: boolean): string {
   switch (channel) {
     case 'messenger':
     case 'instagram':
-      return 'chat.windowClosedBannerMeta';
+      return canSend ? 'chat.windowClosedBannerMetaFlow' : 'chat.windowClosedBannerMeta';
     case 'tiktok':
       return 'chat.windowClosedBannerTiktok';
     default:
@@ -27,8 +27,8 @@ function bannerKey(channel: string | null): string {
 }
 
 /** Replaces the text input once the channel's customer-service window has closed: explains why and
- * offers what the channel still allows: on WhatsApp a template or a template-first flow, on
- * Messenger/Instagram/TikTok nothing (the contact must write first). */
+ * offers what the server still allows (`closedSendOptions`): a WhatsApp template, a template-first
+ * flow, or nothing (the contact must write first). */
 export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowClosedBarProps) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
@@ -48,7 +48,7 @@ export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowC
       >
         <Icon name="clock" size={18} color={colors.warning} />
         <Text variant="caption" style={styles.bannerText}>
-          {t(bannerKey(channel))}
+          {t(bannerKey(channel, Boolean(onSendFlow || onSendTemplate)))}
         </Text>
       </View>
       <View style={{ padding: spacing.sm, gap: spacing.xs }}>

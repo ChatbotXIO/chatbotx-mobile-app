@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
@@ -18,26 +18,38 @@ export type FlowListItem = ListFlowsResponse['data'][number];
 
 /** Narrows the list to flows whose first step is a template — the only flows a closed messaging
  * window still lets through (the server refuses any other with 409 `messagingWindowClosed`).
- * `integrationWhatsappId` pins the WhatsApp number; the backend returns nothing without it. */
+ * WhatsApp flows also pin the number with `integrationWhatsappId` (the backend returns nothing
+ * without it); Messenger flows need no integration id. */
 export interface FlowScope {
   startType: NonNullable<ListFlowsQuery['startType']>;
-  integrationWhatsappId: string;
+  integrationWhatsappId?: string;
 }
 
-export function useFlows(workspaceId: string | null, scope?: FlowScope, enabled = true) {
+export function whatsappTemplateFlowScope(integrationWhatsappId: string): FlowScope {
+  return { startType: 'sendWaTemplateMessage', integrationWhatsappId };
+}
+
+export const MESSENGER_TEMPLATE_FLOW_SCOPE: FlowScope = {
+  startType: 'sendMessengerTemplateMessage',
+};
+
+/** `scope`: `undefined` lists every inbox flow, `null` means the scope is not resolved yet (no
+ * fetch), a `FlowScope` narrows the list. */
+export function useFlows(workspaceId: string | null, scope?: FlowScope | null) {
+  const isReady = workspaceId !== null && scope !== null;
   return useQuery({
-    queryKey: queryKeys.ws.flows.list(workspaceId ?? '', scope),
-    enabled: workspaceId !== null && enabled,
-    queryFn: async (): Promise<FlowListItem[]> => {
-      return fetchAllPages(async (page) => {
-        const { data, error } = await apiClient.GET('/v1/flows', {
-          params: {
-            query: { active: true, enableInInbox: true, ...scope, page, perPage: MAX_PER_PAGE },
-          },
-        });
-        if (error) throw new ApiError(error);
-        return data;
-      });
-    },
+    queryKey: queryKeys.ws.flows.list(workspaceId ?? '', scope ?? undefined),
+    queryFn: isReady
+      ? async (): Promise<FlowListItem[]> =>
+          fetchAllPages(async (page) => {
+            const { data, error } = await apiClient.GET('/v1/flows', {
+              params: {
+                query: { active: true, enableInInbox: true, ...scope, page, perPage: MAX_PER_PAGE },
+              },
+            });
+            if (error) throw new ApiError(error);
+            return data;
+          })
+      : skipToken,
   });
 }

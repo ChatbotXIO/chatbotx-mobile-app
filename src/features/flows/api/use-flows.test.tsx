@@ -80,12 +80,12 @@ describe('useFlows', () => {
     queryClient.unmount();
   });
 
-  it('does not fetch when disabled', async () => {
+  it('does not fetch while the scope is unresolved', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { gcTime: Infinity, retry: false } },
     });
 
-    const { unmount } = await renderHook(() => useFlows('workspace-1', undefined, false), {
+    const { unmount } = await renderHook(() => useFlows('workspace-1', null), {
       wrapper: createWrapper(queryClient),
     });
 

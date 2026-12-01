@@ -30,7 +30,15 @@ describe('WindowClosedBar', () => {
   it('shows only the banner when the channel allows no send outside the window', async () => {
     await render(<WindowClosedBar channel="instagram" />);
 
-    expect(screen.queryByText('Send flow')).toBeNull();
+    expect(screen.getByText(/More than 7 days/)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('says a template-first flow is allowed on a Messenger window that offers one', async () => {
+    await render(<WindowClosedBar channel="messenger" onSendFlow={jest.fn()} />);
+
+    expect(screen.getByText(/You can only send a template-first flow/)).toBeTruthy();
+    expect(screen.getByText('Send flow')).toBeTruthy();
+    expect(screen.queryByText('Send WhatsApp template')).toBeNull();
   });
 });
