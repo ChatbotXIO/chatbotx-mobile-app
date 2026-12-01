@@ -135,7 +135,9 @@
     "emptyUnread": "Du är ikapp",
     "emptyFollowing": "Inga följda konversationer",
     "emptyBot": "Inga konversationer hanteras av boten",
-    "inboxTitle": "Inkorg"
+    "inboxTitle": "Inkorg",
+    "a11yTags": "Taggar: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Skriv ett meddelande",

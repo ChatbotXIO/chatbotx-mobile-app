@@ -135,7 +135,9 @@
     "emptyUnread": "Hepsini okudunuz",
     "emptyFollowing": "Takip edilen konuşma yok",
     "emptyBot": "Bot tarafından işlenen konuşma yok",
-    "inboxTitle": "Gelen kutusu"
+    "inboxTitle": "Gelen kutusu",
+    "a11yTags": "Etiketler: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Bir mesaj yazın",

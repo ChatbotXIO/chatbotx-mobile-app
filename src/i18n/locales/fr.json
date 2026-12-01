@@ -125,7 +125,9 @@
     "emptyUnread": "Vous êtes à jour",
     "emptyFollowing": "Aucune conversation suivie",
     "emptyBot": "Aucune conversation gérée par le bot",
-    "inboxTitle": "Boîte de réception"
+    "inboxTitle": "Boîte de réception",
+    "a11yTags": "Étiquettes : {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Écrire un message",

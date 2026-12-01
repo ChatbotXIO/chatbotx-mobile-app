@@ -135,7 +135,9 @@
     "emptyUnread": "Bạn đã xem hết rồi",
     "emptyFollowing": "Chưa theo dõi hội thoại nào",
     "emptyBot": "Không có hội thoại nào do bot xử lý",
-    "inboxTitle": "Hộp thư"
+    "inboxTitle": "Hộp thư",
+    "a11yTags": "Thẻ: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Nhập tin nhắn",

@@ -135,7 +135,9 @@
     "emptyUnread": "すべて確認済みです",
     "emptyFollowing": "フォロー中の会話はありません",
     "emptyBot": "ボットが対応中の会話はありません",
-    "inboxTitle": "受信トレイ"
+    "inboxTitle": "受信トレイ",
+    "a11yTags": "タグ: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "メッセージを入力",

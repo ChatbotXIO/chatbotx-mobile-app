@@ -135,7 +135,9 @@
     "emptyUnread": "Je bent helemaal bij",
     "emptyFollowing": "Geen gevolgde gesprekken",
     "emptyBot": "Geen gesprekken behandeld door de bot",
-    "inboxTitle": "Inbox"
+    "inboxTitle": "Inbox",
+    "a11yTags": "Tags: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Typ een bericht",

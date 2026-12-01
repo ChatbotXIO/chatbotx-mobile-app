@@ -135,7 +135,9 @@
     "emptyUnread": "Sei in pari con tutto",
     "emptyFollowing": "Nessuna conversazione seguita",
     "emptyBot": "Nessuna conversazione gestita dal bot",
-    "inboxTitle": "Posta in arrivo"
+    "inboxTitle": "Posta in arrivo",
+    "a11yTags": "Tag: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Scrivi un messaggio",

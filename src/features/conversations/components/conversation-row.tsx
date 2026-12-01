@@ -9,11 +9,13 @@ import { Text } from '@/components/ui/text';
 import { inboxNameOf } from '@/features/contacts/lib/inbox-name';
 import type { ConversationListItem } from '@/features/conversations/api/use-conversations-infinite';
 import { describeConversationPreview } from '@/features/conversations/lib/conversation-preview';
+import { conversationTagsOf } from '@/features/conversations/lib/conversation-tags';
 import { botState, isUnread } from '@/features/conversations/lib/conversation-status';
 import { triggerHaptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/use-theme';
 
 import { ChannelBadge } from './channel-badge';
+import { ConversationTagRow } from './conversation-tag-row';
 import { ConversationPreviewLine, previewText } from './conversation-preview-line';
 import { AssigneeBadge, StatusIconStrip } from './status-icons';
 import { useConversationTimeLabel } from './use-conversation-time-label';
@@ -54,12 +56,17 @@ export const ConversationRow = memo(function ConversationRow({
   const previewDescription = describeConversationPreview(conversation);
   const previewA11y = previewText(previewDescription, t);
 
+  const tags = conversationTagsOf(conversation);
+
   const accessibilityLabel = [
     contactName,
     channel,
     inboxNameOf(conversation.contactInboxes[0]),
     unread ? t('conversations.a11yUnread') : null,
     previewA11y || null,
+    tags.length > 0
+      ? t('conversations.a11yTags', { tags: tags.map((tag) => tag.name).join(', ') })
+      : null,
     timeLabel || null,
   ]
     .filter(Boolean)
@@ -144,6 +151,7 @@ export const ConversationRow = memo(function ConversationRow({
           ) : null}
           {unread ? <View style={[styles.unreadDot, { backgroundColor: colors.brand }]} /> : null}
         </View>
+        <ConversationTagRow tags={tags} />
       </View>
 
       {onOpenActions ? (

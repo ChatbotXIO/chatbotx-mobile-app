@@ -5,6 +5,12 @@ import { ApiError } from '@/api/errors';
 import { queryKeys } from '@/api/query-keys';
 import { fetchAllPages, MAX_PER_PAGE } from '@/api/pagination';
 import type { ContactDetail, ContactTag } from '@/features/contacts/api/use-contact-detail';
+import {
+  conversationListPredicate,
+  patchConversationListCache,
+  rollbackConversationListCache,
+} from '@/features/conversations/lib/patch-conversation-list-cache';
+import { mapContactTags } from '@/features/conversations/lib/conversation-tags';
 import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier';
 
 export type WorkspaceTag = ContactTag;
@@ -52,15 +58,25 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
     },
     onMutate: async (tag: WorkspaceTag) => {
       await queryClient.cancelQueries({ queryKey: detailKey });
+      await queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) });
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
       const added = !!previous && !previous.tags.some((existing) => existing.id === tag.id);
+      const conversationsSnapshot = patchConversationListCache(
+        queryClient,
+        workspaceId,
+        mapContactTags(contactId, (tags) =>
+          tags.some((existing) => existing.id === tag.id)
+            ? [...tags]
+            : [...tags, { id: tag.id, name: tag.name, folderId: tag.folderId }],
+        ),
+      );
       if (previous && added) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
           tags: [...previous.tags, tag],
         });
       }
-      return { added };
+      return { added, conversationsSnapshot };
     },
     onError: (_err, tag, context) => {
       // Revert only a tag this mutation added (a tag that was already present stays), and only
@@ -70,7 +86,11 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
           current ? { ...current, tags: current.tags.filter((t) => t.id !== tag.id) } : current,
         );
       }
+      if (context) rollbackConversationListCache(queryClient, context.conversationsSnapshot);
       void queryClient.invalidateQueries({ queryKey: detailKey });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
     },
   });
 }
@@ -93,14 +113,20 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
     },
     onMutate: async (tagId: string) => {
       await queryClient.cancelQueries({ queryKey: detailKey });
+      await queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) });
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
+      const conversationsSnapshot = patchConversationListCache(
+        queryClient,
+        workspaceId,
+        mapContactTags(contactId, (tags) => tags.filter((tag) => tag.id !== tagId)),
+      );
       if (previous) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
           tags: previous.tags.filter((tag) => tag.id !== tagId),
         });
       }
-      return { removedTag: previous?.tags.find((tag) => tag.id === tagId) };
+      return { removedTag: previous?.tags.find((tag) => tag.id === tagId), conversationsSnapshot };
     },
     onError: (_err, _tagId, context) => {
       // Restore only this tag so concurrent tag mutations are not undone with it.
@@ -112,7 +138,11 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
             : current,
         );
       }
+      if (context) rollbackConversationListCache(queryClient, context.conversationsSnapshot);
       void queryClient.invalidateQueries({ queryKey: detailKey });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
     },
   });
 }

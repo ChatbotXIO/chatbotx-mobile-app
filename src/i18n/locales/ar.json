@@ -125,7 +125,9 @@
     "emptyUnread": "لا جديد لديك، أنت على اطلاع بكل شيء",
     "emptyFollowing": "لا توجد محادثات متابَعة",
     "emptyBot": "لا توجد محادثات يتولاها الروبوت",
-    "inboxTitle": "صندوق الوارد"
+    "inboxTitle": "صندوق الوارد",
+    "a11yTags": "الوسوم: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "اكتب رسالة",

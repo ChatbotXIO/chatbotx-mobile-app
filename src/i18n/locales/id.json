@@ -125,7 +125,9 @@
     "emptyUnread": "Semua sudah terbaca",
     "emptyFollowing": "Tidak ada percakapan yang diikuti",
     "emptyBot": "Tidak ada percakapan yang ditangani bot",
-    "inboxTitle": "Kotak masuk"
+    "inboxTitle": "Kotak masuk",
+    "a11yTags": "Tag: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Ketik pesan",

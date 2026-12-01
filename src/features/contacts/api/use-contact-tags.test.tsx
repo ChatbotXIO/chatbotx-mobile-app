@@ -268,3 +268,79 @@ describe('concurrent tag mutations', () => {
     expect(queryClient.getQueryData<ContactDetail>(detailKey)?.tags).toEqual([keep, removed]);
   });
 });
+
+describe('conversations-list cache sync', () => {
+  const listKey = queryKeys.ws.conversations.list('ws-1', {} as never);
+
+  function seedList(queryClient: QueryClient) {
+    queryClient.setQueryData(listKey, {
+      pages: [
+        {
+          data: [
+            { id: 'conv-1', contact: { id: 'contact-1', tags: [{ id: 'tag-0', name: 'Old' }] } },
+            { id: 'conv-2', contact: { id: 'contact-2', tags: [] } },
+          ],
+        },
+      ],
+      pageParams: [undefined],
+    });
+  }
+
+  function tagsOf(queryClient: QueryClient, index: number) {
+    const cached = queryClient.getQueryData<{
+      pages: { data: { contact: { tags: unknown[] } }[] }[];
+    }>(listKey);
+    return cached?.pages[0].data[index].contact.tags;
+  }
+
+  it('adds the tag to rows of that contact only', async () => {
+    mockedPost.mockReturnValue(new Promise(() => {}));
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(fakeTag('tag-1', 'VIP'));
+    });
+
+    await waitFor(() => expect(tagsOf(queryClient, 0)).toHaveLength(2));
+    expect(tagsOf(queryClient, 0)).toEqual([
+      { id: 'tag-0', name: 'Old' },
+      { id: 'tag-1', name: 'VIP', folderId: null },
+    ]);
+    expect(tagsOf(queryClient, 1)).toEqual([]);
+  });
+
+  it('rolls the list back when add fails', async () => {
+    mockedPost.mockResolvedValue({ error: { message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(fakeTag('tag-1', 'VIP'));
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: 'tag-0', name: 'Old' }]);
+  });
+
+  it('removes the tag from that contact’s rows', async () => {
+    mockedDelete.mockReturnValue(new Promise(() => {}));
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate('tag-0');
+    });
+
+    await waitFor(() => expect(tagsOf(queryClient, 0)).toEqual([]));
+  });
+});

@@ -212,4 +212,28 @@ describe('ConversationRow', () => {
     expect(label).toContain('Hello there');
     expect(label).not.toMatch(/GMT|AM|PM/);
   });
+
+  it('renders contact tags and names them in the accessibility label', async () => {
+    await render(
+      <ConversationRow
+        conversation={fakeConversation({
+          contact: {
+            fullName: 'Jane Doe',
+            avatar: null,
+            blockedAt: null,
+            tags: [{ id: 't1', name: 'VIP' }],
+          },
+        } as unknown as Partial<ConversationListItem>)}
+        onPress={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('VIP', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByLabelText(/Tags: VIP/)).toBeTruthy();
+  });
+
+  it('renders no tag line when the contact has no tags', async () => {
+    await render(<ConversationRow conversation={fakeConversation()} onPress={() => {}} />);
+    expect(screen.queryByLabelText(/Tags:/)).toBeNull();
+  });
 });
