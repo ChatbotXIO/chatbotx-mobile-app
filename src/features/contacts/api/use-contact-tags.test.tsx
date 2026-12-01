@@ -361,4 +361,21 @@ describe('conversations-list cache sync', () => {
     await waitFor(() => expect(tagsOf(queryClient, 0)).toEqual([]));
     expect(contactOf(queryClient, 0)?.tagCount).toBe(0);
   });
+
+  it('rolls the list back when remove fails', async () => {
+    mockedDelete.mockResolvedValue({ error: { message: 'boom' } });
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate('tag-0');
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: 'tag-0', name: 'Old', color: null }]);
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
+  });
 });

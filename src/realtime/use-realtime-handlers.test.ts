@@ -500,4 +500,18 @@ describe('contactTagsChanged', () => {
     expect(keys).not.toContainEqual(otherKey);
     expect(keys).toContainEqual(queryKeys.ws.contacts.detail(WORKSPACE_ID, 'contact-1'));
   });
+
+  it('does nothing for an empty contactIds list', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(
+      queryKeys.ws.conversations.list(WORKSPACE_ID, { a: 1 } as never),
+      conversationsCache([fakeConversation({ contactId: 'contact-1' })]),
+    );
+    const spy = jest.spyOn(queryClient, 'invalidateQueries');
+    const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
+
+    result.current([{ eventType: RealtimeEventType.contactTagsChanged, data: { contactIds: [] } }]);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
 });

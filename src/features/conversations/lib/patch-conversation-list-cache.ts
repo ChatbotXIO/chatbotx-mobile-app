@@ -72,3 +72,25 @@ export function rollbackConversationListCache(
     queryClient.setQueryData(key, data);
   });
 }
+
+/**
+ * Invalidates only the conversations-list queries whose cached rows include one of `contactIds`
+ * (a tag change can't affect a list that never showed that contact), so unrelated filters don't
+ * refetch. Uncached lists load fresh when mounted anyway.
+ */
+export function invalidateConversationListsForContacts(
+  queryClient: QueryClient,
+  workspaceId: string,
+  contactIds: Iterable<string>,
+): void {
+  const ids = new Set(contactIds);
+  if (ids.size === 0) return;
+
+  for (const query of queryClient
+    .getQueryCache()
+    .findAll({ predicate: conversationListPredicate(workspaceId) })) {
+    const data = query.state.data as InfiniteData | undefined;
+    const affected = data?.pages.some((page) => page.data.some((row) => ids.has(row.contactId)));
+    if (affected) void queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true });
+  }
+}

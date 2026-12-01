@@ -18,6 +18,7 @@ import {
   applyMessageRemoved,
   applyMessageUpdated,
 } from './apply-message-events';
+import { invalidateConversationListsForContacts } from '@/features/conversations/lib/patch-conversation-list-cache';
 import type { InfiniteConversationsData } from './apply-conversation-events';
 import {
   applyConversationMessagesCreated,
@@ -211,13 +212,7 @@ function invalidateContactTags(
   if (contactIds.length === 0) return;
   const ids = new Set(contactIds);
 
-  for (const query of queryClient
-    .getQueryCache()
-    .findAll({ queryKey: conversationsListKey(workspaceId) })) {
-    const data = query.state.data as InfiniteConversationsData | undefined;
-    const affected = data?.pages.some((page) => page.data.some((row) => ids.has(row.contactId)));
-    if (affected) void queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true });
-  }
+  invalidateConversationListsForContacts(queryClient, workspaceId, ids);
 
   for (const contactId of ids) {
     void queryClient.invalidateQueries({

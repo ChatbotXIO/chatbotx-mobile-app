@@ -7,6 +7,7 @@ import { fetchAllPages, MAX_PER_PAGE } from '@/api/pagination';
 import type { ContactDetail, ContactTag } from '@/features/contacts/api/use-contact-detail';
 import {
   conversationListPredicate,
+  invalidateConversationListsForContacts,
   patchConversationListCache,
   rollbackConversationListCache,
 } from '@/features/conversations/lib/patch-conversation-list-cache';
@@ -97,7 +98,7 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
       void queryClient.invalidateQueries({ queryKey: detailKey });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
+      invalidateConversationListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
 }
@@ -151,7 +152,7 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
       void queryClient.invalidateQueries({ queryKey: detailKey });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
+      invalidateConversationListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
 }
