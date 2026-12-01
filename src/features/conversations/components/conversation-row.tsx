@@ -57,6 +57,17 @@ export const ConversationRow = memo(function ConversationRow({
   const previewA11y = previewText(previewDescription, t);
 
   const tags = conversationTagsOf(conversation);
+  const tagNames = tags.preview.map((tag) => tag.name).join(', ');
+  const hiddenTagCount = Math.max(0, tags.count - tags.preview.length);
+  const tagsA11y =
+    tags.preview.length > 0
+      ? [
+          t('conversations.a11yTags', { tags: tagNames }),
+          hiddenTagCount > 0 ? t('conversations.moreTags', { count: hiddenTagCount }) : null,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : null;
 
   const accessibilityLabel = [
     contactName,
@@ -64,9 +75,7 @@ export const ConversationRow = memo(function ConversationRow({
     inboxNameOf(conversation.contactInboxes[0]),
     unread ? t('conversations.a11yUnread') : null,
     previewA11y || null,
-    tags.length > 0
-      ? t('conversations.a11yTags', { tags: tags.map((tag) => tag.name).join(', ') })
-      : null,
+    tagsA11y,
     timeLabel || null,
   ]
     .filter(Boolean)
@@ -151,7 +160,7 @@ export const ConversationRow = memo(function ConversationRow({
           ) : null}
           {unread ? <View style={[styles.unreadDot, { backgroundColor: colors.brand }]} /> : null}
         </View>
-        <ConversationTagRow tags={tags} />
+        <ConversationTagRow preview={tags.preview} count={tags.count} />
       </View>
 
       {onOpenActions ? (

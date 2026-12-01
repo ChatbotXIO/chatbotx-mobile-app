@@ -474,3 +474,30 @@ describe('useRealtimeHandlers', () => {
     });
   });
 });
+
+describe('contactTagsChanged', () => {
+  it('invalidates only the lists that contain an affected contact, plus the contact detail', async () => {
+    const queryClient = new QueryClient();
+    const matchingKey = queryKeys.ws.conversations.list(WORKSPACE_ID, { a: 1 } as never);
+    const otherKey = queryKeys.ws.conversations.list(WORKSPACE_ID, { a: 2 } as never);
+    queryClient.setQueryData(
+      matchingKey,
+      conversationsCache([fakeConversation({ contactId: 'contact-1' })]),
+    );
+    queryClient.setQueryData(
+      otherKey,
+      conversationsCache([fakeConversation({ id: 'conv-b', contactId: 'contact-9' })]),
+    );
+    const spy = jest.spyOn(queryClient, 'invalidateQueries');
+    const { result } = await renderHook(() => useRealtimeHandlers(queryClient, WORKSPACE_ID));
+
+    result.current([
+      { eventType: RealtimeEventType.contactTagsChanged, data: { contactIds: ['contact-1'] } },
+    ]);
+
+    const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
+    expect(keys).toContainEqual(matchingKey);
+    expect(keys).not.toContainEqual(otherKey);
+    expect(keys).toContainEqual(queryKeys.ws.contacts.detail(WORKSPACE_ID, 'contact-1'));
+  });
+});

@@ -7,7 +7,7 @@
  * `contactInboxThreadControlUpdated` (no handover / thread-control UI).
  *
  * When the backend's event schema changes, re-copy the relevant `RealtimeEvent*` types here.
- * Last synced 2026-11-02 against the realtime v2 protocol.
+ * Last synced 2026-12-01 against the realtime v2 protocol.
  */
 
 export const RealtimeEventType = {
@@ -23,6 +23,7 @@ export const RealtimeEventType = {
   contactUnblocked: 'contactUnblocked',
   conversationAssigned: 'conversationAssigned',
   conversationUpdated: 'conversationUpdated',
+  contactTagsChanged: 'contactTagsChanged',
 } as const;
 
 export type RealtimeEventCreateMessage = {
@@ -135,6 +136,15 @@ export type RealtimeEventConversationUpdated = {
   };
 };
 
+/** Tags were added to or removed from these contacts (by any agent). Workspace-scoped; carries no
+ * tag detail, so the app refetches what it shows. */
+export type RealtimeEventContactTagsChanged = {
+  eventType: typeof RealtimeEventType.contactTagsChanged;
+  data: {
+    contactIds: string[];
+  };
+};
+
 export type RealtimeEventData =
   | RealtimeEventCreateMessage
   | RealtimeEventMessageDeleted
@@ -146,4 +156,5 @@ export type RealtimeEventData =
   | RealtimeEventContactCommon
   | RealtimeEventConversationAssigned
   | RealtimeEventTyping
-  | RealtimeEventConversationUpdated;
+  | RealtimeEventConversationUpdated
+  | RealtimeEventContactTagsChanged;

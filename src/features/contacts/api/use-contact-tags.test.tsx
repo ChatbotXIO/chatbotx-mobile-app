@@ -277,8 +277,20 @@ describe('conversations-list cache sync', () => {
       pages: [
         {
           data: [
-            { id: 'conv-1', contact: { id: 'contact-1', tags: [{ id: 'tag-0', name: 'Old' }] } },
-            { id: 'conv-2', contact: { id: 'contact-2', tags: [] } },
+            {
+              id: 'conv-1',
+              contactId: 'contact-1',
+              contact: {
+                id: 'contact-1',
+                tagPreview: [{ id: 'tag-0', name: 'Old', color: null }],
+                tagCount: 1,
+              },
+            },
+            {
+              id: 'conv-2',
+              contactId: 'contact-2',
+              contact: { id: 'contact-2', tagPreview: [], tagCount: 0 },
+            },
           ],
         },
       ],
@@ -286,12 +298,14 @@ describe('conversations-list cache sync', () => {
     });
   }
 
-  function tagsOf(queryClient: QueryClient, index: number) {
+  function contactOf(queryClient: QueryClient, index: number) {
     const cached = queryClient.getQueryData<{
-      pages: { data: { contact: { tags: unknown[] } }[] }[];
+      pages: { data: { contact: { tagPreview: unknown[]; tagCount: number } }[] }[];
     }>(listKey);
-    return cached?.pages[0].data[index].contact.tags;
+    return cached?.pages[0].data[index].contact;
   }
+  const tagsOf = (queryClient: QueryClient, index: number) =>
+    contactOf(queryClient, index)?.tagPreview;
 
   it('adds the tag to rows of that contact only', async () => {
     mockedPost.mockReturnValue(new Promise(() => {}));
@@ -307,10 +321,12 @@ describe('conversations-list cache sync', () => {
 
     await waitFor(() => expect(tagsOf(queryClient, 0)).toHaveLength(2));
     expect(tagsOf(queryClient, 0)).toEqual([
-      { id: 'tag-0', name: 'Old' },
-      { id: 'tag-1', name: 'VIP', folderId: null },
+      { id: 'tag-0', name: 'Old', color: null },
+      { id: 'tag-1', name: 'VIP', color: null },
     ]);
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(2);
     expect(tagsOf(queryClient, 1)).toEqual([]);
+    expect(contactOf(queryClient, 1)?.tagCount).toBe(0);
   });
 
   it('rolls the list back when add fails', async () => {
@@ -326,7 +342,8 @@ describe('conversations-list cache sync', () => {
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(tagsOf(queryClient, 0)).toEqual([{ id: 'tag-0', name: 'Old' }]);
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: 'tag-0', name: 'Old', color: null }]);
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
   });
 
   it('removes the tag from that contact’s rows', async () => {
@@ -342,5 +359,6 @@ describe('conversations-list cache sync', () => {
     });
 
     await waitFor(() => expect(tagsOf(queryClient, 0)).toEqual([]));
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(0);
   });
 });

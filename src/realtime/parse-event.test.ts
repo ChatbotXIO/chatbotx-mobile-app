@@ -236,6 +236,24 @@ describe('parseRealtimeEvent', () => {
     });
   });
 
+  describe('contactTagsChanged', () => {
+    it('accepts a contactIds string array', () => {
+      const raw = JSON.stringify({
+        eventType: RealtimeEventType.contactTagsChanged,
+        data: { contactIds: ['c1', 'c2'] },
+      });
+      expect(parseRealtimeEvent(raw)).toEqual({
+        eventType: RealtimeEventType.contactTagsChanged,
+        data: { contactIds: ['c1', 'c2'] },
+      });
+    });
+
+    it('rejects a payload without contactIds', () => {
+      const raw = JSON.stringify({ eventType: RealtimeEventType.contactTagsChanged, data: {} });
+      expect(parseRealtimeEvent(raw)).toBeNull();
+    });
+  });
+
   describe('conversationAssigned', () => {
     it('accepts a valid payload', () => {
       const raw = JSON.stringify({

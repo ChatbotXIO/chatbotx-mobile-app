@@ -1,32 +1,73 @@
 import type { ConversationListItem } from '@/features/conversations/api/use-conversations-infinite';
 
-export interface ConversationTag {
-  id: string;
-  name: string;
-  folderId?: string | null;
+type ListContact = NonNullable<ConversationListItem['contact']>;
+
+export type ConversationTagPreview = ListContact['tagPreview'][number];
+
+/** Mirrors the server's row preview size: `conversations.list` sends at most this many tags per
+ * contact, ordered by `(name, id)`, plus the total in `tagCount`. */
+export const TAG_PREVIEW_LIMIT = 3;
+
+export interface ConversationTags {
+  preview: readonly ConversationTagPreview[];
+  count: number;
 }
 
-const NO_TAGS: readonly ConversationTag[] = [];
+const NO_TAGS: ConversationTags = { preview: [], count: 0 };
 
-/** Tags of the conversation's contact. Read defensively: older backends omit `contact.tags` from
- * `conversations.list`, in which case the row simply shows no tag line. */
-export function conversationTagsOf(conversation: ConversationListItem): readonly ConversationTag[] {
-  const tags = (conversation.contact as { tags?: ConversationTag[] } | null | undefined)?.tags;
-  return Array.isArray(tags) ? tags : NO_TAGS;
+/** Tag preview + total count of the conversation's contact. */
+export function conversationTagsOf(conversation: ConversationListItem): ConversationTags {
+  const contact = conversation.contact;
+  if (!contact) return NO_TAGS;
+  return { preview: contact.tagPreview, count: contact.tagCount };
 }
 
-/** Immutable page mapper for `patchConversationListCache`: rewrites `contact.tags` on every row
- * belonging to `contactId`, leaving other rows (and their references) untouched. */
+function compareTags(a: ConversationTagPreview, b: ConversationTagPreview): number {
+  if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+  if (a.id === b.id) return 0;
+  return a.id < b.id ? -1 : 1;
+}
+
+/** Adds `tag` the way the server would: counted, then kept in the preview only if it sorts into
+ * the first `TAG_PREVIEW_LIMIT`. Returns the same object when the tag is already previewed. */
+export function addTagToPreview(contact: ListContact, tag: ConversationTagPreview): ListContact {
+  if (contact.tagPreview.some((existing) => existing.id === tag.id)) return contact;
+  const tagPreview = [...contact.tagPreview, tag].sort(compareTags).slice(0, TAG_PREVIEW_LIMIT);
+  return { ...contact, tagPreview, tagCount: contact.tagCount + 1 };
+}
+
+/** Removes a tag. A tag outside a full preview only lowers the count; a hole left in the preview
+ * is filled by the settle-time refetch. Returns the same object when nothing applies. */
+export function removeTagFromPreview(contact: ListContact, tagId: string): ListContact {
+  if (contact.tagPreview.some((existing) => existing.id === tagId)) {
+    return {
+      ...contact,
+      tagPreview: contact.tagPreview.filter((existing) => existing.id !== tagId),
+      tagCount: Math.max(0, contact.tagCount - 1),
+    };
+  }
+  if (contact.tagPreview.length >= TAG_PREVIEW_LIMIT && contact.tagCount > TAG_PREVIEW_LIMIT) {
+    return { ...contact, tagCount: contact.tagCount - 1 };
+  }
+  return contact;
+}
+
+/** Immutable page mapper for `patchConversationListCache`: rewrites the contact of every row
+ * belonging to `contactId`. Returns the same array (and row objects) when nothing changed so
+ * memoized rows don't re-render. */
 export function mapContactTags(
   contactId: string,
-  update: (tags: readonly ConversationTag[]) => ConversationTag[],
+  update: (contact: ListContact) => ListContact,
 ): (rows: ConversationListItem[]) => ConversationListItem[] {
-  return (rows) =>
-    rows.map((row) => {
-      if (row.contact?.id !== contactId) return row;
-      return {
-        ...row,
-        contact: { ...row.contact, tags: update(conversationTagsOf(row)) },
-      } as ConversationListItem;
+  return (rows) => {
+    let changed = false;
+    const next = rows.map((row) => {
+      if (row.contactId !== contactId || !row.contact) return row;
+      const contact = update(row.contact);
+      if (contact === row.contact) return row;
+      changed = true;
+      return { ...row, contact };
     });
+    return changed ? next : rows;
+  };
 }

@@ -18,6 +18,8 @@ export interface ContactTag {
   id: string;
   name: string;
   folderId: string | null;
+  /** `#RRGGBB`; absent on tag objects that don't carry one. */
+  color?: string | null;
 }
 
 type ContactCustomFieldValue = ContactCustomFieldsResponse['data'][number];

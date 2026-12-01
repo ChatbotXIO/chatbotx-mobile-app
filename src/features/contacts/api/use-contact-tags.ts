@@ -10,7 +10,11 @@ import {
   patchConversationListCache,
   rollbackConversationListCache,
 } from '@/features/conversations/lib/patch-conversation-list-cache';
-import { mapContactTags } from '@/features/conversations/lib/conversation-tags';
+import {
+  addTagToPreview,
+  mapContactTags,
+  removeTagFromPreview,
+} from '@/features/conversations/lib/conversation-tags';
 import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier';
 
 export type WorkspaceTag = ContactTag;
@@ -57,17 +61,20 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
       if (error) throw new ApiError(error);
     },
     onMutate: async (tag: WorkspaceTag) => {
-      await queryClient.cancelQueries({ queryKey: detailKey });
-      await queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: detailKey }),
+        queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) }),
+      ]);
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
-      const added = !!previous && !previous.tags.some((existing) => existing.id === tag.id);
+      const alreadyAssigned = previous?.tags.some((existing) => existing.id === tag.id) ?? false;
+      const added = !!previous && !alreadyAssigned;
       const conversationsSnapshot = patchConversationListCache(
         queryClient,
         workspaceId,
-        mapContactTags(contactId, (tags) =>
-          tags.some((existing) => existing.id === tag.id)
-            ? [...tags]
-            : [...tags, { id: tag.id, name: tag.name, folderId: tag.folderId }],
+        mapContactTags(contactId, (contact) =>
+          alreadyAssigned
+            ? contact
+            : addTagToPreview(contact, { id: tag.id, name: tag.name, color: tag.color ?? null }),
         ),
       );
       if (previous && added) {
@@ -112,13 +119,15 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
       if (error) throw new ApiError(error);
     },
     onMutate: async (tagId: string) => {
-      await queryClient.cancelQueries({ queryKey: detailKey });
-      await queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: detailKey }),
+        queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) }),
+      ]);
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
       const conversationsSnapshot = patchConversationListCache(
         queryClient,
         workspaceId,
-        mapContactTags(contactId, (tags) => tags.filter((tag) => tag.id !== tagId)),
+        mapContactTags(contactId, (contact) => removeTagFromPreview(contact, tagId)),
       );
       if (previous) {
         queryClient.setQueryData<ContactDetail>(detailKey, {

@@ -201,6 +201,31 @@ function settleTrackedSend(ids: { clientId?: string | null; messageId?: string |
   return clientId;
 }
 
+/** Refetches only what shows the affected contacts: conversation lists whose cached rows include
+ * one of them (unrelated tag changes don't refetch every list) and those contacts' detail. */
+function invalidateContactTags(
+  queryClient: QueryClient,
+  workspaceId: string,
+  contactIds: string[],
+): void {
+  if (contactIds.length === 0) return;
+  const ids = new Set(contactIds);
+
+  for (const query of queryClient
+    .getQueryCache()
+    .findAll({ queryKey: conversationsListKey(workspaceId) })) {
+    const data = query.state.data as InfiniteConversationsData | undefined;
+    const affected = data?.pages.some((page) => page.data.some((row) => ids.has(row.contactId)));
+    if (affected) void queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true });
+  }
+
+  for (const contactId of ids) {
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
+    });
+  }
+}
+
 function applyOtherEvent(
   queryClient: QueryClient,
   workspaceId: string,
@@ -304,6 +329,11 @@ function applyOtherEvent(
             );
           });
       }
+      break;
+    }
+
+    case RealtimeEventType.contactTagsChanged: {
+      invalidateContactTags(queryClient, workspaceId, event.data.contactIds);
       break;
     }
 

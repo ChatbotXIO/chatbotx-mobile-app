@@ -4,23 +4,25 @@ import { StyleSheet, View } from 'react-native';
 import { Chip } from '@/components/ui/chip';
 import { Text } from '@/components/ui/text';
 
-export const MAX_VISIBLE_TAGS = 2;
+const MAX_VISIBLE_TAGS = 2;
 const TAG_CHIP_MAX_WIDTH = 120;
 
 interface ConversationTagRowProps {
-  tags: readonly { id: string; name: string }[];
-  max?: number;
+  /** The server's tag preview (at most 3, ordered by name). */
+  preview: readonly { id: string; name: string; color: string | null }[];
+  /** Total tags the contact has — can exceed the preview. */
+  count: number;
 }
 
 /** Third line of a conversation row: the contact's first tags as small read-only chips plus a
  * `+N` overflow count. Non-interactive so it never competes with the row's own press target; the
  * row's accessibility label already names the tags. */
-export function ConversationTagRow({ tags, max = MAX_VISIBLE_TAGS }: ConversationTagRowProps) {
+export function ConversationTagRow({ preview, count }: ConversationTagRowProps) {
   const { t } = useTranslation();
-  if (tags.length === 0) return null;
+  if (preview.length === 0) return null;
 
-  const visible = tags.slice(0, max);
-  const overflow = tags.length - visible.length;
+  const visible = preview.slice(0, MAX_VISIBLE_TAGS);
+  const overflow = count - visible.length;
 
   return (
     <View
@@ -35,7 +37,8 @@ export function ConversationTagRow({ tags, max = MAX_VISIBLE_TAGS }: Conversatio
           label={tag.name}
           size="sm"
           leading="tag"
-          tone="neutral"
+          tone={tag.color ? 'custom' : 'neutral'}
+          color={tag.color ?? undefined}
           maxWidth={TAG_CHIP_MAX_WIDTH}
         />
       ))}

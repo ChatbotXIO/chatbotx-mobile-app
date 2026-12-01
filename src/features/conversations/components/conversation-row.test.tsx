@@ -31,7 +31,7 @@ function fakeConversation(overrides: Partial<ConversationListItem> = {}): Conver
     contactRepliedAt: null,
     contactInboxes: [{ channel: 'whatsapp' }],
     messages: [{ text: 'Hello there', attachmentCount: 0 }],
-    contact: { fullName: 'Jane Doe', avatar: null, blockedAt: null },
+    contact: { fullName: 'Jane Doe', avatar: null, blockedAt: null, tagPreview: [], tagCount: 0 },
     assignedUser: null,
     assignedInboxTeam: null,
     ...overrides,
@@ -221,7 +221,8 @@ describe('ConversationRow', () => {
             fullName: 'Jane Doe',
             avatar: null,
             blockedAt: null,
-            tags: [{ id: 't1', name: 'VIP' }],
+            tagPreview: [{ id: 't1', name: 'VIP', color: '#FF0000' }],
+            tagCount: 5,
           },
         } as unknown as Partial<ConversationListItem>)}
         onPress={() => {}}
@@ -229,7 +230,7 @@ describe('ConversationRow', () => {
     );
 
     expect(screen.getByText('VIP', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByLabelText(/Tags: VIP/)).toBeTruthy();
+    expect(screen.getByLabelText(/Tags: VIP.*\+4/)).toBeTruthy();
   });
 
   it('renders no tag line when the contact has no tags', async () => {

@@ -24,8 +24,9 @@ interface TagsTabProps {
 /**
  * `contact.tags` comes embedded from useContactDetail — these are real workspace tags, distinct
  * from any derived status indicators (e.g. unread/followUp) shown elsewhere in the app, which are
- * computed client-side rather than stored as tags. The conversations list also shows these tags
- * (`contact.tags`), so add/remove in use-contact-tags.ts patches that cache too.
+ * computed client-side rather than stored as tags. The conversations list shows a preview of
+ * these (`contact.tagPreview`, at most 3, plus `contact.tagCount`), so add/remove in
+ * use-contact-tags.ts patches that cache too.
  *
  * Renders inline (no own scroll/list container — `ContactPanel` owns the single scroll surface).
  * Assigned tags render as removable `Chip`s (optimistic add/remove — see use-contact-tags.ts).
