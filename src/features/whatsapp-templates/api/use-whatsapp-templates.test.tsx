@@ -44,6 +44,14 @@ describe('whatsapp template hooks', () => {
     });
   });
 
+  it('skips the list request when there is no inbox', async () => {
+    const { wrapper } = setup();
+
+    await renderHook(() => useApprovedWhatsappTemplates('ws', null), { wrapper });
+
+    expect(apiClient.GET).not.toHaveBeenCalled();
+  });
+
   it('skips the detail request when no template is selected', async () => {
     const { wrapper } = setup();
 

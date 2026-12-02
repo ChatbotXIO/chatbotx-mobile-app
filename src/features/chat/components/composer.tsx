@@ -239,10 +239,15 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
     flowPicker.present();
   }
 
-  // Same inbox the messaging window is derived from, so the template button only appears on a
-  // WhatsApp banner.
+  // Same inbox the messaging window is derived from; the server's `closedSendOptions` decide which
+  // closed-window actions are offered.
   const primaryInbox = conversation?.contactInboxes?.[0];
   const whatsappInbox = primaryInbox?.channel === 'whatsapp' ? primaryInbox : undefined;
+  const closedSendOptions = messagingWindow.kind === 'closed' ? messagingWindow.sendOptions : [];
+  const canSendTemplate = closedSendOptions.includes('whatsappTemplate');
+  const canSendTemplateFlow =
+    closedSendOptions.includes('whatsappTemplateFlow') ||
+    closedSendOptions.includes('messengerTemplateFlow');
 
   function handleOpenWhatsappTemplates() {
     Keyboard.dismiss();
@@ -351,8 +356,9 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
       {messagingWindow.kind === 'closed' ? (
         <WindowClosedBar
           channel={messagingWindow.channel}
-          onSendFlow={handleOpenFlowPicker}
-          onSendTemplate={whatsappInbox ? handleOpenWhatsappTemplates : undefined}
+          // Only what the server still accepts once closed is offered; none means a banner alone.
+          onSendFlow={canSendTemplateFlow ? handleOpenFlowPicker : undefined}
+          onSendTemplate={canSendTemplate ? handleOpenWhatsappTemplates : undefined}
         />
       ) : (
         <View
@@ -461,6 +467,15 @@ export function Composer({ workspaceId, conversationId, style }: ComposerProps) 
         <FlowPickerSheet
           ref={flowPickerRef}
           workspaceId={workspaceId}
+          closedWindow={
+            messagingWindow.kind === 'closed'
+              ? {
+                  sendOptions: messagingWindow.sendOptions,
+                  integrationWhatsappId: primaryInbox?.integrationWhatsappId,
+                  inboxId: primaryInbox?.inboxId,
+                }
+              : undefined
+          }
           onSelect={handleSelectFlow}
           onClose={() => flowPicker.dismiss()}
         />

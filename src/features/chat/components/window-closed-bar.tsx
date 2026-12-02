@@ -8,16 +8,17 @@ import { useTheme } from '@/theme/use-theme';
 
 interface WindowClosedBarProps {
   channel: string | null;
-  onSendFlow: () => void;
-  /** Shown only on WhatsApp, the one channel with approved templates that bypass the window. */
+  /** Shown when the server still accepts a template-first flow on this channel. */
+  onSendFlow?: () => void;
+  /** Shown when the server accepts an approved WhatsApp template outside the window. */
   onSendTemplate?: () => void;
 }
 
-function bannerKey(channel: string | null): string {
+function bannerKey(channel: string | null, canSend: boolean): string {
   switch (channel) {
     case 'messenger':
     case 'instagram':
-      return 'chat.windowClosedBannerMeta';
+      return canSend ? 'chat.windowClosedBannerMetaFlow' : 'chat.windowClosedBannerMeta';
     case 'tiktok':
       return 'chat.windowClosedBannerTiktok';
     default:
@@ -26,7 +27,8 @@ function bannerKey(channel: string | null): string {
 }
 
 /** Replaces the text input once the channel's customer-service window has closed: explains why and
- * offers the one action the channel still allows (sending a flow/template). */
+ * offers what the server still allows (`closedSendOptions`): a WhatsApp template, a template-first
+ * flow, or nothing (the contact must write first). */
 export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowClosedBarProps) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
@@ -46,7 +48,7 @@ export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowC
       >
         <Icon name="clock" size={18} color={colors.warning} />
         <Text variant="caption" style={styles.bannerText}>
-          {t(bannerKey(channel))}
+          {t(bannerKey(channel, Boolean(onSendFlow || onSendTemplate)))}
         </Text>
       </View>
       <View style={{ padding: spacing.sm, gap: spacing.xs }}>
@@ -61,15 +63,17 @@ export function WindowClosedBar({ channel, onSendFlow, onSendTemplate }: WindowC
             </Text>
           </Pressable>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={onSendFlow}
-          style={[styles.action, { backgroundColor: colors.brand, borderRadius: radius.full }]}
-        >
-          <Text variant="bodyStrong" color="onBrand">
-            {t('chat.sendFlow')}
-          </Text>
-        </Pressable>
+        {onSendFlow ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onSendFlow}
+            style={[styles.action, { backgroundColor: colors.brand, borderRadius: radius.full }]}
+          >
+            <Text variant="bodyStrong" color="onBrand">
+              {t('chat.sendFlow')}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

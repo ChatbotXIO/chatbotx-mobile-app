@@ -14,17 +14,18 @@ type GetResponse =
 export type WhatsappTemplateParameter = GetResponse['parameters'][number];
 
 /** Approved templates on the WhatsApp number (`inboxId`) the conversation is on. */
-export function useApprovedWhatsappTemplates(workspaceId: string, inboxId: string) {
+export function useApprovedWhatsappTemplates(workspaceId: string, inboxId: string | null) {
   return useQuery({
-    queryKey: queryKeys.ws.whatsappTemplates.list(workspaceId, inboxId),
-    queryFn: async (): Promise<WhatsappTemplate[]> => {
-      const { data, error } = await apiClient.GET('/v1/whatsapp/templates', {
-        params: { query: { inboxId, status: 'APPROVED' } },
-      });
-      if (error) throw new ApiError(error);
-      return data;
-    },
-    enabled: workspaceId.length > 0 && inboxId.length > 0,
+    queryKey: queryKeys.ws.whatsappTemplates.list(workspaceId, inboxId ?? ''),
+    queryFn: inboxId
+      ? async (): Promise<WhatsappTemplate[]> => {
+          const { data, error } = await apiClient.GET('/v1/whatsapp/templates', {
+            params: { query: { inboxId, status: 'APPROVED' } },
+          });
+          if (error) throw new ApiError(error);
+          return data;
+        }
+      : skipToken,
   });
 }
 

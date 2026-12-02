@@ -42,4 +42,56 @@ describe('useFlows', () => {
     queryClient.clear();
     queryClient.unmount();
   });
+
+  it('scopes the query to template-first flows of one WhatsApp number', async () => {
+    (apiClient.GET as jest.Mock).mockResolvedValue({
+      data: { data: [], pageCount: 1 },
+      error: undefined,
+    } as never);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { gcTime: Infinity, retry: false } },
+    });
+
+    const { result, unmount } = await renderHook(
+      () =>
+        useFlows('workspace-1', {
+          startType: 'sendWaTemplateMessage',
+          integrationWhatsappId: 'integ-1',
+        }),
+      { wrapper: createWrapper(queryClient) },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(apiClient.GET).toHaveBeenCalledWith('/v1/flows', {
+      params: {
+        query: {
+          active: true,
+          enableInInbox: true,
+          startType: 'sendWaTemplateMessage',
+          integrationWhatsappId: 'integ-1',
+          page: 1,
+          perPage: 50,
+        },
+      },
+    });
+    await unmount();
+    queryClient.clear();
+    queryClient.unmount();
+  });
+
+  it('does not fetch while the scope is unresolved', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { gcTime: Infinity, retry: false } },
+    });
+
+    const { unmount } = await renderHook(() => useFlows('workspace-1', null), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    expect(apiClient.GET).not.toHaveBeenCalled();
+    await unmount();
+    queryClient.clear();
+    queryClient.unmount();
+  });
 });

@@ -29,7 +29,8 @@ export const queryKeys = {
         ['ws', workspaceId, 'contacts', 'detail', contactId] as const,
     },
     flows: {
-      list: (workspaceId: string) => ['ws', workspaceId, 'flows', 'list'] as const,
+      list: (workspaceId: string, scope?: object) =>
+        ['ws', workspaceId, 'flows', 'list', scope ?? null] as const,
     },
     whatsappTemplates: {
       list: (workspaceId: string, inboxId: string) =>
