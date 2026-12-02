@@ -164,7 +164,7 @@ const config: ExpoConfig = {
   name: `${brand.displayName}${envConfig.nameSuffix}`,
   slug: brand.slug,
   description: `${brand.displayName} — omnichannel chatbot inbox, contacts and live chat on your phone.`,
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   icon: `${assetsDir}/icon.png`,
   scheme: brand.scheme,
