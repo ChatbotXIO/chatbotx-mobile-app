@@ -20,6 +20,11 @@ describe('addTagToPreview', () => {
     expect(next.tagCount).toBe(2);
   });
 
+  it('breaks name ties by numeric id, not text order', () => {
+    const next = addTagToPreview(contact([tag('10', 'A')]), tag('9', 'A'));
+    expect(next.tagPreview.map((t) => t.id)).toEqual(['9', '10']);
+  });
+
   it('keeps only the first TAG_PREVIEW_LIMIT tags but still counts the rest', () => {
     const full = contact([tag('1', 'A'), tag('2', 'B'), tag('3', 'C')], 3);
     const next = addTagToPreview(full, tag('4', 'Z'));

@@ -210,7 +210,6 @@ function invalidateContactTags(
   workspaceId: string,
   contactIds: string[],
 ): void {
-  if (contactIds.length === 0) return;
   const ids = new Set(contactIds);
 
   invalidateConversationListsForContacts(queryClient, workspaceId, ids);

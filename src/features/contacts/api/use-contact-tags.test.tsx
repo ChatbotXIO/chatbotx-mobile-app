@@ -335,6 +335,7 @@ describe('conversations-list cache sync', () => {
     mockedPost.mockReturnValue(new Promise(() => {}));
     const queryClient = createTestQueryClient();
     seedList(queryClient);
+    queryClient.setQueryData(queryKeys.ws.contacts.detail('1000', '1'), fakeContact());
     const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
@@ -353,10 +354,28 @@ describe('conversations-list cache sync', () => {
     expect(contactOf(queryClient, 1)?.tagCount).toBe(0);
   });
 
+  it('leaves conversation lists untouched when the contact detail is not cached', async () => {
+    mockedPost.mockReturnValue(new Promise(() => {}));
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(fakeTag('21', 'VIP'));
+    });
+
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: '20', name: 'Old', color: null }]);
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
+  });
+
   it('rolls the list back when add fails', async () => {
     mockedPost.mockResolvedValue({ error: { message: 'boom' } });
     const queryClient = createTestQueryClient();
     seedList(queryClient);
+    queryClient.setQueryData(queryKeys.ws.contacts.detail('1000', '1'), fakeContact());
     const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });

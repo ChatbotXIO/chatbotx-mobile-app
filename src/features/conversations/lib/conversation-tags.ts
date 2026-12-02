@@ -5,7 +5,9 @@ type ListContact = NonNullable<ConversationListItem['contact']>;
 export type ConversationTagPreview = ListContact['tagPreview'][number];
 
 /** Mirrors the server's row preview size: `conversations.list` sends at most this many tags per
- * contact, ordered by `(name, id)`, plus the total in `tagCount`. */
+ * contact, ordered by name, plus the total in `tagCount`. The server sorts names with its own
+ * collation, so a non-ASCII or mixed-case name can briefly sit in a different position than our
+ * JS comparison puts it, until the settle-time refetch. Don't treat the local sort as exact. */
 export const TAG_PREVIEW_LIMIT = 3;
 
 export interface ConversationTags {
@@ -25,6 +27,8 @@ export function conversationTagsOf(conversation: ConversationListItem): Conversa
 function compareTags(a: ConversationTagPreview, b: ConversationTagPreview): number {
   if (a.name !== b.name) return a.name < b.name ? -1 : 1;
   if (a.id === b.id) return 0;
+  // IDs are numeric strings (bigint): shorter means smaller, equal length compares lexically.
+  if (a.id.length !== b.id.length) return a.id.length < b.id.length ? -1 : 1;
   return a.id < b.id ? -1 : 1;
 }
 

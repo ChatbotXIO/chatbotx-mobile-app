@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { invalidateInfiniteQueriesWhere } from '@/api/invalidate-infinite';
 import { isWorkspaceQuery } from '@/api/query-keys';
 import type {
   ConversationListItem,
@@ -84,13 +85,9 @@ export function invalidateConversationListsForContacts(
   contactIds: Iterable<string>,
 ): void {
   const ids = new Set(contactIds);
-  if (ids.size === 0) return;
-
-  for (const query of queryClient
-    .getQueryCache()
-    .findAll({ predicate: conversationListPredicate(workspaceId) })) {
-    const data = query.state.data as InfiniteData | undefined;
-    const affected = data?.pages.some((page) => page.data.some((row) => ids.has(row.contactId)));
-    if (affected) void queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true });
-  }
+  invalidateInfiniteQueriesWhere<ConversationListItem>(
+    queryClient,
+    conversationListPredicate(workspaceId),
+    (row) => ids.has(row.contactId),
+  );
 }
