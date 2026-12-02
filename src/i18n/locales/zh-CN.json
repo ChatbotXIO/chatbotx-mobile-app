@@ -137,7 +137,8 @@
     "emptyBot": "没有由机器人处理的对话",
     "inboxTitle": "收件箱",
     "a11yTags": "标签：{{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "标签"
   },
   "chat": {
     "typeAMessage": "输入消息",
@@ -282,7 +283,11 @@
     "editNote": "编辑备注",
     "deleteNote": "删除备注",
     "deleteNoteConfirm": "此备注将被永久删除。",
-    "notePlaceholder": "写下备注…"
+    "notePlaceholder": "写下备注…",
+    "filters": "筛选",
+    "clearFilters": "清除筛选",
+    "emptyFiltered": "没有符合筛选条件的联系人",
+    "filterTags": "按标签筛选"
   },
   "flows": {
     "title": "流程",

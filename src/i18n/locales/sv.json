@@ -137,7 +137,8 @@
     "emptyBot": "Inga konversationer hanteras av boten",
     "inboxTitle": "Inkorg",
     "a11yTags": "Taggar: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Taggar"
   },
   "chat": {
     "typeAMessage": "Skriv ett meddelande",
@@ -282,7 +283,11 @@
     "editNote": "Redigera anteckning",
     "deleteNote": "Ta bort anteckning",
     "deleteNoteConfirm": "Anteckningen tas bort permanent.",
-    "notePlaceholder": "Skriv en anteckning…"
+    "notePlaceholder": "Skriv en anteckning…",
+    "filters": "Filter",
+    "clearFilters": "Rensa filter",
+    "emptyFiltered": "Inga kontakter matchar dina filter",
+    "filterTags": "Filtrera på tagg"
   },
   "flows": {
     "title": "Flöden",

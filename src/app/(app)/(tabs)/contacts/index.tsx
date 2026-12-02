@@ -1,4 +1,5 @@
 import type BottomSheet from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,6 +8,7 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorBanner } from '@/components/ui/error-banner';
+import { IconButton } from '@/components/ui/icon-button';
 import { ListFooterSpinner } from '@/components/ui/list-footer-spinner';
 import { Screen } from '@/components/ui/screen';
 import { SearchBar } from '@/components/ui/search-bar';
@@ -21,6 +23,8 @@ import {
   useContactsInfinite,
   type ContactListItem,
 } from '@/features/contacts/api/use-contacts-infinite';
+import { ContactFilterSheet } from '@/features/contacts/components/contact-filter-sheet';
+import { countConditions, type ContactFilter } from '@/features/contacts/lib/contact-filter';
 import { ContactActionsSheet } from '@/features/contacts/components/contact-actions-sheet';
 import { ContactRow, contactRowItemType } from '@/features/contacts/contact-row';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
@@ -35,6 +39,15 @@ export default function ContactsScreen() {
   const workspaceId = useWorkspaceStore((state) => state.currentWorkspaceId);
   const [searchText, setSearchText] = useState('');
   const [keyword, setKeyword] = useState('');
+  // Tag ids belong to one workspace, so the filter is stored with its workspace and ignored once
+  // the current workspace differs.
+  const [filterState, setFilterState] = useState<{
+    workspaceId: string | null;
+    filter: ContactFilter | undefined;
+  }>({ workspaceId, filter: undefined });
+  const contactFilter = filterState.workspaceId === workspaceId ? filterState.filter : undefined;
+  const filterSheetRef = useRef<BottomSheetModal>(null);
+  const filterCount = countConditions(contactFilter);
   const [openRequest, setOpenRequest] = useState(0);
   const [selectedContact, setSelectedContact] = useState<ContactListItem | null>(null);
   const actionsSheetRef = useRef<BottomSheet>(null);
@@ -50,7 +63,7 @@ export default function ContactsScreen() {
     return () => clearTimeout(timeout);
   }, [searchText]);
 
-  const query = useContactsInfinite(workspaceId, keyword);
+  const query = useContactsInfinite(workspaceId, { keyword, contactFilter });
   const totalCount = query.data?.pages[0]?.totalCount ?? null;
   const contacts = flattenContactPages(query.data?.pages);
   const normalizedError = query.error ? normalizeApiError(query.error) : null;
@@ -113,12 +126,23 @@ export default function ContactsScreen() {
             </Text>
           ) : null}
         </View>
-        <SearchBar
-          pill
-          value={searchText}
-          onChangeText={setSearchText}
-          placeholder={t('contacts.searchPlaceholder')}
-        />
+        <View style={[styles.searchRow, { gap: spacing.sm }]}>
+          <View style={styles.searchBar}>
+            <SearchBar
+              pill
+              value={searchText}
+              onChangeText={setSearchText}
+              placeholder={t('contacts.searchPlaceholder')}
+            />
+          </View>
+          <IconButton
+            accessibilityLabel={t('contacts.filters')}
+            icon="list-filter"
+            variant="tonal"
+            badgeCount={filterCount}
+            onPress={() => filterSheetRef.current?.present()}
+          />
+        </View>
       </View>
 
       {normalizedError ? (
@@ -139,8 +163,14 @@ export default function ContactsScreen() {
         </View>
       ) : contacts.length === 0 ? (
         <EmptyState
-          icon={keyword ? 'search' : 'users'}
-          title={keyword ? t('contacts.emptySearch') : t('contacts.empty')}
+          icon={keyword || filterCount > 0 ? 'search' : 'users'}
+          title={
+            filterCount > 0
+              ? t('contacts.emptyFiltered')
+              : keyword
+                ? t('contacts.emptySearch')
+                : t('contacts.empty')
+          }
         />
       ) : (
         <FlashList
@@ -173,6 +203,13 @@ export default function ContactsScreen() {
         />
       )}
 
+      <ContactFilterSheet
+        sheetRef={filterSheetRef}
+        workspaceId={workspaceId}
+        contactFilter={contactFilter}
+        onChange={(filter) => setFilterState({ workspaceId, filter })}
+      />
+
       {workspaceId && selectedContactDetail ? (
         <ContactActionsSheet
           ref={actionsSheetRef}
@@ -191,6 +228,13 @@ const styles = StyleSheet.create({
   header: {
     paddingTop: 8,
     paddingBottom: 12,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchBar: {
+    flex: 1,
   },
   titleRow: {
     flexDirection: 'row',

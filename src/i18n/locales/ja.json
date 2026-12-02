@@ -137,7 +137,8 @@
     "emptyBot": "ボットが対応中の会話はありません",
     "inboxTitle": "受信トレイ",
     "a11yTags": "タグ: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "タグ"
   },
   "chat": {
     "typeAMessage": "メッセージを入力",
@@ -282,7 +283,11 @@
     "editNote": "メモを編集",
     "deleteNote": "メモを削除",
     "deleteNoteConfirm": "このメモは完全に削除されます。",
-    "notePlaceholder": "メモを入力…"
+    "notePlaceholder": "メモを入力…",
+    "filters": "フィルター",
+    "clearFilters": "フィルターをクリア",
+    "emptyFiltered": "フィルターに一致する連絡先がありません",
+    "filterTags": "タグで絞り込む"
   },
   "flows": {
     "title": "フロー",

@@ -53,9 +53,12 @@ export function useConversationsInfinite(workspaceId: string | null) {
   const effectiveAssignedId = onlyAssignedContacts
     ? (currentUserId ?? filters.assignedId)
     : filters.assignedId;
+  const contactFilter = useConversationFilters((state) =>
+    workspaceId ? state.contactFilterByWorkspace[workspaceId] : undefined,
+  );
   const effectiveFilters = useMemo(
-    () => ({ ...filters, assignedId: effectiveAssignedId }),
-    [filters, effectiveAssignedId],
+    () => ({ ...filters, assignedId: effectiveAssignedId, contactFilter }),
+    [filters, effectiveAssignedId, contactFilter],
   );
 
   return useInfiniteQuery({
@@ -79,6 +82,7 @@ export function useConversationsInfinite(workspaceId: string | null) {
             tags: effectiveFilters.status,
             keyword: effectiveFilters.keyword || undefined,
             botEnabled: effectiveFilters.botEnabled,
+            contactFilter: effectiveFilters.contactFilter,
             cursor: pageParam,
             perPage: PER_PAGE,
           },

@@ -127,7 +127,8 @@
     "emptyBot": "Keine vom Bot bearbeiteten Unterhaltungen",
     "inboxTitle": "Posteingang",
     "a11yTags": "Tags: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Tags"
   },
   "chat": {
     "typeAMessage": "Nachricht eingeben",
@@ -272,7 +273,11 @@
     "editNote": "Notiz bearbeiten",
     "deleteNote": "Notiz löschen",
     "deleteNoteConfirm": "Diese Notiz wird dauerhaft gelöscht.",
-    "notePlaceholder": "Notiz schreiben…"
+    "notePlaceholder": "Notiz schreiben…",
+    "filters": "Filter",
+    "clearFilters": "Filter zurücksetzen",
+    "emptyFiltered": "Keine Kontakte entsprechen deinen Filtern",
+    "filterTags": "Nach Tag filtern"
   },
   "flows": {
     "title": "Flows",

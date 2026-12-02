@@ -137,7 +137,8 @@
     "emptyBot": "Geen gesprekken behandeld door de bot",
     "inboxTitle": "Inbox",
     "a11yTags": "Tags: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Tags"
   },
   "chat": {
     "typeAMessage": "Typ een bericht",
@@ -282,7 +283,11 @@
     "editNote": "Notitie bewerken",
     "deleteNote": "Notitie verwijderen",
     "deleteNoteConfirm": "Deze notitie wordt definitief verwijderd.",
-    "notePlaceholder": "Schrijf een notitie…"
+    "notePlaceholder": "Schrijf een notitie…",
+    "filters": "Filters",
+    "clearFilters": "Filters wissen",
+    "emptyFiltered": "Geen contacten komen overeen met je filters",
+    "filterTags": "Filteren op tag"
   },
   "flows": {
     "title": "Flows",

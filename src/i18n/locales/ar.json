@@ -127,7 +127,8 @@
     "emptyBot": "لا توجد محادثات يتولاها الروبوت",
     "inboxTitle": "صندوق الوارد",
     "a11yTags": "الوسوم: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "الوسوم"
   },
   "chat": {
     "typeAMessage": "اكتب رسالة",
@@ -272,7 +273,11 @@
     "editNote": "تعديل الملاحظة",
     "deleteNote": "حذف الملاحظة",
     "deleteNoteConfirm": "سيتم حذف هذه الملاحظة نهائيًا.",
-    "notePlaceholder": "اكتب ملاحظة…"
+    "notePlaceholder": "اكتب ملاحظة…",
+    "filters": "عوامل التصفية",
+    "clearFilters": "مسح عوامل التصفية",
+    "emptyFiltered": "لا توجد جهات اتصال تطابق عوامل التصفية",
+    "filterTags": "التصفية حسب الوسم"
   },
   "flows": {
     "title": "المسارات",

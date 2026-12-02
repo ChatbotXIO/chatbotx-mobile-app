@@ -137,7 +137,8 @@
     "emptyBot": "Không có hội thoại nào do bot xử lý",
     "inboxTitle": "Hộp thư",
     "a11yTags": "Thẻ: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Thẻ"
   },
   "chat": {
     "typeAMessage": "Nhập tin nhắn",
@@ -282,7 +283,11 @@
     "editNote": "Sửa ghi chú",
     "deleteNote": "Xoá ghi chú",
     "deleteNoteConfirm": "Ghi chú này sẽ bị xoá vĩnh viễn.",
-    "notePlaceholder": "Viết ghi chú…"
+    "notePlaceholder": "Viết ghi chú…",
+    "filters": "Bộ lọc",
+    "clearFilters": "Xóa bộ lọc",
+    "emptyFiltered": "Không có liên hệ nào khớp bộ lọc",
+    "filterTags": "Lọc theo thẻ"
   },
   "flows": {
     "title": "Kịch bản",

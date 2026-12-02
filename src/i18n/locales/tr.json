@@ -137,7 +137,8 @@
     "emptyBot": "Bot tarafından işlenen konuşma yok",
     "inboxTitle": "Gelen kutusu",
     "a11yTags": "Etiketler: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Etiketler"
   },
   "chat": {
     "typeAMessage": "Bir mesaj yazın",
@@ -282,7 +283,11 @@
     "editNote": "Notu düzenle",
     "deleteNote": "Notu sil",
     "deleteNoteConfirm": "Bu not kalıcı olarak silinecek.",
-    "notePlaceholder": "Bir not yazın…"
+    "notePlaceholder": "Bir not yazın…",
+    "filters": "Filtreler",
+    "clearFilters": "Filtreleri temizle",
+    "emptyFiltered": "Filtrelerinizle eşleşen kişi yok",
+    "filterTags": "Etikete göre filtrele"
   },
   "flows": {
     "title": "Akışlar",

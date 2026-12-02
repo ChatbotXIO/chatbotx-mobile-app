@@ -32,6 +32,7 @@ import {
   ConversationRow,
   conversationRowItemType,
 } from '@/features/conversations/components/conversation-row';
+import { countConditions, type ContactFilter } from '@/features/contacts/lib/contact-filter';
 import { FilterChipsRow } from '@/features/conversations/components/filter-chips-row';
 import { FilterSheet } from '@/features/conversations/components/filter-sheet';
 import { usePermissions } from '@/features/permissions/use-permissions';
@@ -79,8 +80,11 @@ function emptyFilteredKey(filters: ReturnType<typeof conversationFiltersSnapshot
   return 'conversations.emptyFiltered';
 }
 
-function activeFilterCount(filters: ReturnType<typeof conversationFiltersSnapshot>): number {
-  let count = 0;
+function activeFilterCount(
+  filters: ReturnType<typeof conversationFiltersSnapshot>,
+  contactFilter: ContactFilter | undefined,
+): number {
+  let count = countConditions(contactFilter);
   if (filters.botCategory) count += 1;
   if (filters.assignedId !== undefined) count += 1;
   if (filters.channel) count += 1;
@@ -103,9 +107,12 @@ export default function ConversationsScreen() {
 
   const [searchText, setSearchText] = useState('');
   const setKeyword = useConversationFilters((state) => state.setKeyword);
-  const resetFilters = useConversationFilters((state) => state.reset);
+  const reset = useConversationFilters((state) => state.reset);
   const filtersSnapshot = useConversationFilters(useShallow(conversationFiltersSnapshot));
-  const filterCount = activeFilterCount(filtersSnapshot);
+  const contactFilter = useConversationFilters((state) =>
+    workspaceId ? state.contactFilterByWorkspace[workspaceId] : undefined,
+  );
+  const filterCount = activeFilterCount(filtersSnapshot, contactFilter);
   const [assigningConversation, setAssigningConversation] = useState<ConversationListItem | null>(
     null,
   );
@@ -120,7 +127,7 @@ export default function ConversationsScreen() {
   const currentWorkspace = workspaces?.find((workspace) => workspace.id === workspaceId);
 
   useEffect(() => {
-    const timeout = setTimeout(() => setKeyword(searchText), SEARCH_DEBOUNCE_MS);
+    const timeout = setTimeout(() => setKeyword(searchText.trim()), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timeout);
   }, [searchText, setKeyword]);
 
@@ -232,12 +239,12 @@ export default function ConversationsScreen() {
         <EmptyState
           icon="list-filter"
           title={t(emptyFilteredKey(filtersSnapshot))}
-          action={{ label: t('conversations.clearFilters'), onPress: resetFilters }}
+          action={{ label: t('conversations.clearFilters'), onPress: () => reset(workspaceId) }}
         />
       );
     }
     return <EmptyState icon="messages-square" title={t('conversations.empty')} />;
-  }, [filterCount, filtersSnapshot, resetFilters, t]);
+  }, [filterCount, filtersSnapshot, reset, workspaceId, t]);
 
   const normalizedError = query.error ? normalizeApiError(query.error) : null;
   if (normalizedError?.kind === 'workspaceBlocked') {
