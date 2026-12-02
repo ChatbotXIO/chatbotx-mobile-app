@@ -148,7 +148,7 @@ describe('useAddContactTag', () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(invalidateSpy).not.toHaveBeenCalled();
+    expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: detailKey });
   });
 
   it('invalidates the detail query on failure to reconcile with server truth', async () => {

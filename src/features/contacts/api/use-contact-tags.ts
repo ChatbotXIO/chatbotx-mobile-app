@@ -74,16 +74,15 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
       const added = !!previous && !alreadyAssigned;
       // Without the cached detail we can't tell whether the tag is already assigned (it may sit
       // outside a full preview), so patching could count it twice — leave the lists to the refetch.
-      const conversationsSnapshot: ConversationListSnapshot =
-        added
-          ? patchConversationListCache(
-              queryClient,
-              workspaceId,
-              mapContactTags(contactId, (contact) =>
-                addTagToPreview(contact, { id: tag.id, name: tag.name, color: tag.color }),
-              ),
-            )
-          : new Map();
+      const conversationsSnapshot: ConversationListSnapshot = added
+        ? patchConversationListCache(
+            queryClient,
+            workspaceId,
+            mapContactTags(contactId, (contact) =>
+              addTagToPreview(contact, { id: tag.id, name: tag.name, color: tag.color }),
+            ),
+          )
+        : new Map();
       if (previous && added) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,

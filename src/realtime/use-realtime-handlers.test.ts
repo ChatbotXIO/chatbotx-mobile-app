@@ -351,7 +351,12 @@ describe('useRealtimeHandlers', () => {
       result.current([
         {
           eventType: RealtimeEventType.messageCreated,
-          data: { id: String(100 + i), conversationId: '11', senderType: 'contact', attachments: [] },
+          data: {
+            id: String(100 + i),
+            conversationId: '11',
+            senderType: 'contact',
+            attachments: [],
+          },
         },
       ]);
       jest.advanceTimersByTime(400);
