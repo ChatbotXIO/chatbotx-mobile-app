@@ -82,6 +82,10 @@ function validateContactCommon(data: unknown): boolean {
   return isObject(data) && isString(data.contactId);
 }
 
+function validateContactTagsChanged(data: unknown): boolean {
+  return isObject(data) && isStringArray(data.contactIds);
+}
+
 function validateConversationAssigned(data: unknown): boolean {
   if (!isObject(data)) return false;
   if (!isStringArray(data.conversationIds)) return false;
@@ -123,6 +127,7 @@ const EVENT_VALIDATORS: Record<string, (data: unknown) => boolean> = {
   [RealtimeEventType.contactUnblocked]: validateContactCommon,
   [RealtimeEventType.conversationAssigned]: validateConversationAssigned,
   [RealtimeEventType.conversationUpdated]: validateConversationUpdated,
+  [RealtimeEventType.contactTagsChanged]: validateContactTagsChanged,
 };
 
 export type RealtimeEnvelopeResult =

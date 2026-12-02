@@ -11,7 +11,12 @@ const win = (
   state: ServerMessagingWindow['state'],
   changesAt: string | null = null,
   closesAt: string | null = null,
-): ServerMessagingWindow => ({ state, changesAt, closesAt });
+): ServerMessagingWindow => ({
+  state,
+  closedSendOptions: [],
+  changesAt,
+  closesAt,
+});
 
 describe('deriveMessagingWindow', () => {
   it.each(['unlimited', 'notApplicable', 'unknown'] as const)('is free for %s', (state) => {

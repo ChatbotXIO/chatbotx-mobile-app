@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { invalidateInfiniteQueriesWhere } from '@/api/invalidate-infinite';
 import { isWorkspaceQuery } from '@/api/query-keys';
 import type {
   ConversationListItem,
@@ -71,4 +72,22 @@ export function rollbackConversationListCache(
   snapshot.forEach((data, key) => {
     queryClient.setQueryData(key, data);
   });
+}
+
+/**
+ * Invalidates only the conversations-list queries whose cached rows include one of `contactIds`
+ * (a tag change can't affect a list that never showed that contact), so unrelated filters don't
+ * refetch. Uncached lists load fresh when mounted anyway.
+ */
+export function invalidateConversationListsForContacts(
+  queryClient: QueryClient,
+  workspaceId: string,
+  contactIds: Iterable<string>,
+): void {
+  const ids = new Set(contactIds);
+  invalidateInfiniteQueriesWhere<ConversationListItem>(
+    queryClient,
+    conversationListPredicate(workspaceId),
+    (row) => ids.has(row.contactId),
+  );
 }

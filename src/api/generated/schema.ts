@@ -874,6 +874,238 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/inboxes/{inboxId}/meta-business-agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Meta AI agent status
+         * @description Returns whether Meta's AI agent can run on a channel number and how far its setup is: `status` (`notSupported`, `unavailable`, `termsRequired`, `noAccess`, `notSetUp`, `off`, `live`, `liveForTestNumbers`) and a `checklist` of business info, FAQs, instructions and store connection. Meta saying no (terms, access, not eligible) is a `status`, not an error. The answer is cached for about 30 seconds and refreshed by every change. Find the inbox with `whatsappChannels.list`.
+         */
+        get: operations["metaBusinessAgent.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set up Meta AI agent
+         * @description Creates Meta's AI agent for a number. Safe to repeat: a number that already has an agent keeps it. The agent stays off until `metaBusinessAgent.enable`. Returns the same status as `metaBusinessAgent.get`.
+         */
+        post: operations["metaBusinessAgent.setup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/business-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Meta AI agent business info
+         * @description Returns the business details Meta's AI agent answers customers from: description, opening hours, address, email, payment methods, delivery and shipping, return policy and how to order. A field the business never filled in is `null`. Needs an agent set up for the number (`metaBusinessAgent.setup`).
+         */
+        get: operations["metaBusinessAgent.getBusinessInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Meta AI agent business info
+         * @description Changes only the business info fields you send and keeps the others, e.g. `{"openingHours": "Mon-Fri 9-17"}`. Send `null` to clear a field. Send at least one field. This changes what the live agent tells customers.
+         */
+        patch: operations["metaBusinessAgent.updateBusinessInfo"];
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/faqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Meta AI agent FAQs
+         * @description Lists the question and answer pairs Meta's AI agent uses for a number. Each has an `id` for `metaBusinessAgent.updateFaq` and `metaBusinessAgent.deleteFaq`.
+         */
+        get: operations["metaBusinessAgent.listFaqs"];
+        put?: never;
+        /**
+         * Create Meta AI agent FAQ
+         * @description Adds a question and answer pair the agent can use. If Meta does not confirm the result (a timeout), the existing list is checked and a matching FAQ is returned instead of creating a second one.
+         */
+        post: operations["metaBusinessAgent.createFaq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/faqs/{faqId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Meta AI agent FAQ
+         * @description Removes a FAQ so the agent stops using it. Deleting a FAQ that is already gone succeeds.
+         */
+        delete: operations["metaBusinessAgent.deleteFaq"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Meta AI agent FAQ
+         * @description Changes the question, the answer or both and keeps the rest. Meta may give the FAQ a new `id` when it changes: use the `id` in the response from now on.
+         */
+        patch: operations["metaBusinessAgent.updateFaq"];
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Meta AI agent instructions
+         * @description Lists the instructions (Meta calls them skills) that tell the agent how to handle a kind of request. `reviewStatus` is `inReview` or `blocked` while Meta has not approved one; those are not used yet.
+         */
+        get: operations["metaBusinessAgent.listInstructions"];
+        put?: never;
+        /**
+         * Create Meta AI agent instruction
+         * @description Adds an instruction: a `name`, `whenToUse` (when the agent should apply it) and the `instructions` themselves. The name is stored as a readable slug and the response returns the stored name. Meta may review it before the agent uses it (`reviewStatus`).
+         */
+        post: operations["metaBusinessAgent.createInstruction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/instructions/{instructionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Meta AI agent instruction
+         * @description Removes an instruction so the agent stops using it. Deleting one that is already gone succeeds.
+         */
+        delete: operations["metaBusinessAgent.deleteInstruction"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Meta AI agent instruction
+         * @description Changes the name, when to use it, the instructions or any of them and keeps the rest. Meta may give it a new `id` when it changes: use the `id` in the response from now on.
+         */
+        patch: operations["metaBusinessAgent.updateInstruction"];
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/store-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Meta AI agent store connection
+         * @description Returns whether the agent can look up this workspace's products, opening hours and delivery options: `status` (`notConnected`, `connecting`, `connected`, `failed`, `disconnecting`) and, after a failure, an `errorCode`. Reads this workspace only, without calling Meta.
+         */
+        get: operations["metaBusinessAgent.getStoreConnection"];
+        /**
+         * Connect store to Meta AI agent
+         * @description Lets the agent look up this workspace's products, stock, opening hours and delivery options (never orders or contacts). Sends an access token to Meta and registers three read-only tools there. The store needs at least one visible product. Safe to repeat: it checks and repairs an existing connection. Returns the resulting state.
+         */
+        put: operations["metaBusinessAgent.connectStore"];
+        post?: never;
+        /**
+         * Disconnect store from Meta AI agent
+         * @description Revokes the access token at once and removes the connection at Meta, so the agent can no longer look up products. If Meta is unreachable the removal is retried in the background. Allowed on a trial-expired workspace. Disconnecting when nothing is connected succeeds.
+         */
+        delete: operations["metaBusinessAgent.disconnectStore"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/test-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send test message to Meta AI agent
+         * @description Sends one message to the agent as a customer would and returns its answer, without messaging any real customer. Pass the previous reply's `conversationId` to continue the same chat. Limited to 60 per hour per inbox (429 with `Retry-After`); one request per chat at a time; never retried automatically.
+         */
+        post: operations["metaBusinessAgent.sendTestMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inboxes/{inboxId}/meta-business-agent/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Turn on Meta AI agent
+         * @description Makes the agent answer every customer of the number. Needs the agent set up, Meta's terms accepted, a payment method on the business account and Meta's conversation routing set up; otherwise it answers 409 with the missing step. Returns the new status.
+         */
+        put: operations["metaBusinessAgent.enable"];
+        post?: never;
+        /**
+         * Turn off Meta AI agent
+         * @description Stops the agent answering. Customers it was holding return to the bot when they next message. Allowed on a trial-expired workspace. Returns the new status.
+         */
+        delete: operations["metaBusinessAgent.disable"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/translation/settings": {
         parameters: {
             query?: never;
@@ -2700,6 +2932,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/channel-posts/management/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List post channel connections
+         * @description Lists every post channel (Facebook Messenger pages, Instagram, Threads, TikTok) with the workspace's inboxes on it and whether each is `connected`, `needsReauthorization` (connected, but its authorization was rejected or lacks what posts need) or `disconnected`. Covers every inbox of the workspace on these channels (bounded by the channel quota). A channel with no inbox is listed with an empty `inboxes`. Reconnecting an inbox needs a person to sign in on the network, so an agent reports the state rather than fixing it. Pass an inbox's `id` as `inboxIds` to `channelPostManagement.list`.
+         */
+        get: operations["channelPostManagement.listConnections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/channel-posts/management/{id}": {
         parameters: {
             query?: never;
@@ -2775,7 +3027,7 @@ export interface paths {
         put?: never;
         /**
          * Start syncing channel posts
-         * @description Starts reading the posts of the given inboxes (all eligible inboxes when omitted) from their channels in the background; the first run loads the history, later runs update counts. An inbox that is already queued or running, or was refreshed within the last minute, is left alone and reported with `requested: false`. Follow progress with `channelPostManagement.syncStatus`. Posts are also refreshed every six hours once an inbox has been synced.
+         * @description Starts reading the posts of the given inboxes (all eligible inboxes when omitted) from their channels in the background; the first run loads the history (it also starts on its own after a channel is connected), later runs update counts. An inbox that is already queued or running, or was refreshed within the last minute, is left alone and reported with `requested: false`. Follow progress with `channelPostManagement.syncStatus`. Posts are also refreshed every six hours once an inbox has been synced.
          */
         post: operations["channelPostManagement.startSync"];
         delete?: never;
@@ -2793,7 +3045,7 @@ export interface paths {
         };
         /**
          * Get channel post sync status
-         * @description Lists, per inbox, where the post sync stands: `status`, when it last finished, the next run, the last error and whether the channel must be re-authorised. An inbox with no row has never been synced: start it with `channelPostManagement.startSync`.
+         * @description Lists, per inbox, where the post sync stands: `status`, when it last finished, the next run, the last error and whether the channel must be re-authorised. Connecting a post channel creates its sync row and queues the first history sync automatically, and this call creates the missing row of any older eligible inbox, so an inbox normally starts `idle` and due now rather than missing. Use `channelPostManagement.startSync` to refresh on demand.
          */
         get: operations["channelPostManagement.syncStatus"];
         put?: never;
@@ -2835,7 +3087,7 @@ export interface paths {
         put?: never;
         /**
          * Refresh counts of many channel posts
-         * @description Asks for fresh comment, reaction and share counts of up to 50 posts in the background, one channel read per inbox (Facebook and Instagram). Posts read in the last 5 minutes (`fresh`), unknown or removed ones, posts on a channel that is not connected and posts on Threads or TikTok (`skipped`) are left out; the rest are `queued`. Read the new counts with `channelPostManagement.list` a few seconds later. Get ids from `channelPostManagement.list`.
+         * @description Asks for fresh comment, reaction and share counts of up to 50 posts in the background, one channel read per inbox (Facebook, Instagram and TikTok). Posts read in the last 5 minutes (`fresh`), unknown or removed ones, posts on a channel that is not connected and posts on Threads (`skipped`) are left out; the rest are `queued`. Read the new counts with `channelPostManagement.list` a few seconds later. Get ids from `channelPostManagement.list`.
          */
         post: operations["channelPostManagement.refreshMetrics"];
         delete?: never;
@@ -2935,7 +3187,7 @@ export interface paths {
         put?: never;
         /**
          * Export channel post comments
-         * @description Builds a CSV and returns it in the response (`csv`, `fileName`, `rowCount`). `kind: rows` writes the post list itself, one row per post (publishedAt, channel, page, type, text excerpt, comments, reactions, shares, phones, topics, author, link, externalPostId), for the same `filters` and `sort` as `channelPostManagement.list` (no `postIds`; first 5000 posts). `kind: comments`, `phones` and `emails` take the comments of up to 20 posts (`postIds`): `kind: comments` has one row per comment (createdAt, post, customer, phone, text, hidden); `kind: phones` has one row per customer who left a phone number (customer, phone, firstCommentAt, post); `kind: emails` has one row per distinct email, lower-cased (customer, email, firstCommentAt, post). Contact data kinds need email-and-phone permission. Stops at 20000 comments (5000 posts for `rows`), or when its time budget runs out, and then sets `truncated`. Optional `search` narrows the comments. Cells that start with a formula character are prefixed with a quote. A completed download consumes 1 message of the account's message quota; answers 429 `postMessageQuotaExceeded` (and builds nothing) when none is left. Not allowed in a workspace whose plan has expired (403 `trialExpired` or `macLimitReached`).
+         * @description Builds a CSV and returns it in the response (`csv`, `fileName`, `rowCount`). `kind: rows` writes the post list itself, one row per post (publishedAt, channel, page, type, text excerpt, comments, reactions, shares, phones, topics, author, link, externalPostId), for the same `filters` and `sort` as `channelPostManagement.list` (no `postIds`; first 5000 posts). `kind: comments`, `phones` and `emails` take the comments of up to 20 posts (`postIds`): `kind: comments` has one row per comment (createdAt, post, customer, phone, text, hidden); `kind: phones` has one row per customer who left a phone number (customer, phone, firstCommentAt, post); `kind: emails` has one row per distinct email, lower-cased (customer, email, firstCommentAt, post). Contact data kinds need email-and-phone permission. Stops at 20000 comments (5000 posts for `rows`), or when its time budget runs out, and then sets `truncated`. Optional `search` narrows the comments. Optional `options` (not for `kind: rows`) chooses `columns` (in order), `headerStyle` (`keys` or translated `labels` in `locale`), `dedupe` (`kindDefault`, `byValue`, `none`) and `tagIds` (at most 20 tags a contact must all have); without it the file is the one described above. Cells that start with a formula character are prefixed with a quote. A completed download consumes 1 message of the account's message quota; answers 429 `postMessageQuotaExceeded` (and builds nothing) when none is left. Not allowed in a workspace whose plan has expired (403 `trialExpired` or `macLimitReached`).
          */
         post: operations["channelPostManagement.exportComments"];
         delete?: never;
@@ -2955,7 +3207,7 @@ export interface paths {
         put?: never;
         /**
          * Start channel post comment export
-         * @description Starts a background export that reads the comments of up to 20 posts (`postIds`, from `channelPostManagement.list`) from their channels and writes a CSV, and answers 202 with the export's `fileId` straight away. Follow it with `channelPostManagement.getCommentExport`. Unlike `channelPostManagement.exportComments`, which writes the comments already stored here, this reads everything the channel has, including comments never stored, and has no 20000-comment limit; it stops only at safety limits (rows, time, pages, distinct values) and then sets `truncated`. `kind: comments` has one row per comment, `phones` one row per distinct phone number and `emails` one row per distinct email; the channel keeps no phone or email of a customer, so `phones` and `emails` hold only what is written in comment texts. `phones` and `emails` need email-and-phone permission (403 otherwise). Only channels that can be read for comments are allowed (409 `commentExportUnsupported`). Starting the same posts and kind while one is running answers with the running `fileId`. A finished export consumes 1 message of the account's message quota (429 `postMessageQuotaExceeded` and nothing started when none is left); not allowed in a workspace whose plan has expired (403 `trialExpired` or `macLimitReached`; 402 `workspaceBlocked` from the handler's own check). The file is kept for 7 days.
+         * @description Starts a background export that reads the comments of up to 20 posts (`postIds`, from `channelPostManagement.list`) from their channels and writes a CSV, and answers 202 with the export's `fileId` straight away. Follow it with `channelPostManagement.getCommentExport`. Unlike `channelPostManagement.exportComments`, which writes the comments already stored here, this reads everything the channel has, including comments never stored, and has no 20000-comment limit; it stops only at safety limits (rows, time, pages, distinct values) and then sets `truncated`. `kind: comments` has one row per comment, `phones` one row per distinct phone number and `emails` one row per distinct email; the channel keeps no phone or email of a customer, so `phones` and `emails` hold only what is written in comment texts. `phones` and `emails` need email-and-phone permission (403 otherwise). Only channels that can be read for comments are allowed (409 `commentExportUnsupported`). Starting the same posts and kind while one is running answers with the running `fileId`. A finished export consumes 1 message of the account's message quota (429 `postMessageQuotaExceeded` and nothing started when none is left); not allowed in a workspace whose plan has expired (403 `trialExpired` or `macLimitReached`; 402 `workspaceBlocked` from the handler's own check). The file is kept for 7 days. Optional `options` choose the columns, a translated header (`headerStyle: labels`) and the dedupe (`tagIds` is not available here); two starts share a running export only when kind, posts and options match.
          */
         post: operations["channelPostManagement.startCommentExport"];
         delete?: never;
@@ -4686,7 +4938,7 @@ export interface paths {
         };
         /**
          * Get contact
-         * @description Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result.
+         * @description Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result. On channels with profile facts (Instagram), `contactInboxes[].followsBusiness` and `followerCount` are read live from the channel like the `ig_follow_business` / `ig_followers` system fields, falling back to the stored values when the channel fails or is slow.
          */
         get: operations["contacts.get"];
         /**
@@ -4825,7 +5077,7 @@ export interface paths {
         get: operations["contacts.listTags"];
         /**
          * Replace all tags on contact
-         * @description Sets the contact's tags to exactly this list, by tag name — tags not in `tags` are removed, new names are created as tags if they don't already exist. Pass an empty array to clear all tags. Example: `{"tags":["VIP","Newsletter"]}`.
+         * @description Sets the contact's tags to exactly this list, by tag name — tags not in `tags` are removed, new names are created as tags if they don't already exist. Pass an empty array to clear all tags. Concurrent tag changes are not serialized: a replace may remove tags added at the same moment, and two overlapping replaces may leave a combined set. To add or remove only some tags, use POST/DELETE `/v1/contacts/{identifier}/tags` or `/tags/by-name` (`contacts.addTags`, `contacts.removeTags`, `contacts.addTagsByName`, `contacts.removeTagsByName`). Example: `{"tags":["VIP","Newsletter"]}`.
          */
         put: operations["contacts.setTags"];
         /**
@@ -4879,6 +5131,26 @@ export interface paths {
          * @description Lists every ad click recorded for a contact (Click-to-WhatsApp, Click-to-Messenger/Instagram and Google Ads), newest first, each with the ad id, headline, channel and time. Resolve the contact with `contacts.get` first. Only clicks from when ad tracking began are recorded (see `trackingStartedAt` of `clickedAd` in `contacts.listFilterFields`). To find contacts by ad, use a `clickedAd` condition of a `contactFilter`; ad ids come from `ads.listReferralAds`.
          */
         get: operations["contacts.listAdReferrals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/contacts/{identifier}/touchpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List touchpoints of contact
+         * @description Lists how a contact came in and which tools they took part in (inbound messages and comments, minigames, leaderboards, questionnaires, Mini Apps, polls, lead forms, inbound webhooks, comment automations, ref links and QR codes, magic links, WhatsApp forms), newest first. Each row names the tool item with `kind` + `resourceKey` and carries per-kind `details` with exact counts; the `kind` field of each item documents its rule and retention. Appointments, coupons and ads have their own operations. It is a live view: a row can move to an earlier page between two calls, so de-duplicate by `kind` + `resourceKey` and start again from the first page to refresh. Resolve the contact with `contacts.get` first. Filter with `kinds` (repeat it or separate with commas).
+         */
+        get: operations["contacts.listTouchpoints"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4999,7 +5271,7 @@ export interface paths {
         put?: never;
         /**
          * Send message to contact
-         * @description Delivers a text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`). For SMTP, this opens a new email thread; use `messages.create` with `conversationId` to reply in an existing thread. A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409); on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.
+         * @description Delivers a text, media, catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`). For SMTP, this opens a new email thread; use `messages.create` with `conversationId` to reply in an existing thread. A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409); on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.
          */
         post: operations["contacts.sendMessage"];
         delete?: never;
@@ -8694,7 +8966,7 @@ export interface paths {
         put?: never;
         /**
          * Send message on conversation
-         * @description Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.
+         * @description Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`, refused with `channelPostShareRefused`, 422, `data.reason`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.
          */
         post: operations["messages.create"];
         delete?: never;
@@ -8785,6 +9057,46 @@ export interface paths {
          * @description Toggles whether a comment-origin message is liked and/or hidden. Use `messages.list` to find its `messageId` first.
          */
         post: operations["messages.changeAttributes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/contacts/{identifier}/meta-capi-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Meta Conversions API event for contact
+         * @description Sends one conversion signal (Purchase, LeadSubmitted or an order-status event) about a contact to Meta through the Conversions API of the contact's Messenger, Instagram or WhatsApp inbox, the same signal members send from the Inbox. Resolve the contact with `contacts.get` first. Order events need `value` (and `currency`, which defaults to the workspace currency); LeadSubmitted needs `email` or `phone`. The inbox must have a connected Conversions API (see `channelIntegrations`), and WhatsApp contacts need a click-to-WhatsApp ad click. Unlike flow and trigger events, the event is never capped per day. Delivery is synchronous: the call sends the event to Meta (waiting up to about 10 seconds) and returns the final result: `status` `sent`, or `failed`/`skipped_*` with a `failureReason`. There is no automatic retry; after a failure send again with a new `idempotencyKey`. `failureReason` `outcomeUnknown` means Meta did not answer in time and may already have the event: check Events Manager, do not resend blindly. Pass `idempotencyKey` (or the `Idempotency-Key` header) to make a retry of the same request safe: a repeated key returns the stored outcome (`duplicate: true`) and never sends again, even after the generic header replay has expired. The body `idempotencyKey` wins when both are sent.
+         */
+        post: operations["metaCapiEvents.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meta-capi-events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Meta Conversions API event
+         * @description Returns the stored outcome of an event sent with `metaCapiEvents.create` (or from the Inbox): `status`, `failureReason` when it did not reach Meta, and `sentAt`. `create` already returns the final result, so this is for reading it again later. Events produced by flows and triggers are not readable here (404).
+         */
+        get: operations["metaCapiEvents.get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12878,7 +13190,7 @@ export interface paths {
         put?: never;
         /**
          * Create tag
-         * @description Adds a workspace tag and returns its id for later attachment to contacts. Use `tags.list` to check for an existing tag, or `contacts.addTags` to attach it.
+         * @description Adds a workspace tag (optionally with a `#RRGGBB` `color`) and returns its id for later attachment to contacts. Use `tags.list` to check for an existing tag, or `contacts.addTags` to attach it.
          */
         post: operations["tags.create"];
         delete?: never;
@@ -12896,7 +13208,7 @@ export interface paths {
         };
         /**
          * Get tag
-         * @description Returns one tag's id, name and folder. Use `tags.list` to find its id or name first.
+         * @description Returns one tag's id, name, color and folder. Use `tags.list` to find its id or name first.
          */
         get: operations["tags.get"];
         put?: never;
@@ -12917,9 +13229,10 @@ export interface paths {
         get?: never;
         /**
          * Update tag
-         * @description Renames a tag and, when `folderId` is given, moves it to that folder. Use `tags.list` to find its id first.
+         * @deprecated
+         * @description Deprecated — this route used PUT for the same update `tags.update` (PATCH) performs today; omitted fields are left unchanged.
          */
-        put: operations["tags.update"];
+        put: operations["tags.updateLegacy"];
         post?: never;
         /**
          * Delete tag
@@ -12928,7 +13241,11 @@ export interface paths {
         delete: operations["tags.delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update tag
+         * @description Renames a tag, sets or clears its `color` (omit to leave it unchanged, null to clear) and, when `folderId` is given, moves it to that folder. Send at least one of `name`, `color` or `folderId`; omitted fields are left unchanged. Use `tags.list` to find its id first.
+         */
+        patch: operations["tags.update"];
         trace?: never;
     };
     "/v1/template-messages": {
@@ -14342,6 +14659,170 @@ export interface paths {
          * @description Asks LINE to send a test event to the channel's webhook and reports whether this app received it, plus whether the console's "Use webhook" toggle is on (`active`). Get the id from `lineChannels.list`. Does not send messages or use quota.
          */
         post: operations["lineChannels.testWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/qr-logins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Zalo personal QR login
+         * @description Starts connecting a personal Zalo account (not a Zalo OA) by QR code. Poll `zaloPersonal.getQrLogin` every 2-3 seconds: within a few seconds `status` becomes `qr` and `qrImage` holds a base64 PNG to show the account owner, who scans it in the Zalo app (Settings → QR scanner) and confirms on the phone. The QR expires after about 100 seconds; then start again. Scanning an account this workspace already has renews its login instead of adding an inbox. Zalo allows one Zalo Web session per account: connecting signs the account out of chat.zalo.me (the phone and desktop apps are unaffected). This is an unofficial integration; sending a lot or to strangers can get the account restricted by Zalo.
+         */
+        post: operations["zaloPersonal.startQrLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/qr-logins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Zalo personal QR login
+         * @description Returns the progress of a QR login from `zaloPersonal.startQrLogin`: the QR image to show, whether it was scanned, and the connected inbox once done. A login is kept for 10 minutes.
+         */
+        get: operations["zaloPersonal.getQrLogin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/qr-logins/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Zalo personal QR login
+         * @description Stops a QR login that has not finished. A scan already confirmed on the phone may still complete.
+         */
+        post: operations["zaloPersonal.cancelQrLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Zalo personal accounts
+         * @description Lists the personal Zalo accounts connected to this workspace, with their inbox id and whether messages are flowing (`status`, `lastError`). The login itself is never returned.
+         */
+        get: operations["zaloPersonal.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Zalo personal account
+         * @description Returns one connected personal Zalo account. Get its id from `zaloPersonal.list`.
+         */
+        get: operations["zaloPersonal.get"];
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Zalo personal account
+         * @description Disconnects a personal Zalo account and its inbox and deletes its stored login. Get the id from `zaloPersonal.list`.
+         */
+        delete: operations["zaloPersonal.delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/{id}/reconnect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reconnect Zalo personal account
+         * @description Resumes an account whose messages stopped (`status: needs_reauth`) with the login it already has, typically after `lastError: session_replaced` (Zalo Web was opened elsewhere; resuming signs that session out again). If Zalo no longer accepts the login this fails with `zaloPersonalSessionExpired`: start a new QR login instead.
+         */
+        post: operations["zaloPersonal.reconnect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/{id}/find-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Zalo user by phone
+         * @description Looks a phone number up on Zalo with this personal account and returns the Zalo user it belongs to (`found: false` when none, or when the owner hides their number). Zalo limits how many lookups an account may do; use it for people who expect contact, not for scanning lists.
+         */
+        post: operations["zaloPersonal.findUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/zalo-personal/{id}/friend-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Zalo friend request
+         * @description Sends a friend request with a greeting from this personal account to a Zalo user id (a contact's channel id, or one found with `zaloPersonal.findUser`). Zalo limits how many requests an account may send.
+         */
+        post: operations["zaloPersonal.sendFriendRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29988,6 +30469,6616 @@ export interface operations {
             };
         };
     };
+    "metaBusinessAgent.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `notSupported`: this channel has no Meta AI agent. `unavailable`: Meta does not offer it for this number (see `unavailableReason`). `termsRequired`: accept Meta's terms for the business account. `noAccess`: Meta refused the connection, reconnect the channel. `notSetUp`: no agent yet, call `setup`. `off`: agent exists but is not answering customers. `live`: answering everyone. `liveForTestNumbers`: answering test numbers only.
+                         * @enum {string}
+                         */
+                        status: "notSupported" | "unavailable" | "termsRequired" | "noAccess" | "notSetUp" | "off" | "live" | "liveForTestNumbers";
+                        /** @description Meta's reason when `status` is `unavailable`, otherwise `null`. */
+                        unavailableReason: string | null;
+                        /** @description What is filled in so far; `null` until the number has an agent. */
+                        checklist: {
+                            businessInfo: {
+                                filledFields: number;
+                            };
+                            faqs: {
+                                count: number;
+                            };
+                            instructions: {
+                                active: number;
+                                inReview: number;
+                                blocked: number;
+                            };
+                            storeConnection: {
+                                /** @enum {string} */
+                                status: "notConnected" | "connecting" | "connected" | "failed" | "disconnecting";
+                            };
+                        } | null;
+                        /**
+                         * Format: date-time
+                         * @description When the status was read from Meta (answers are cached for about 30 seconds).
+                         */
+                        checkedAt: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `notSupported`: this channel has no Meta AI agent. `unavailable`: Meta does not offer it for this number (see `unavailableReason`). `termsRequired`: accept Meta's terms for the business account. `noAccess`: Meta refused the connection, reconnect the channel. `notSetUp`: no agent yet, call `setup`. `off`: agent exists but is not answering customers. `live`: answering everyone. `liveForTestNumbers`: answering test numbers only.
+                         * @enum {string}
+                         */
+                        status: "notSupported" | "unavailable" | "termsRequired" | "noAccess" | "notSetUp" | "off" | "live" | "liveForTestNumbers";
+                        /** @description Meta's reason when `status` is `unavailable`, otherwise `null`. */
+                        unavailableReason: string | null;
+                        /** @description What is filled in so far; `null` until the number has an agent. */
+                        checklist: {
+                            businessInfo: {
+                                filledFields: number;
+                            };
+                            faqs: {
+                                count: number;
+                            };
+                            instructions: {
+                                active: number;
+                                inReview: number;
+                                blocked: number;
+                            };
+                            storeConnection: {
+                                /** @enum {string} */
+                                status: "notConnected" | "connecting" | "connected" | "failed" | "disconnecting";
+                            };
+                        } | null;
+                        /**
+                         * Format: date-time
+                         * @description When the status was read from Meta (answers are cached for about 30 seconds).
+                         */
+                        checkedAt: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.getBusinessInfo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        openingHours: string | null;
+                        address: string | null;
+                        email: string | null;
+                        paymentMethods: string | null;
+                        deliveryAndShipping: string | null;
+                        returnPolicy: string | null;
+                        howToOrder: string | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.updateBusinessInfo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description What the business is and does. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    description?: string | null;
+                    /** @description Opening hours, in words. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    openingHours?: string | null;
+                    /** @description Street address. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    address?: string | null;
+                    /** @description Contact email. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    email?: string | null;
+                    /** @description Accepted payment methods. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    paymentMethods?: string | null;
+                    /** @description Delivery and shipping options and fees. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    deliveryAndShipping?: string | null;
+                    /** @description Return and refund policy. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    returnPolicy?: string | null;
+                    /** @description How a customer places an order. Up to 2000 characters; `null` clears it; omit to keep it. */
+                    howToOrder?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        description: string | null;
+                        openingHours: string | null;
+                        address: string | null;
+                        email: string | null;
+                        paymentMethods: string | null;
+                        deliveryAndShipping: string | null;
+                        returnPolicy: string | null;
+                        howToOrder: string | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.listFaqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        faqs: {
+                            id: string;
+                            question: string;
+                            answer: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.createFaq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The customer question, up to 500 characters. */
+                    question: string;
+                    /** @description The answer the agent gives, up to 2000 characters. */
+                    answer: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        question: string;
+                        answer: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.deleteFaq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+                faqId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown | unknown;
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.updateFaq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+                faqId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description The customer question, up to 500 characters. */
+                    question?: string;
+                    /** @description The answer the agent gives, up to 2000 characters. */
+                    answer?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        question: string;
+                        answer: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.listInstructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        instructions: {
+                            id: string;
+                            name: string;
+                            whenToUse: string;
+                            instructions: string;
+                            /**
+                             * @description `inReview` and `blocked` instructions are not used by the agent yet.
+                             * @enum {string}
+                             */
+                            reviewStatus: "active" | "inReview" | "blocked";
+                        }[];
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.createInstruction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A short name, up to 64 characters. It is stored as a readable slug (lowercase letters, digits and dashes; accents removed, a repeated name gets -2, -3); the response returns the stored name. */
+                    name: string;
+                    /** @description Tells the agent when to apply this instruction, up to 1024 characters. */
+                    whenToUse: string;
+                    /** @description What the agent should do, up to 20000 characters. */
+                    instructions: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        whenToUse: string;
+                        instructions: string;
+                        /**
+                         * @description `inReview` and `blocked` instructions are not used by the agent yet.
+                         * @enum {string}
+                         */
+                        reviewStatus: "active" | "inReview" | "blocked";
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.deleteInstruction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+                instructionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown | unknown;
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.updateInstruction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+                instructionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description A short name, up to 64 characters. It is stored as a readable slug (lowercase letters, digits and dashes; accents removed, a repeated name gets -2, -3); the response returns the stored name. */
+                    name?: string;
+                    /** @description Tells the agent when to apply this instruction, up to 1024 characters. */
+                    whenToUse?: string;
+                    /** @description What the agent should do, up to 20000 characters. */
+                    instructions?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        whenToUse: string;
+                        instructions: string;
+                        /**
+                         * @description `inReview` and `blocked` instructions are not used by the agent yet.
+                         * @enum {string}
+                         */
+                        reviewStatus: "active" | "inReview" | "blocked";
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.getStoreConnection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description State of the connection that lets the agent look up the store's products.
+                         * @enum {string}
+                         */
+                        status: "notConnected" | "connecting" | "connected" | "failed" | "disconnecting";
+                        connectedAt: string | null;
+                        /** @description First characters of the access token issued to Meta, to tell tokens apart. */
+                        tokenPrefix: string | null;
+                        /** @description Why the last connect attempt failed; `null` unless `status` is `failed`. */
+                        errorCode: ("invalidAppUrl" | "nameTaken" | "providerRejected" | "providerUnavailable" | "toolSetupFailed" | "smokeTestFailed") | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.connectStore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description State of the connection that lets the agent look up the store's products.
+                         * @enum {string}
+                         */
+                        status: "notConnected" | "connecting" | "connected" | "failed" | "disconnecting";
+                        connectedAt: string | null;
+                        /** @description First characters of the access token issued to Meta, to tell tokens apart. */
+                        tokenPrefix: string | null;
+                        /** @description Why the last connect attempt failed; `null` unless `status` is `failed`. */
+                        errorCode: ("invalidAppUrl" | "nameTaken" | "providerRejected" | "providerUnavailable" | "toolSetupFailed" | "smokeTestFailed") | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentStoreEmpty";
+                        /** @constant */
+                        status: 409;
+                        /** @default Add at least one product to the store first */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.disconnectStore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown | unknown;
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentStoreEmpty";
+                        /** @constant */
+                        status: 409;
+                        /** @default Add at least one product to the store first */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.sendTestMessage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description What a customer would write, up to 1000 characters. */
+                    message: string;
+                    /** @description The `conversationId` of the previous reply, to continue the same test chat. Omit it to start a new one. */
+                    conversationId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        reply: string;
+                        conversationId: string;
+                        quickReplies: string[];
+                        /** @description Set when the agent would hand the customer to a person. */
+                        handoverReason: ("missingInformation" | "other") | null;
+                        /** @description Why the agent chose not to answer, when `reply` is empty. */
+                        noReplyReason: string | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `notSupported`: this channel has no Meta AI agent. `unavailable`: Meta does not offer it for this number (see `unavailableReason`). `termsRequired`: accept Meta's terms for the business account. `noAccess`: Meta refused the connection, reconnect the channel. `notSetUp`: no agent yet, call `setup`. `off`: agent exists but is not answering customers. `live`: answering everyone. `liveForTestNumbers`: answering test numbers only.
+                         * @enum {string}
+                         */
+                        status: "notSupported" | "unavailable" | "termsRequired" | "noAccess" | "notSetUp" | "off" | "live" | "liveForTestNumbers";
+                        /** @description Meta's reason when `status` is `unavailable`, otherwise `null`. */
+                        unavailableReason: string | null;
+                        /** @description What is filled in so far; `null` until the number has an agent. */
+                        checklist: {
+                            businessInfo: {
+                                filledFields: number;
+                            };
+                            faqs: {
+                                count: number;
+                            };
+                            instructions: {
+                                active: number;
+                                inReview: number;
+                                blocked: number;
+                            };
+                            storeConnection: {
+                                /** @enum {string} */
+                                status: "notConnected" | "connecting" | "connected" | "failed" | "disconnecting";
+                            };
+                        } | null;
+                        /**
+                         * Format: date-time
+                         * @description When the status was read from Meta (answers are cached for about 30 seconds).
+                         */
+                        checkedAt: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentPaymentRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta needs a payment method on the business account */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRoutingSetupRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Finish the conversation routing setup for this number in Meta */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentReviewRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta must review this number's agent first */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaBusinessAgent.disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inboxId: string & unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description `notSupported`: this channel has no Meta AI agent. `unavailable`: Meta does not offer it for this number (see `unavailableReason`). `termsRequired`: accept Meta's terms for the business account. `noAccess`: Meta refused the connection, reconnect the channel. `notSetUp`: no agent yet, call `setup`. `off`: agent exists but is not answering customers. `live`: answering everyone. `liveForTestNumbers`: answering test numbers only.
+                         * @enum {string}
+                         */
+                        status: "notSupported" | "unavailable" | "termsRequired" | "noAccess" | "notSetUp" | "off" | "live" | "liveForTestNumbers";
+                        /** @description Meta's reason when `status` is `unavailable`, otherwise `null`. */
+                        unavailableReason: string | null;
+                        /** @description What is filled in so far; `null` until the number has an agent. */
+                        checklist: {
+                            businessInfo: {
+                                filledFields: number;
+                            };
+                            faqs: {
+                                count: number;
+                            };
+                            instructions: {
+                                active: number;
+                                inReview: number;
+                                blocked: number;
+                            };
+                            storeConnection: {
+                                /** @enum {string} */
+                                status: "notConnected" | "connecting" | "connected" | "failed" | "disconnecting";
+                            };
+                        } | null;
+                        /**
+                         * Format: date-time
+                         * @description When the status was read from Meta (answers are cached for about 30 seconds).
+                         */
+                        checkedAt: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentTermsRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Accept Meta's Terms of Service for the business account first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNoAccess";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta refused the connection to this number: reconnect the channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentNotSetUp";
+                        /** @constant */
+                        status: 409;
+                        /** @default Set up Meta's AI agent for this number first */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusy";
+                        /** @constant */
+                        status: 409;
+                        /** @default Another change to this number's agent is running */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentOutcomeUnknown";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta may have applied this change but it could not be confirmed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentBusinessInfoReset";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta reset the business info while clearing a field and could not save it back */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "conflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta changed this at the same time */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentPaymentRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta needs a payment method on the business account */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRoutingSetupRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Finish the conversation routing setup for this number in Meta */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentReviewRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta must review this number's agent first */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentContentRejected";
+                        /** @constant */
+                        status: 422;
+                        /** @default Meta rejected this content */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Meta's AI agent service is rate limiting this number */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 502 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaBusinessAgentUnavailable";
+                        /** @constant */
+                        status: 502;
+                        /** @default Meta's AI agent service did not answer */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
     "translation.getSettings": {
         parameters: {
             query?: never;
@@ -35032,7 +42123,7 @@ export interface operations {
                              * @description Channel type of the inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         }[];
                     };
                 };
@@ -35232,7 +42323,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -35451,7 +42542,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -35670,7 +42761,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -35889,7 +42980,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -36106,7 +43197,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -36323,7 +43414,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -36540,7 +43631,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -36757,7 +43848,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
                 dimension: "country" | "channel" | "source" | "language";
                 metric?: "new" | "total";
@@ -36978,7 +44069,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -37198,7 +44289,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -37432,7 +44523,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -37664,7 +44755,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -37885,7 +44976,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -38104,7 +45195,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -38323,7 +45414,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -38542,7 +45633,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -38762,7 +45853,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -38983,7 +46074,7 @@ export interface operations {
                 to: string;
                 timezone?: string;
                 granularity?: "minute" | "hour" | "day";
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -39211,7 +46302,7 @@ export interface operations {
                 to: string;
                 timezone?: string;
                 granularity?: "minute" | "hour" | "day";
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -39439,7 +46530,7 @@ export interface operations {
                 to: string;
                 timezone?: string;
                 granularity?: "minute" | "hour" | "day";
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -39666,7 +46757,7 @@ export interface operations {
                 from: string;
                 to: string;
                 timezone?: string;
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -39886,7 +46977,7 @@ export interface operations {
                 to: string;
                 timezone?: string;
                 granularity?: "day" | "month";
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -43344,7 +50435,7 @@ export interface operations {
                             contactInboxId: string;
                             sourceId: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             errorContent: string | null;
                             conversationId: string;
                             occurredAt: string;
@@ -53253,7 +60344,7 @@ export interface operations {
                 perPage?: number;
                 status?: "scheduled" | "sent" | "sending" | "cancelled" | "draft" | "failed" | "recurring";
                 name?: string;
-                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                 scheduledFrom?: string;
                 scheduledTo?: string;
                 sort?: {
@@ -53588,7 +60679,7 @@ export interface operations {
                      * @description Channel to send the broadcast over.
                      * @enum {string}
                      */
-                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                     /** @description Flow id (numeric string) to send. Provide this or templateId, not both. */
                     flowId?: string;
                     /** @description WhatsApp template id (numeric string) to send. Provide this or flowId, not both. */
@@ -56603,7 +63694,7 @@ export interface operations {
                     /** @description Inbox ids (numeric strings) the broadcast would send from. Get them from `inboxes.list`. Pick the audience with `inboxIds`, or with `channels` (`omnichannel` means every channel), or with an integration id; when you give none of them the audience is empty. */
                     inboxIds?: string[];
                     /** @description Channels to send on; `omnichannel` means every channel. Needed when `inboxIds` is omitted. */
-                    channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                    channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                     /** @description Only inboxes of this WhatsApp integration id. Get it from `whatsappChannels.list`. */
                     integrationWhatsappId?: string;
                     /** @description Only inboxes of this Messenger integration id. Get it from `messengerChannels.list`. */
@@ -58065,7 +65156,7 @@ export interface operations {
                              * @description Channel of this contact inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @description Direct-message conversation id, or null when none exists. */
                             conversationId: string | null;
                         }[];
@@ -58330,7 +65421,7 @@ export interface operations {
                             sourceId: string | null;
                             avatar: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             errorContent: string | null;
                             occurredAt: string;
                             /** @description Conversation of this contact inbox. Use it with `messages.create` to reply. */
@@ -59209,7 +66300,7 @@ export interface operations {
                      * @description Channel to send the broadcast over.
                      * @enum {string}
                      */
-                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                     /** @description Flow id (numeric string) to send. Provide this or templateId, not both. */
                     flowId?: string;
                     /** @description WhatsApp template id (numeric string) to send. Provide this or flowId, not both. */
@@ -63803,7 +70894,7 @@ export interface operations {
     "capabilities.get": {
         parameters: {
             query?: {
-                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                 include?: ("inboxes" | "templates" | "customFields" | "botFields" | "tags" | "aiAgents" | "sequences" | "flows" | "flowSpec")[];
             };
             header?: never;
@@ -64024,7 +71115,11 @@ export interface operations {
                                         footer: number;
                                         text: number;
                                     };
+                                    /** @description Most characters in the `caption` of a `sendImage` / `sendVideo` step. Absent when the channel cannot send a caption on a media message; publish then refuses one. */
+                                    caption?: number;
                                 };
+                                /** @description Media steps this channel can send as a note when `asNote` is true: `sendAudio` as a voice message, `sendVideo` as a round video message. Empty when the channel has no notes; publish then refuses `asNote`. */
+                                mediaNotes: ("sendAudio" | "sendVideo")[];
                                 /** @description Present only on channels that can send products with the `sendProducts` step. */
                                 productMessages?: {
                                     /** @description Rules per `sendProducts` display. A display missing here is not supported on this channel. */
@@ -64098,6 +71193,16 @@ export interface operations {
                                             };
                                         };
                                     };
+                                };
+                                /** @description Present only on channels that can send one of the business's posts (the `sendChannelPost` step, and `channelPost` on `messages.create`). Pick ids from `channelPostManagement.list` with `shareableOnly=true`. */
+                                channelPostShare?: {
+                                    /**
+                                     * @description `nativeMedia`: the platform's own post card. `textLink`: a text with the post's name and link.
+                                     * @enum {string}
+                                     */
+                                    mode: "nativeMedia" | "textLink";
+                                    /** @description The post kinds this channel can send. */
+                                    contentTypes: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                                 };
                             };
                         };
@@ -64297,7 +71402,7 @@ export interface operations {
         parameters: {
             query?: {
                 authorIds?: string[];
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 contentTypes?: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                 cursor?: {
                     id: string;
@@ -64315,6 +71420,7 @@ export interface operations {
                 publishedFrom?: string;
                 publishedTo?: string;
                 search?: string;
+                shareableOnly?: "true" | "false";
                 sort?: "newest" | "mostComments" | "fewestComments" | "mostPhones" | "fewestPhones" | "mostEngagement" | "leastEngagement" | "mostShares" | "fewestShares";
                 topicIds?: string[];
             };
@@ -64332,11 +71438,13 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
+                            /** @description Picture URL of the creator (`authorExternalId`): a stored copy, or a signed link that fetches it on first view. Null when the post has no creator or the creator has no picture. */
+                            authorAvatar: string | null;
                             authorExternalId: string | null;
                             authorName: string | null;
                             caption: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             commentsCount: number;
                             contentType: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other") | null;
                             engagementCount: number;
@@ -64350,6 +71458,13 @@ export interface operations {
                             liveStatus: ("scheduled" | "live" | "ended") | null;
                             mediaType: string | null;
                             metricsFetchedAt: string | null;
+                            /** @description Which counts the channel ever reported for this post. A count that is `false` here was never reported (its number is 0 and means unknown, not zero): show it as unknown. Threads reports no comment count of its own; its `comments` becomes true once a comment on the post has been received. TikTok figures can lag 24-48 hours. */
+                            metricsKnown: {
+                                comments: boolean;
+                                reactions: boolean;
+                                shares: boolean;
+                                views: boolean;
+                            };
                             permalink: string | null;
                             phoneCommentsCount: number;
                             publishedAt: string | null;
@@ -64565,7 +71680,7 @@ export interface operations {
     "channelPostManagement.listAuthors": {
         parameters: {
             query?: {
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 inboxIds?: string[];
             };
             header?: never;
@@ -64787,6 +71902,234 @@ export interface operations {
             };
         };
     };
+    "channelPostManagement.listConnections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description One entry per post channel, in a fixed order. */
+                        items: {
+                            /**
+                             * @description A channel with a post list. Every one is listed, with no inboxes when none is connected.
+                             * @enum {string}
+                             */
+                            channel: "messenger" | "instagram" | "threads" | "tiktok";
+                            inboxes: {
+                                /** @description The inbox id: pass it as `inboxIds` to `channelPostManagement.list`. */
+                                id: string;
+                                /** @description The channel integration behind the inbox, the target of a reconnect; `null` when the inbox has none. */
+                                integrationId: string | null;
+                                name: string;
+                                /**
+                                 * @description `connected` works; `needsReauthorization` is connected but its authorization was rejected or lacks the permissions posts need, so the owner must reconnect it; `disconnected` is off until it is connected again.
+                                 * @enum {string}
+                                 */
+                                state: "connected" | "needsReauthorization" | "disconnected";
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
     "channelPostManagement.get": {
         parameters: {
             query?: never;
@@ -64805,11 +72148,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Picture URL of the creator (`authorExternalId`): a stored copy, or a signed link that fetches it on first view. Null when the post has no creator or the creator has no picture. */
+                        authorAvatar: string | null;
                         authorExternalId: string | null;
                         authorName: string | null;
                         caption: string | null;
                         /** @enum {string} */
-                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         commentsCount: number;
                         contentType: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other") | null;
                         engagementCount: number;
@@ -64823,6 +72168,13 @@ export interface operations {
                         liveStatus: ("scheduled" | "live" | "ended") | null;
                         mediaType: string | null;
                         metricsFetchedAt: string | null;
+                        /** @description Which counts the channel ever reported for this post. A count that is `false` here was never reported (its number is 0 and means unknown, not zero): show it as unknown. Threads reports no comment count of its own; its `comments` becomes true once a comment on the post has been received. TikTok figures can lag 24-48 hours. */
+                        metricsKnown: {
+                            comments: boolean;
+                            reactions: boolean;
+                            shares: boolean;
+                            views: boolean;
+                        };
                         permalink: string | null;
                         phoneCommentsCount: number;
                         publishedAt: string | null;
@@ -65078,11 +72430,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Picture URL of the creator (`authorExternalId`): a stored copy, or a signed link that fetches it on first view. Null when the post has no creator or the creator has no picture. */
+                        authorAvatar: string | null;
                         authorExternalId: string | null;
                         authorName: string | null;
                         caption: string | null;
                         /** @enum {string} */
-                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         commentsCount: number;
                         contentType: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other") | null;
                         engagementCount: number;
@@ -65096,6 +72450,13 @@ export interface operations {
                         liveStatus: ("scheduled" | "live" | "ended") | null;
                         mediaType: string | null;
                         metricsFetchedAt: string | null;
+                        /** @description Which counts the channel ever reported for this post. A count that is `false` here was never reported (its number is 0 and means unknown, not zero): show it as unknown. Threads reports no comment count of its own; its `comments` becomes true once a comment on the post has been received. TikTok figures can lag 24-48 hours. */
+                        metricsKnown: {
+                            comments: boolean;
+                            reactions: boolean;
+                            shares: boolean;
+                            views: boolean;
+                        };
                         permalink: string | null;
                         phoneCommentsCount: number;
                         publishedAt: string | null;
@@ -65958,7 +73319,7 @@ export interface operations {
                     "application/json": {
                         items: {
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             inboxId: string;
                             inboxName: string;
                             /** @description `true` when this call started a sync. `false` when one was already queued or running, or the inbox was refreshed within the last minute. */
@@ -66238,7 +73599,7 @@ export interface operations {
                             attempts: number;
                             backfillCompletedAt: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             inboxId: string;
                             inboxName: string;
                             lastError: string | null;
@@ -66468,11 +73829,13 @@ export interface operations {
                         outcome: "refreshed" | "removed" | "channelUnavailable" | "rateLimited" | "cooldown";
                         /** @description The post as it is now; `null` when it was removed. */
                         post: {
+                            /** @description Picture URL of the creator (`authorExternalId`): a stored copy, or a signed link that fetches it on first view. Null when the post has no creator or the creator has no picture. */
+                            authorAvatar: string | null;
                             authorExternalId: string | null;
                             authorName: string | null;
                             caption: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             commentsCount: number;
                             contentType: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other") | null;
                             engagementCount: number;
@@ -66486,6 +73849,13 @@ export interface operations {
                             liveStatus: ("scheduled" | "live" | "ended") | null;
                             mediaType: string | null;
                             metricsFetchedAt: string | null;
+                            /** @description Which counts the channel ever reported for this post. A count that is `false` here was never reported (its number is 0 and means unknown, not zero): show it as unknown. Threads reports no comment count of its own; its `comments` becomes true once a comment on the post has been received. TikTok figures can lag 24-48 hours. */
+                            metricsKnown: {
+                                comments: boolean;
+                                reactions: boolean;
+                                shares: boolean;
+                                views: boolean;
+                            };
                             permalink: string | null;
                             phoneCommentsCount: number;
                             publishedAt: string | null;
@@ -68214,7 +75584,7 @@ export interface operations {
                         /** @description Only posts created by these authors. Pass `authorKey` values from `channelPostManagement.listAuthors` to match an author on one inbox only, or a bare `authorExternalId` to match that author on every inbox. Omit for all authors. */
                         authorIds?: string[];
                         /** @description Only posts on these channels. Omit for all channels. */
-                        channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                        channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                         /** @description Only posts of these content types. Omit for all. */
                         contentTypes?: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                         /**
@@ -68270,6 +75640,28 @@ export interface operations {
                      * @enum {string}
                      */
                     kind: "comments" | "phones" | "emails" | "rows";
+                    /** @description Optional. Columns, header style (`keys` or translated `labels`), dedupe and a tag filter. Omit it for the export as it has always been. Not allowed for `rows`. */
+                    options?: {
+                        /** @description The columns to write, in order, no repeats. Each kind and source offers its own subset (422 `columns` otherwise). Default: the kind's own columns. `phone`, `email`, `conversationLink` and `assignee` need permission to view phone numbers and emails (403). */
+                        columns?: ("commentId" | "createdAt" | "firstCommentAt" | "post" | "customer" | "senderId" | "hidden" | "text" | "email" | "tags" | "hasPhone" | "phone" | "conversationLink" | "assignee")[];
+                        /**
+                         * @description `kindDefault` (default): stored phones one row per contact, channel phones one per number, emails one per address, comments every comment. `byValue`: one row per phone number or email address (`phones`, `emails`). `none`: one row per comment.
+                         * @enum {string}
+                         */
+                        dedupe?: "kindDefault" | "byValue" | "none";
+                        /**
+                         * @description `keys` (default): the header holds the column keys. `labels`: translated column names, in `locale`.
+                         * @enum {string}
+                         */
+                        headerStyle?: "keys" | "labels";
+                        /**
+                         * @description Language of the `labels` header. Default: the workspace language, else `en`.
+                         * @enum {string}
+                         */
+                        locale?: "ar" | "az" | "da" | "de" | "en" | "es" | "fi" | "fr" | "he" | "id" | "it" | "ja" | "nl" | "pt-BR" | "pt-PT" | "ro" | "sv" | "tr" | "vi" | "zh-CN" | "zh-TW";
+                        /** @description Only comments of contacts that have ALL these tags (at most 20); comments without a contact are left out. Only for comments read from the stored data (422 `tagIds` for a read from the channel). */
+                        tagIds?: string[];
+                    };
                     /** @description Required for `comments`, `phones` and `emails`: the posts to export (1-20, no repeats). Get ids from `channelPostManagement.list`. Not allowed for `rows`. */
                     postIds?: string[];
                     /** @description Only comments whose text contains this, ignoring case. A caller who may not view phone numbers searches the text with numbers masked, so a number cannot be found by its digits. */
@@ -68528,6 +75920,28 @@ export interface operations {
                      * @enum {string}
                      */
                     kind: "comments" | "phones" | "emails";
+                    /** @description Optional. Columns, header style (`keys` or translated `labels`), dedupe. `tagIds` is not available when reading from the channel. Omit it for the export as it has always been. Two starts share a running export only when kind, posts and options match. */
+                    options?: {
+                        /** @description The columns to write, in order, no repeats. Each kind and source offers its own subset (422 `columns` otherwise). Default: the kind's own columns. `phone`, `email`, `conversationLink` and `assignee` need permission to view phone numbers and emails (403). */
+                        columns?: ("commentId" | "createdAt" | "firstCommentAt" | "post" | "customer" | "senderId" | "hidden" | "text" | "email" | "tags" | "hasPhone" | "phone" | "conversationLink" | "assignee")[];
+                        /**
+                         * @description `kindDefault` (default): stored phones one row per contact, channel phones one per number, emails one per address, comments every comment. `byValue`: one row per phone number or email address (`phones`, `emails`). `none`: one row per comment.
+                         * @enum {string}
+                         */
+                        dedupe?: "kindDefault" | "byValue" | "none";
+                        /**
+                         * @description `keys` (default): the header holds the column keys. `labels`: translated column names, in `locale`.
+                         * @enum {string}
+                         */
+                        headerStyle?: "keys" | "labels";
+                        /**
+                         * @description Language of the `labels` header. Default: the workspace language, else `en`.
+                         * @enum {string}
+                         */
+                        locale?: "ar" | "az" | "da" | "de" | "en" | "es" | "fi" | "fr" | "he" | "id" | "it" | "ja" | "nl" | "pt-BR" | "pt-PT" | "ro" | "sv" | "tr" | "vi" | "zh-CN" | "zh-TW";
+                        /** @description Only comments of contacts that have ALL these tags (at most 20); comments without a contact are left out. Only for comments read from the stored data (422 `tagIds` for a read from the channel). */
+                        tagIds?: string[];
+                    };
                     /** @description The posts to read, 1-20, no repeats. Get ids from `channelPostManagement.list`. Every post must be on a channel that can be read for its comments. */
                     postIds: string[];
                 };
@@ -92281,7 +99695,7 @@ export interface operations {
                         items: {
                             caption: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             externalPostId: string;
                             id: string;
                             inboxId: string;
@@ -92507,7 +99921,7 @@ export interface operations {
                         data: {
                             caption: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             externalPostId: string;
                             id: string;
                             inboxId: string;
@@ -95098,7 +102512,7 @@ export interface operations {
                             contactId: string | null;
                             contactInboxId: string | null;
                             conversationId: string | null;
-                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                             /** @description The commenter's id on the channel. */
                             sourceId: string | null;
                         }[];
@@ -95584,10 +102998,10 @@ export interface operations {
                         /** @description Items on this page. */
                         data: {
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                             /** @enum {string} */
                             kind: "channel" | "integration";
-                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                             /** @enum {string} */
                             strategy: "oauth_redirect" | "oauth_popup" | "token" | "api_key" | "self_serve";
                             multiAccount: boolean;
@@ -95822,8 +103236,8 @@ export interface operations {
         parameters: {
             query?: {
                 kind?: "channel" | "integration";
-                provider?: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                provider?: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                 status?: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                 page?: number;
                 perPage?: number;
@@ -95847,8 +103261,8 @@ export interface operations {
                             /** @enum {string} */
                             kind: "channel" | "integration";
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                             /** @enum {string} */
                             status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                             statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -96078,7 +103492,7 @@ export interface operations {
                      * @description Provider to connect (e.g. `whatsapp`, `claude`). Call `connectionProviders.list` for the full catalog.
                      * @enum {string}
                      */
-                    provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                    provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                     /** @description Credential-strategy config (e.g. an API key). See `connectionProviders.list`'s `configFields` for the provider's required shape. Ignored for an OAuth-strategy provider. */
                     config?: {
                         [key: string]: unknown;
@@ -96104,8 +103518,8 @@ export interface operations {
                             /** @enum {string} */
                             kind: "channel" | "integration";
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                             /** @enum {string} */
                             status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                             statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -96130,7 +103544,7 @@ export interface operations {
                         session: {
                             id: string;
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                             /** @enum {string} */
                             purpose: "connect" | "reconnect" | "facebook_ads" | "messaging_ads" | "lead_ads" | "meta_catalog";
                             /** @enum {string} */
@@ -96567,8 +103981,8 @@ export interface operations {
                         /** @enum {string} */
                         kind: "channel" | "integration";
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                         /** @enum {string} */
                         status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                         statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -96829,8 +104243,8 @@ export interface operations {
                         /** @enum {string} */
                         kind: "channel" | "integration";
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                         /** @enum {string} */
                         status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                         statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -97133,8 +104547,8 @@ export interface operations {
                         /** @enum {string} */
                         kind: "channel" | "integration";
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                         /** @enum {string} */
                         status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                         statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -97448,8 +104862,8 @@ export interface operations {
                             /** @enum {string} */
                             kind: "channel" | "integration";
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                             /** @enum {string} */
                             status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                             statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -97474,7 +104888,7 @@ export interface operations {
                         session: {
                             id: string;
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                             /** @enum {string} */
                             purpose: "connect" | "reconnect" | "facebook_ads" | "messaging_ads" | "lead_ads" | "meta_catalog";
                             /** @enum {string} */
@@ -97861,8 +105275,8 @@ export interface operations {
                         /** @enum {string} */
                         kind: "channel" | "integration";
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                         /** @enum {string} */
                         status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                         statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -98185,8 +105599,8 @@ export interface operations {
                         /** @enum {string} */
                         kind: "channel" | "integration";
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                        channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                         /** @enum {string} */
                         status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                         statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -98497,7 +105911,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                         /** @enum {string} */
                         purpose: "connect" | "reconnect" | "facebook_ads" | "messaging_ads" | "lead_ads" | "meta_catalog";
                         /** @enum {string} */
@@ -98787,7 +106201,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                        provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                         /** @enum {string} */
                         purpose: "connect" | "reconnect" | "facebook_ads" | "messaging_ads" | "lead_ads" | "meta_catalog";
                         /** @enum {string} */
@@ -99134,7 +106548,7 @@ export interface operations {
                         session: {
                             id: string;
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
                             /** @enum {string} */
                             purpose: "connect" | "reconnect" | "facebook_ads" | "messaging_ads" | "lead_ads" | "meta_catalog";
                             /** @enum {string} */
@@ -99199,8 +106613,8 @@ export interface operations {
                             /** @enum {string} */
                             kind: "channel" | "integration";
                             /** @enum {string} */
-                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo";
-                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
+                            provider: "activeCampaign" | "api" | "chatbotx" | "claude" | "deepseek" | "drip" | "facebookAds" | "gemini" | "getResponse" | "klaviyo" | "googleAds" | "googleCalendar" | "googleSheets" | "instagram" | "instagramFacebook" | "line" | "threads" | "mailchimp" | "mailerLite" | "metaCatalog" | "messenger" | "moosend" | "muse" | "openai" | "openaiCompatible" | "openrouter" | "outlookCalendar" | "sendGrid" | "smtp" | "telegram" | "tiktok" | "webchat" | "whatsapp" | "zalo" | "zaloPersonal";
+                            channel: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api") | null;
                             /** @enum {string} */
                             status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
                             statusReason: ("manual" | "workspace_purge" | "trial_expired" | "tenant_suspended" | "token_revoked" | "provider_revoked" | "provider_offboarded" | "refresh_failed" | "verify_failed" | "quota_exceeded" | "orphaned_webhook") | null;
@@ -104850,7 +112264,7 @@ export interface operations {
                     /** @description IANA timezone (e.g. `Asia/Ho_Chi_Minh`) used to interpret date/datetime values without an offset. Defaults to UTC. */
                     timezone?: string;
                 };
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 integrationWhatsappId?: string;
                 integrationMessengerId?: string;
                 inboxIds?: string[];
@@ -104921,6 +112335,8 @@ export interface operations {
                                 /** Format: date-time */
                                 updatedAt: string;
                                 name: string;
+                                /** @default null */
+                                color: string | null;
                                 deletedAt: string | null;
                                 folderId: string | null;
                                 workspaceId: string;
@@ -104944,6 +112360,8 @@ export interface operations {
                                 sourceId: string;
                                 sourceUserId?: string | null;
                                 sourceUsername?: string | null;
+                                followsBusiness?: boolean | null;
+                                followerCount?: number | null;
                                 language: string | null;
                                 lastIncomingMessageAt: string | null;
                                 contactLastReadAt?: string | null;
@@ -105265,7 +112683,7 @@ export interface operations {
                      * @description Channel this contact is reachable on; determines which of phoneNumber/email/contactId is required.
                      * @enum {string}
                      */
-                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                     /** @description Inbox id (numeric string) to create the contact in. Get it from `inboxes.list`. */
                     inboxId: string;
                 };
@@ -105328,6 +112746,8 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                             name: string;
+                            /** @default null */
+                            color: string | null;
                             deletedAt: string | null;
                             folderId: string | null;
                             workspaceId: string;
@@ -105351,6 +112771,8 @@ export interface operations {
                             sourceId: string;
                             sourceUserId?: string | null;
                             sourceUsername?: string | null;
+                            followsBusiness?: boolean | null;
+                            followerCount?: number | null;
                             language: string | null;
                             lastIncomingMessageAt: string | null;
                             contactLastReadAt?: string | null;
@@ -107132,7 +114554,7 @@ export interface operations {
                         timezone?: string;
                     };
                     /** @description Restrict to contacts with at least one inbox on one of these channels. */
-                    channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                    channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                     /** @description Restrict to contacts reachable via this WhatsApp integration id. */
                     integrationWhatsappId?: string;
                     /** @description Restrict to contacts reachable via this Messenger integration id. */
@@ -107212,6 +114634,8 @@ export interface operations {
                                 /** Format: date-time */
                                 updatedAt: string;
                                 name: string;
+                                /** @default null */
+                                color: string | null;
                                 deletedAt: string | null;
                                 folderId: string | null;
                                 workspaceId: string;
@@ -107235,6 +114659,8 @@ export interface operations {
                                 sourceId: string;
                                 sourceUserId?: string | null;
                                 sourceUsername?: string | null;
+                                followsBusiness?: boolean | null;
+                                followerCount?: number | null;
                                 language: string | null;
                                 lastIncomingMessageAt: string | null;
                                 contactLastReadAt?: string | null;
@@ -108978,7 +116404,7 @@ export interface operations {
                     /** @description IANA timezone (e.g. `Asia/Ho_Chi_Minh`) used to interpret date/datetime values without an offset. Defaults to UTC. */
                     timezone?: string;
                 };
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 integrationWhatsappId?: string;
                 integrationMessengerId?: string;
                 inboxIds?: string[];
@@ -109282,6 +116708,8 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                             name: string;
+                            /** @default null */
+                            color: string | null;
                             deletedAt: string | null;
                             folderId: string | null;
                             workspaceId: string;
@@ -109305,6 +116733,8 @@ export interface operations {
                             sourceId: string;
                             sourceUserId?: string | null;
                             sourceUsername?: string | null;
+                            followsBusiness?: boolean | null;
+                            followerCount?: number | null;
                             language: string | null;
                             lastIncomingMessageAt: string | null;
                             contactLastReadAt?: string | null;
@@ -110500,6 +117930,8 @@ export interface operations {
                                 /** Format: date-time */
                                 updatedAt: string;
                                 name: string;
+                                /** @default null */
+                                color: string | null;
                                 deletedAt: string | null;
                                 folderId: string | null;
                                 workspaceId: string;
@@ -110523,6 +117955,8 @@ export interface operations {
                                 sourceId: string;
                                 sourceUserId?: string | null;
                                 sourceUsername?: string | null;
+                                followsBusiness?: boolean | null;
+                                followerCount?: number | null;
                                 language: string | null;
                                 lastIncomingMessageAt: string | null;
                                 contactLastReadAt?: string | null;
@@ -110826,7 +118260,7 @@ export interface operations {
                      * @description Channel to attach imported contacts to.
                      * @enum {string}
                      */
-                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                    channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                     /** @description Inbox id (numeric string) to import contacts into. Get it from `inboxes.list`. */
                     inboxId: string;
                     /** @description IANA timezone applied to imported contacts, e.g. `America/New_York`. */
@@ -111748,6 +119182,8 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                             name: string;
+                            /** @default null */
+                            color: string | null;
                             deletedAt: string | null;
                             folderId: string | null;
                             workspaceId: string;
@@ -111771,6 +119207,8 @@ export interface operations {
                             sourceId: string;
                             sourceUserId?: string | null;
                             sourceUsername?: string | null;
+                            followsBusiness?: boolean | null;
+                            followerCount?: number | null;
                             language: string | null;
                             lastIncomingMessageAt: string | null;
                             contactLastReadAt?: string | null;
@@ -112156,6 +119594,11 @@ export interface operations {
                         data: {
                             id: string;
                             name: string;
+                            /**
+                             * @description Tag color as `#RRGGBB`, or null when it has none.
+                             * @default null
+                             */
+                            color: string | null;
                             /** @description Folder the tag is in, or null when it is at the root. */
                             folderId: string | null;
                         }[];
@@ -113783,6 +121226,550 @@ export interface operations {
                              */
                             occurredAt: string;
                         }[];
+                        /** @description Pass as `cursor` for the next page; null on the last page. */
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidCursor";
+                        /** @constant */
+                        status: 400;
+                        /** @default The cursor is invalid. Start again without a cursor. */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "contacts.listTouchpoints": {
+        parameters: {
+            query?: {
+                perPage?: number;
+                cursor?: string;
+                kinds?: string | string[];
+            };
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            /**
+                             * @description How a conversation with the contact started: one row per connection the contact has with an inbox, at its first interaction (the connection's creation time when none was recorded). `details.source` is `direct`, `comment` and so on.
+                             * @constant
+                             */
+                            kind: "inboxSource";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                /** @description How the conversation started, e.g. `direct` or `comment`. */
+                                source: string;
+                            };
+                        } | {
+                            /**
+                             * @description A post the contact commented on: one row per post across all of the contact's connections, at the earliest comment. Removed posts are left out.
+                             * @constant
+                             */
+                            kind: "postComment";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                permalink: string | null;
+                                thumbnail: string | null;
+                            };
+                        } | {
+                            /**
+                             * @description A minigame the contact opened: one row per game, at the latest play (the time it was opened when never played). `details.played` is the plays used and `lastPrizeName` / `lastWon` describe the latest play.
+                             * @constant
+                             */
+                            kind: "minigame";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                /** @description Plays the contact used on this game. */
+                                played: number;
+                                lastPrizeName: string | null;
+                                lastWon: boolean | null;
+                            };
+                        } | {
+                            /**
+                             * @description A leaderboard the contact scores on: one row per live board (deleted boards are left out), at the contact's last activity. `details.score` is the current score.
+                             * @constant
+                             */
+                            kind: "leaderboard";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                score: number;
+                            };
+                        } | {
+                            /**
+                             * @description A questionnaire the contact answered: one row per questionnaire, at the latest completion (or at the start of the attempt in progress when none completed). `details.submissions` counts completed and in-progress attempts; cancelled, failed and timed-out attempts are left out.
+                             * @constant
+                             */
+                            kind: "questionnaire";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                /** @enum {string} */
+                                status: "inProgress" | "completed";
+                                /** @description Completed and in-progress attempts (cancelled, failed and timed-out ones excluded). */
+                                submissions: number;
+                            };
+                        } | {
+                            /**
+                             * @description A Mini App the contact submitted: one row per app, at the latest submission. `details.submissions` is the exact number of submissions.
+                             * @constant
+                             */
+                            kind: "miniApp";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                submissions: number;
+                            };
+                        } | {
+                            /**
+                             * @description A poll the contact voted in: one row per poll, at the latest vote (a re-vote replaces the previous one). `details.candidateName` is the current choice.
+                             * @constant
+                             */
+                            kind: "poll";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                candidateName: string | null;
+                            };
+                        } | {
+                            /**
+                             * @description A lead form (Facebook Lead Ads) the contact filled in: one row per lead automation, at the latest lead. `details.leads` is the exact number of leads.
+                             * @constant
+                             */
+                            kind: "leadForm";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                formName: string | null;
+                                leads: number;
+                            };
+                        } | {
+                            /**
+                             * @description An inbound webhook that saved the contact: one row per webhook, at the latest request that was processed or completed with errors. `details.requests` counts those requests still in the request log, which keeps 30 days.
+                             * @constant
+                             */
+                            kind: "inboundWebhook";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                /** @description Requests that saved the contact (processed, or completed with errors) still in the 30-day request log. */
+                                requests: number;
+                            };
+                        } | {
+                            /**
+                             * @description A comment automation that replied to the contact: one row per automation, at the latest reply. `details.replies` is the exact number of events, and `details.automationType` the channel family of the automation.
+                             * @constant
+                             */
+                            kind: "commentAutomation";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                /** @enum {string} */
+                                automationType: "messenger" | "instagram" | "instagramFacebook" | "threads" | "tiktok";
+                                replies: number;
+                            };
+                        } | {
+                            /**
+                             * @description A ref link or QR code the contact came in through: one row per link, at the latest visit. `details.visits` is the exact number of visits and `details.linkType` is `refLink` or `qrCode`.
+                             * @constant
+                             */
+                            kind: "refLink";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                /** @enum {string} */
+                                linkType: "refLink" | "qrCode";
+                                visits: number;
+                            };
+                        } | {
+                            /**
+                             * @description A magic link the contact clicked: one row per link, at the latest click. `details.clicks` is the exact number of clicks.
+                             * @constant
+                             */
+                            kind: "magicLink";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: {
+                                clicks: number;
+                            };
+                        } | {
+                            /**
+                             * @description A form the contact completed (a WhatsApp Flow today): one row per form, at the first completion since activity tracking began.
+                             * @constant
+                             */
+                            kind: "form";
+                            /** @description Id of the tool item (the minigame, the link, ...). Unique within a kind, so `kind` + `resourceKey` identifies a row. */
+                            resourceKey: string;
+                            /** @description Name of the tool item; for a post, the start of its caption. */
+                            resourceName: string | null;
+                            /**
+                             * Format: date-time
+                             * @description The time that places the row in the feed (see `kind`).
+                             */
+                            occurredAt: string;
+                            /** @description Channel of the connection or post, when the row has one. */
+                            channel: string | null;
+                            /** @description Inbox of the connection or post, when the row has one. */
+                            inboxId: string | null;
+                            details: Record<string, never>;
+                        })[];
                         /** @description Pass as `cursor` for the next page; null on the last page. */
                         nextCursor: string | null;
                     };
@@ -116557,6 +124544,11 @@ export interface operations {
                             productIds: string[];
                         }[];
                     };
+                    /** @description One of the business's own posts to send instead of text. Instagram sends the post as a post card; Messenger sends a text with the post's name and link. Cannot be combined with text, files, media, `products`, `flowId` or a comment reply: when `channelPost` is valid only it is sent. Refused with `channelPostShareRefused` (422, `data.reason`) when the post was removed, belongs to another inbox, is a kind the channel cannot send, has no link to send, or the channel cannot send posts. */
+                    channelPost?: {
+                        /** @description Id of the post to send (numeric string), from `channelPostManagement.list` with `shareableOnly=true` on the conversation's inbox. */
+                        channelPostId: string;
+                    };
                     /** @description Message text. */
                     text?: string;
                     /** @description Media files to attach, up to 5MB each. */
@@ -116844,6 +124836,22 @@ export interface operations {
                             reason: "channelUnsupported" | "catalogNotConnected" | "noProductsSendable" | "productsNotSendable";
                             /** @description Comma-separated ids that are not sendable (`productsNotSendable`). */
                             productIds?: string;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "channelPostShareRefused";
+                        /** @constant */
+                        status: 422;
+                        /** @default The post cannot be sent */
+                        message: string;
+                        data: {
+                            /**
+                             * @description `channelPostNotFound`: no such post (or it was removed). `channelPostInboxMismatch`: the post belongs to another inbox. `channelPostTypeNotShareable`: the channel cannot send this kind of post. `channelPostShareUnsupported`: the channel cannot send posts. `channelPostLinkUnavailable`: the post has no link to send. `channelPostLinkTooLong`: the link is longer than a message may be.
+                             * @enum {string}
+                             */
+                            reason: "channelPostNotFound" | "channelPostInboxMismatch" | "channelPostTypeNotShareable" | "channelPostShareUnsupported" | "channelPostLinkUnavailable" | "channelPostLinkTooLong";
                         };
                     } | {
                         /** @constant */
@@ -120015,6 +128023,8 @@ export interface operations {
                             sourceId: string;
                             sourceUserId?: string | null;
                             sourceUsername?: string | null;
+                            followsBusiness?: boolean | null;
+                            followerCount?: number | null;
                             language: string | null;
                             lastIncomingMessageAt: string | null;
                             contactLastReadAt?: string | null;
@@ -126229,7 +134239,7 @@ export interface operations {
             query?: {
                 botCategory?: "bot" | "human" | "all";
                 assignedId?: string | null;
-                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                 status?: ("noAdminReply" | "unread" | "followUp" | "archived" | "blocked" | "slaBreaching" | "slaBreached")[];
                 keyword?: string;
                 botEnabled?: boolean | null;
@@ -127713,6 +135723,8 @@ export interface operations {
                                 sourceId: string;
                                 sourceUserId?: string | null;
                                 sourceUsername?: string | null;
+                                followsBusiness?: boolean | null;
+                                followerCount?: number | null;
                                 language: string | null;
                                 lastIncomingMessageAt: string | null;
                                 contactLastReadAt?: string | null;
@@ -127732,10 +135744,12 @@ export interface operations {
                                 /** @description Messaging window of this contact inbox, computed from `lastIncomingMessageAt`. */
                                 messagingWindow: {
                                     /**
-                                     * @description `open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); on WhatsApp send a template with `messages.sendWhatsappTemplate`. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.
+                                     * @description `open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); `closedSendOptions` lists what is still allowed. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.
                                      * @enum {string}
                                      */
                                     state: "open" | "humanAgent" | "closed" | "unlimited" | "notApplicable" | "unknown";
+                                    /** @description What a manual send may still be once `state` is `closed`, independent of the current state: `whatsappTemplate` (an approved WhatsApp template via `messages.sendWhatsappTemplate`), `whatsappTemplateFlow` (a flow whose first step sends a WhatsApp template), `messengerTemplateFlow` (a flow whose first step sends a Messenger template). Empty: nothing can be sent once closed. Ignore unknown values. */
+                                    readonly closedSendOptions: ("whatsappTemplate" | "whatsappTemplateFlow" | "messengerTemplateFlow")[];
                                     /** @description Absolute moment `state` changes next (open to humanAgent or closed); null when it never changes. */
                                     changesAt: string | null;
                                     /** @description Absolute moment the window closes for good; null when it does not close. */
@@ -127907,6 +135921,20 @@ export interface operations {
                                 totalTagged: number;
                                 totalNewTagged: number;
                                 workspaceId: string;
+                                /** @description The first 3 tags of the contact, ordered by name. Preview only: use `contacts.listTags` for every tag. */
+                                tagPreview: {
+                                    /** @description Id of the tag. */
+                                    id: string;
+                                    /** @description Name of the tag. */
+                                    name: string;
+                                    /**
+                                     * @description Color of the tag as `#RRGGBB`, or null when it has none.
+                                     * @default null
+                                     */
+                                    color: string | null;
+                                }[];
+                                /** @description How many tags the contact has in total. */
+                                tagCount: number;
                             } | null;
                             assignedUser: {
                                 id: string;
@@ -127991,6 +136019,8 @@ export interface operations {
                                 sourceId: string;
                                 sourceUserId?: string | null;
                                 sourceUsername?: string | null;
+                                followsBusiness?: boolean | null;
+                                followerCount?: number | null;
                                 language: string | null;
                                 lastIncomingMessageAt: string | null;
                                 contactLastReadAt?: string | null;
@@ -128003,10 +136033,12 @@ export interface operations {
                                 /** @description Messaging window of this contact inbox, computed from `lastIncomingMessageAt`. */
                                 messagingWindow: {
                                     /**
-                                     * @description `open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); on WhatsApp send a template with `messages.sendWhatsappTemplate`. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.
+                                     * @description `open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); `closedSendOptions` lists what is still allowed. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.
                                      * @enum {string}
                                      */
                                     state: "open" | "humanAgent" | "closed" | "unlimited" | "notApplicable" | "unknown";
+                                    /** @description What a manual send may still be once `state` is `closed`, independent of the current state: `whatsappTemplate` (an approved WhatsApp template via `messages.sendWhatsappTemplate`), `whatsappTemplateFlow` (a flow whose first step sends a WhatsApp template), `messengerTemplateFlow` (a flow whose first step sends a Messenger template). Empty: nothing can be sent once closed. Ignore unknown values. */
+                                    readonly closedSendOptions: ("whatsappTemplate" | "whatsappTemplateFlow" | "messengerTemplateFlow")[];
                                     /** @description Absolute moment `state` changes next (open to humanAgent or closed); null when it never changes. */
                                     changesAt: string | null;
                                     /** @description Absolute moment the window closes for good; null when it does not close. */
@@ -128172,6 +136204,20 @@ export interface operations {
                                 totalTagged: number;
                                 totalNewTagged: number;
                                 workspaceId: string;
+                                /** @description The first 3 tags of the contact, ordered by name. Preview only: use `contacts.listTags` for every tag. */
+                                tagPreview: {
+                                    /** @description Id of the tag. */
+                                    id: string;
+                                    /** @description Name of the tag. */
+                                    name: string;
+                                    /**
+                                     * @description Color of the tag as `#RRGGBB`, or null when it has none.
+                                     * @default null
+                                     */
+                                    color: string | null;
+                                }[];
+                                /** @description How many tags the contact has in total. */
+                                tagCount: number;
                             } | null;
                             assignedUser: {
                                 id: string;
@@ -128465,6 +136511,8 @@ export interface operations {
                                 sourceId: string;
                                 sourceUserId?: string | null;
                                 sourceUsername?: string | null;
+                                followsBusiness?: boolean | null;
+                                followerCount?: number | null;
                                 language: string | null;
                                 lastIncomingMessageAt: string | null;
                                 contactLastReadAt?: string | null;
@@ -128484,10 +136532,12 @@ export interface operations {
                                 /** @description Messaging window of this contact inbox, computed from `lastIncomingMessageAt`. */
                                 messagingWindow: {
                                     /**
-                                     * @description `open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); on WhatsApp send a template with `messages.sendWhatsappTemplate`. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.
+                                     * @description `open`: inside the standard window. `humanAgent`: Messenger/Instagram only, past 24h but within 7 days; sends carry the HUMAN_AGENT tag. `closed`: free-form messages are refused (`messagingWindowClosed`, 409); `closedSendOptions` lists what is still allowed. `unlimited`: the channel has no window. `notApplicable`: a comment conversation. `unknown`: the contact's last incoming message is not recorded; sending is allowed.
                                      * @enum {string}
                                      */
                                     state: "open" | "humanAgent" | "closed" | "unlimited" | "notApplicable" | "unknown";
+                                    /** @description What a manual send may still be once `state` is `closed`, independent of the current state: `whatsappTemplate` (an approved WhatsApp template via `messages.sendWhatsappTemplate`), `whatsappTemplateFlow` (a flow whose first step sends a WhatsApp template), `messengerTemplateFlow` (a flow whose first step sends a Messenger template). Empty: nothing can be sent once closed. Ignore unknown values. */
+                                    readonly closedSendOptions: ("whatsappTemplate" | "whatsappTemplateFlow" | "messengerTemplateFlow")[];
                                     /** @description Absolute moment `state` changes next (open to humanAgent or closed); null when it never changes. */
                                     changesAt: string | null;
                                     /** @description Absolute moment the window closes for good; null when it does not close. */
@@ -128659,6 +136709,20 @@ export interface operations {
                                 totalTagged: number;
                                 totalNewTagged: number;
                                 workspaceId: string;
+                                /** @description The first 3 tags of the contact, ordered by name. Preview only: use `contacts.listTags` for every tag. */
+                                tagPreview: {
+                                    /** @description Id of the tag. */
+                                    id: string;
+                                    /** @description Name of the tag. */
+                                    name: string;
+                                    /**
+                                     * @description Color of the tag as `#RRGGBB`, or null when it has none.
+                                     * @default null
+                                     */
+                                    color: string | null;
+                                }[];
+                                /** @description How many tags the contact has in total. */
+                                tagCount: number;
                             } | null;
                             assignedUser: {
                                 id: string;
@@ -147521,7 +155585,7 @@ export interface operations {
                             enabled: boolean;
                             /** @description Public URL of the rendered static background. */
                             backgroundUrl: string | null;
-                            /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's channel-side id to get a personalized render; without it the static background is served. */
+                            /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's id (flows fill it in for you) to get a personalized render; without it the static background is served. */
                             imageUrl: string;
                         }[];
                         /** @description Total number of pages for the requested perPage; stop when page >= pageCount. */
@@ -148004,7 +156068,7 @@ export interface operations {
                         enabled: boolean;
                         /** @description Public URL of the rendered static background. */
                         backgroundUrl: string | null;
-                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's channel-side id to get a personalized render; without it the static background is served. */
+                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's id (flows fill it in for you) to get a personalized render; without it the static background is served. */
                         imageUrl: string;
                     };
                 };
@@ -148390,7 +156454,7 @@ export interface operations {
                         enabled: boolean;
                         /** @description Public URL of the rendered static background. */
                         backgroundUrl: string | null;
-                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's channel-side id to get a personalized render; without it the static background is served. */
+                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's id (flows fill it in for you) to get a personalized render; without it the static background is served. */
                         imageUrl: string;
                     };
                 };
@@ -148891,7 +156955,7 @@ export interface operations {
                         enabled: boolean;
                         /** @description Public URL of the rendered static background. */
                         backgroundUrl: string | null;
-                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's channel-side id to get a personalized render; without it the static background is served. */
+                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's id (flows fill it in for you) to get a personalized render; without it the static background is served. */
                         imageUrl: string;
                     };
                 };
@@ -149570,7 +157634,7 @@ export interface operations {
                         enabled: boolean;
                         /** @description Public URL of the rendered static background. */
                         backgroundUrl: string | null;
-                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's channel-side id to get a personalized render; without it the static background is served. */
+                        /** @description Trigger URL to embed. Replace `{{user_id}}` with the contact's id (flows fill it in for you) to get a personalized render; without it the static background is served. */
                         imageUrl: string;
                     };
                 };
@@ -164412,6 +172476,8 @@ export interface operations {
                 folderId?: string | null;
                 startType?: "sendWaTemplateMessage" | "sendMessengerTemplateMessage";
                 integrationWhatsappId?: string;
+                inboxId?: string;
+                sendableWhenClosed?: boolean;
                 sort?: {
                     /** @enum {string} */
                     id: "name" | "createdAt" | "updatedAt";
@@ -164679,7 +172745,7 @@ export interface operations {
                          * @description Channel this flow targets. Omit for any/omnichannel. sendTemplate steps always send over WhatsApp regardless of this value.
                          * @enum {string}
                          */
-                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @description Ordered steps executed from the flow's start node. */
                         steps: ({
                             /**
@@ -164703,7 +172769,7 @@ export interface operations {
                             fileUrl?: string;
                             /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                             buttons?: {
-                                /** @description Button label shown to the contact (max 20 characters). */
+                                /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                 text: string;
                                 /**
                                  * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -164764,6 +172830,16 @@ export interface operations {
                                     footer?: string;
                                     /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                     sections?: unknown[];
+                                } | {
+                                    /**
+                                     * @description Step type: "sendChannelPost".
+                                     * @constant
+                                     */
+                                    type: "sendChannelPost";
+                                    /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                    id?: string;
+                                    /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                    channelPostId: string;
                                 } | {
                                     /**
                                      * @description Step type: "sendViewCatalog".
@@ -164964,6 +173040,16 @@ export interface operations {
                             }[];
                         } | {
                             /**
+                             * @description Step type: "sendChannelPost".
+                             * @constant
+                             */
+                            type: "sendChannelPost";
+                            /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                            id?: string;
+                            /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                            channelPostId: string;
+                        } | {
+                            /**
                              * @description Step type: "sendViewCatalog".
                              * @constant
                              */
@@ -165079,6 +173165,16 @@ export interface operations {
                                     footer?: string;
                                     /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                     sections?: unknown[];
+                                } | {
+                                    /**
+                                     * @description Step type: "sendChannelPost".
+                                     * @constant
+                                     */
+                                    type: "sendChannelPost";
+                                    /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                    id?: string;
+                                    /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                    channelPostId: string;
                                 } | {
                                     /**
                                      * @description Step type: "sendViewCatalog".
@@ -165260,7 +173356,7 @@ export interface operations {
                                 fileUrl?: string;
                                 /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                                 buttons?: {
-                                    /** @description Button label shown to the contact (max 20 characters). */
+                                    /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                     text: string;
                                     /**
                                      * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -165310,6 +173406,16 @@ export interface operations {
                                     /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                     productIds: unknown[];
                                 }[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -165386,6 +173492,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -165575,6 +173685,10 @@ export interface operations {
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
+                                    channelPostId?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
                                     text?: unknown;
                                     footer?: unknown;
                                     thumbnailProductId?: unknown;
@@ -165651,6 +173765,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -165869,7 +173987,7 @@ export interface operations {
                                 fileUrl?: string;
                                 /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                                 buttons?: {
-                                    /** @description Button label shown to the contact (max 20 characters). */
+                                    /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                     text: string;
                                     /**
                                      * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -165919,6 +174037,16 @@ export interface operations {
                                     /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                     productIds: unknown[];
                                 }[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -165995,6 +174123,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -166184,6 +174316,10 @@ export interface operations {
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
+                                    channelPostId?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
                                     text?: unknown;
                                     footer?: unknown;
                                     thumbnailProductId?: unknown;
@@ -166260,6 +174396,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -166371,7 +174511,7 @@ export interface operations {
                                 fileUrl?: string;
                                 /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                                 buttons?: {
-                                    /** @description Button label shown to the contact (max 20 characters). */
+                                    /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                     text: string;
                                     /**
                                      * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -166421,6 +174561,16 @@ export interface operations {
                                     /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                     productIds: unknown[];
                                 }[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -166497,6 +174647,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -166686,6 +174840,10 @@ export interface operations {
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
+                                    channelPostId?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
                                     text?: unknown;
                                     footer?: unknown;
                                     thumbnailProductId?: unknown;
@@ -166762,6 +174920,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -168494,7 +176656,7 @@ export interface operations {
                          * @description Channel this flow targets. Omit for any/omnichannel. sendTemplate steps always send over WhatsApp regardless of this value.
                          * @enum {string}
                          */
-                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @description Ordered steps executed from the flow's start node. */
                         steps: ({
                             /**
@@ -168518,7 +176680,7 @@ export interface operations {
                             fileUrl?: string;
                             /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                             buttons?: {
-                                /** @description Button label shown to the contact (max 20 characters). */
+                                /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                 text: string;
                                 /**
                                  * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -168526,7 +176688,7 @@ export interface operations {
                                  */
                                 style?: "primary" | "secondary" | "link";
                                 /** @description Steps to run when the contact taps this button. Omitted or empty means the button has no follow-up. */
-                                then?: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
+                                then?: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
                                 /** @description Turns the button into a Call Phone Number button: the number to dial, in international format (e.g. +14155552671), optionally embedding {{variables}}. Cannot be combined with `then`. */
                                 call?: string;
                                 /** @description Turns the button into a Copy Text button: the text a tap copies to the contact's clipboard (max 256 characters once {{variables}} are resolved), e.g. a PIX code. Native on Telegram; other channels send it as a reply button that answers with the text. Cannot be combined with `then` or `call`. */
@@ -168568,6 +176730,16 @@ export interface operations {
                                 /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                 productIds: string[];
                             }[];
+                        } | {
+                            /**
+                             * @description Step type: "sendChannelPost".
+                             * @constant
+                             */
+                            type: "sendChannelPost";
+                            /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                            id?: string;
+                            /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                            channelPostId: string;
                         } | {
                             /**
                              * @description Step type: "sendViewCatalog".
@@ -168626,7 +176798,7 @@ export interface operations {
                                     value?: unknown;
                                 }[];
                                 /** @description Steps to run when this case matches. */
-                                then: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
+                                then: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
                             }[];
                             /** @description Steps to run when no case matches. */
                             otherwise?: ({
@@ -168682,6 +176854,16 @@ export interface operations {
                                 footer?: string;
                                 /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                 sections?: unknown[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -169002,6 +177184,16 @@ export interface operations {
                                 sections?: unknown[];
                             } | {
                                 /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
+                            } | {
+                                /**
                                  * @description Step type: "sendViewCatalog".
                                  * @constant
                                  */
@@ -169211,6 +177403,16 @@ export interface operations {
                                 footer?: string;
                                 /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                 sections?: unknown[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -169444,6 +177646,7 @@ export interface operations {
                                     stepType?: unknown;
                                     mode?: unknown;
                                     url?: unknown;
+                                    asNote?: unknown;
                                     buttons?: unknown;
                                 } | {
                                     id?: unknown;
@@ -169458,6 +177661,7 @@ export interface operations {
                                     stepType?: unknown;
                                     mode?: unknown;
                                     url?: unknown;
+                                    caption?: unknown;
                                     buttons?: unknown;
                                 } | {
                                     id?: unknown;
@@ -169476,6 +177680,8 @@ export interface operations {
                                     stepType?: unknown;
                                     mode?: unknown;
                                     url?: unknown;
+                                    caption?: unknown;
+                                    asNote?: unknown;
                                     buttons?: unknown;
                                 } | {
                                     id?: unknown;
@@ -169572,6 +177778,11 @@ export interface operations {
                                     collectionType?: unknown;
                                     conditions?: unknown;
                                     productIds?: unknown;
+                                } | {
+                                    id?: unknown;
+                                    nodeId?: unknown;
+                                    stepType?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     id?: unknown;
                                     nodeId?: unknown;
@@ -170016,6 +178227,27 @@ export interface operations {
                                     nodeId?: unknown;
                                     stepType?: unknown;
                                     placeCategoryId?: unknown;
+                                } | {
+                                    id?: unknown;
+                                    nodeId?: unknown;
+                                    stepType?: unknown;
+                                    inboxId?: unknown;
+                                    phoneNumber?: unknown;
+                                    addFriend?: unknown;
+                                    friendRequestMessage?: unknown;
+                                    createContact?: unknown;
+                                    zaloUserIdFieldId?: unknown;
+                                    zaloNameFieldId?: unknown;
+                                    zaloAvatarFieldId?: unknown;
+                                    states?: unknown;
+                                } | {
+                                    id?: unknown;
+                                    nodeId?: unknown;
+                                    stepType?: unknown;
+                                    target?: unknown;
+                                    zaloUserId?: unknown;
+                                    message?: unknown;
+                                    states?: unknown;
                                 })[];
                                 /** @description Quick-reply buttons shown after the last message (max 10); use [] for none. */
                                 quickReplies: ({
@@ -170546,6 +178778,27 @@ export interface operations {
                                     nodeId?: unknown;
                                     stepType?: unknown;
                                     placeCategoryId?: unknown;
+                                } | {
+                                    id?: unknown;
+                                    nodeId?: unknown;
+                                    stepType?: unknown;
+                                    inboxId?: unknown;
+                                    phoneNumber?: unknown;
+                                    addFriend?: unknown;
+                                    friendRequestMessage?: unknown;
+                                    createContact?: unknown;
+                                    zaloUserIdFieldId?: unknown;
+                                    zaloNameFieldId?: unknown;
+                                    zaloAvatarFieldId?: unknown;
+                                    states?: unknown;
+                                } | {
+                                    id?: unknown;
+                                    nodeId?: unknown;
+                                    stepType?: unknown;
+                                    target?: unknown;
+                                    zaloUserId?: unknown;
+                                    message?: unknown;
+                                    states?: unknown;
                                 })[];
                             };
                         };
@@ -171125,7 +179378,7 @@ export interface operations {
                          * @description Channel this flow targets. Omit for any/omnichannel. sendTemplate steps always send over WhatsApp regardless of this value.
                          * @enum {string}
                          */
-                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @description Ordered steps executed from the flow's start node. */
                         steps: ({
                             /**
@@ -171149,7 +179402,7 @@ export interface operations {
                             fileUrl?: string;
                             /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                             buttons?: {
-                                /** @description Button label shown to the contact (max 20 characters). */
+                                /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                 text: string;
                                 /**
                                  * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -171210,6 +179463,16 @@ export interface operations {
                                     footer?: string;
                                     /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                     sections?: unknown[];
+                                } | {
+                                    /**
+                                     * @description Step type: "sendChannelPost".
+                                     * @constant
+                                     */
+                                    type: "sendChannelPost";
+                                    /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                    id?: string;
+                                    /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                    channelPostId: string;
                                 } | {
                                     /**
                                      * @description Step type: "sendViewCatalog".
@@ -171410,6 +179673,16 @@ export interface operations {
                             }[];
                         } | {
                             /**
+                             * @description Step type: "sendChannelPost".
+                             * @constant
+                             */
+                            type: "sendChannelPost";
+                            /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                            id?: string;
+                            /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                            channelPostId: string;
+                        } | {
+                            /**
                              * @description Step type: "sendViewCatalog".
                              * @constant
                              */
@@ -171525,6 +179798,16 @@ export interface operations {
                                     footer?: string;
                                     /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                     sections?: unknown[];
+                                } | {
+                                    /**
+                                     * @description Step type: "sendChannelPost".
+                                     * @constant
+                                     */
+                                    type: "sendChannelPost";
+                                    /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                    id?: string;
+                                    /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                    channelPostId: string;
                                 } | {
                                     /**
                                      * @description Step type: "sendViewCatalog".
@@ -171706,7 +179989,7 @@ export interface operations {
                                 fileUrl?: string;
                                 /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                                 buttons?: {
-                                    /** @description Button label shown to the contact (max 20 characters). */
+                                    /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                     text: string;
                                     /**
                                      * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -171756,6 +180039,16 @@ export interface operations {
                                     /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                     productIds: unknown[];
                                 }[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -171832,6 +180125,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -172021,6 +180318,10 @@ export interface operations {
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
+                                    channelPostId?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
                                     text?: unknown;
                                     footer?: unknown;
                                     thumbnailProductId?: unknown;
@@ -172097,6 +180398,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -172315,7 +180620,7 @@ export interface operations {
                                 fileUrl?: string;
                                 /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                                 buttons?: {
-                                    /** @description Button label shown to the contact (max 20 characters). */
+                                    /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                     text: string;
                                     /**
                                      * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -172365,6 +180670,16 @@ export interface operations {
                                     /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                     productIds: unknown[];
                                 }[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -172441,6 +180756,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -172630,6 +180949,10 @@ export interface operations {
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
+                                    channelPostId?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
                                     text?: unknown;
                                     footer?: unknown;
                                     thumbnailProductId?: unknown;
@@ -172706,6 +181029,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -172817,7 +181144,7 @@ export interface operations {
                                 fileUrl?: string;
                                 /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                                 buttons?: {
-                                    /** @description Button label shown to the contact (max 20 characters). */
+                                    /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                     text: string;
                                     /**
                                      * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -172867,6 +181194,16 @@ export interface operations {
                                     /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                     productIds: unknown[];
                                 }[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -172943,6 +181280,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -173132,6 +181473,10 @@ export interface operations {
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
+                                    channelPostId?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
                                     text?: unknown;
                                     footer?: unknown;
                                     thumbnailProductId?: unknown;
@@ -173208,6 +181553,10 @@ export interface operations {
                                     body?: unknown;
                                     footer?: unknown;
                                     sections?: unknown;
+                                } | {
+                                    type?: unknown;
+                                    id?: unknown;
+                                    channelPostId?: unknown;
                                 } | {
                                     type?: unknown;
                                     id?: unknown;
@@ -173390,6 +181739,8 @@ export interface operations {
                                         /** @enum {string} */
                                         mode: "url" | "file";
                                         url: string;
+                                        /** @description Send as a note: a voice message for sendAudio, a round video message for sendVideo. Only channels whose capabilities list the step in `mediaNotes` accept it (Telegram). A round video message carries no caption, so a caption is sent as a separate text message right after it. */
+                                        asNote?: boolean;
                                         buttons: ((unknown & unknown) | null)[];
                                     } | {
                                         /** @description Step id (numeric string), unique within the flow. */
@@ -173418,6 +181769,8 @@ export interface operations {
                                         /** @enum {string} */
                                         mode: "url" | "file";
                                         url: string;
+                                        /** @description Optional caption sent on the media message itself. May include `{{variable}}` placeholders. Only channels whose capabilities declare `limits.caption` accept it (Telegram: 1024 characters). */
+                                        caption?: string;
                                         buttons: ((unknown & unknown) | null)[];
                                     } | {
                                         /** @description Step id (numeric string), unique within the flow. */
@@ -173461,6 +181814,10 @@ export interface operations {
                                         /** @enum {string} */
                                         mode: "url" | "file";
                                         url: string;
+                                        /** @description Optional caption sent on the media message itself. May include `{{variable}}` placeholders. Only channels whose capabilities declare `limits.caption` accept it (Telegram: 1024 characters). */
+                                        caption?: string;
+                                        /** @description Send as a note: a voice message for sendAudio, a round video message for sendVideo. Only channels whose capabilities list the step in `mediaNotes` accept it (Telegram). A round video message carries no caption, so a caption is sent as a separate text message right after it. */
+                                        asNote?: boolean;
                                         buttons: ((unknown & unknown) | null)[];
                                     } | {
                                         /** @description Step id (numeric string), unique within the flow. */
@@ -173487,6 +181844,8 @@ export interface operations {
                                             /** @enum {string} */
                                             mode: "url" | "file";
                                             url?: unknown | unknown;
+                                            /** @description Optional caption sent on the media message itself. May include `{{variable}}` placeholders. Only channels whose capabilities declare `limits.caption` accept it (Telegram: 1024 characters). */
+                                            caption?: string;
                                             buttons: (unknown | null)[];
                                         };
                                         /** @description Buttons on the card (use [] for none). The limit depends on the channel: see `limits.cardButtonCount` of the channel's policy. */
@@ -173767,6 +182126,18 @@ export interface operations {
                                         };
                                         /** @description With `manual`: product ids from `products.list`, in order (max 10). */
                                         productIds: string[];
+                                    } | {
+                                        /** @description Step id (numeric string), unique within the flow. */
+                                        id: string;
+                                        /** @description Id of the node containing this step. Optional. */
+                                        nodeId?: string;
+                                        /**
+                                         * @description Step type discriminator: "sendChannelPost" (sends one of the business's own posts).
+                                         * @constant
+                                         */
+                                        stepType: "sendChannelPost";
+                                        /** @description Id of the post to send (numeric string). Get it from `channelPostManagement.list` with `shareableOnly=true`. Empty means nothing is picked yet, which a flow cannot be published with. */
+                                        channelPostId: string;
                                     } | {
                                         /** @description Step id (numeric string), unique within the flow. */
                                         id: string;
@@ -175532,12 +183903,77 @@ export interface operations {
                                         stepType: "findPlacesNearMe";
                                         /** @description Place category id from placeCategories.list; null = all locations. */
                                         placeCategoryId: string | null;
+                                    } | {
+                                        /** @description Step id (numeric string), unique within the flow. */
+                                        id: string;
+                                        /** @description Id of the node containing this step. Optional. */
+                                        nodeId?: string;
+                                        /**
+                                         * @description Step type discriminator: "zaloPersonalFindUser".
+                                         * @constant
+                                         */
+                                        stepType: "zaloPersonalFindUser";
+                                        /** @description Zalo personal inbox to search with (inboxes.list, channel zaloPersonal); null = the inbox of the conversation running the flow. */
+                                        inboxId: string | null;
+                                        /** @description Phone number to look up; may be a variable such as {{phone_number}}. */
+                                        phoneNumber: string;
+                                        /** @description Send a friend request to the user when found. */
+                                        addFriend: boolean;
+                                        /** @description Greeting sent with the friend request (required by Zalo). Variables like {{first_name}} are filled in. */
+                                        friendRequestMessage: string;
+                                        /** @description Create the found user as a contact of the Zalo personal inbox (no message is sent). */
+                                        createContact: boolean;
+                                        /** @description Custom field to save the found Zalo user id into. */
+                                        zaloUserIdFieldId: string | null;
+                                        /** @description Custom field to save the found Zalo name into. */
+                                        zaloNameFieldId: string | null;
+                                        /** @description Custom field to save the found avatar URL into. */
+                                        zaloAvatarFieldId: string | null;
+                                        states: [
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            },
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            }
+                                        ];
+                                    } | {
+                                        /** @description Step id (numeric string), unique within the flow. */
+                                        id: string;
+                                        /** @description Id of the node containing this step. Optional. */
+                                        nodeId?: string;
+                                        /**
+                                         * @description Step type discriminator: "zaloPersonalFriendRequest".
+                                         * @constant
+                                         */
+                                        stepType: "zaloPersonalFriendRequest";
+                                        /**
+                                         * @description `currentContact`: the contact running the flow. `otherUser`: the Zalo user id in `zaloUserId`.
+                                         * @enum {string}
+                                         */
+                                        target: "currentContact" | "otherUser";
+                                        /** @description Zalo user id for `otherUser`; may be a variable such as a custom field holding one. */
+                                        zaloUserId: string;
+                                        /** @description Greeting sent with the friend request (required by Zalo). Variables like {{first_name}} are filled in. */
+                                        message: string;
+                                        states: [
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            },
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            }
+                                        ];
                                     })[];
                                     /** @description Quick-reply buttons shown after the last message (max 10); use [] for none. */
                                     quickReplies: ({
                                         /** @description Button id (numeric string). Also the `sourceHandle` of the edge that routes the button to its next node. */
                                         id: string;
-                                        /** @description Button label shown to the contact (max 20 characters). */
+                                        /** @description Button label shown to the contact. The limit depends on the node's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel), enforced at publish; 64 is the widest. */
                                         label: string;
                                         /**
                                          * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -177563,6 +185999,71 @@ export interface operations {
                                         stepType: "findPlacesNearMe";
                                         /** @description Place category id from placeCategories.list; null = all locations. */
                                         placeCategoryId: string | null;
+                                    } | {
+                                        /** @description Step id (numeric string), unique within the flow. */
+                                        id: string;
+                                        /** @description Id of the node containing this step. Optional. */
+                                        nodeId?: string;
+                                        /**
+                                         * @description Step type discriminator: "zaloPersonalFindUser".
+                                         * @constant
+                                         */
+                                        stepType: "zaloPersonalFindUser";
+                                        /** @description Zalo personal inbox to search with (inboxes.list, channel zaloPersonal); null = the inbox of the conversation running the flow. */
+                                        inboxId: string | null;
+                                        /** @description Phone number to look up; may be a variable such as {{phone_number}}. */
+                                        phoneNumber: string;
+                                        /** @description Send a friend request to the user when found. */
+                                        addFriend: boolean;
+                                        /** @description Greeting sent with the friend request (required by Zalo). Variables like {{first_name}} are filled in. */
+                                        friendRequestMessage: string;
+                                        /** @description Create the found user as a contact of the Zalo personal inbox (no message is sent). */
+                                        createContact: boolean;
+                                        /** @description Custom field to save the found Zalo user id into. */
+                                        zaloUserIdFieldId: string | null;
+                                        /** @description Custom field to save the found Zalo name into. */
+                                        zaloNameFieldId: string | null;
+                                        /** @description Custom field to save the found avatar URL into. */
+                                        zaloAvatarFieldId: string | null;
+                                        states: [
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            },
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            }
+                                        ];
+                                    } | {
+                                        /** @description Step id (numeric string), unique within the flow. */
+                                        id: string;
+                                        /** @description Id of the node containing this step. Optional. */
+                                        nodeId?: string;
+                                        /**
+                                         * @description Step type discriminator: "zaloPersonalFriendRequest".
+                                         * @constant
+                                         */
+                                        stepType: "zaloPersonalFriendRequest";
+                                        /**
+                                         * @description `currentContact`: the contact running the flow. `otherUser`: the Zalo user id in `zaloUserId`.
+                                         * @enum {string}
+                                         */
+                                        target: "currentContact" | "otherUser";
+                                        /** @description Zalo user id for `otherUser`; may be a variable such as a custom field holding one. */
+                                        zaloUserId: string;
+                                        /** @description Greeting sent with the friend request (required by Zalo). Variables like {{first_name}} are filled in. */
+                                        message: string;
+                                        states: [
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            },
+                                            {
+                                                id?: unknown;
+                                                stateType?: unknown;
+                                            }
+                                        ];
                                     })[];
                                 };
                             };
@@ -178236,7 +186737,7 @@ export interface operations {
                          * @description Channel this flow targets. Omit for any/omnichannel. sendTemplate steps always send over WhatsApp regardless of this value.
                          * @enum {string}
                          */
-                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel?: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @description Ordered steps executed from the flow's start node. */
                         steps: ({
                             /**
@@ -178260,7 +186761,7 @@ export interface operations {
                             fileUrl?: string;
                             /** @description Buttons attached to this message. How many a channel allows is its `limits.buttonCount` in `capabilities.get` (3 for omnichannel, i.e. when `channel` is omitted); a spec with more is rejected, drafts included. Never more than 10. */
                             buttons?: {
-                                /** @description Button label shown to the contact (max 20 characters). */
+                                /** @description Button label shown to the contact. The limit depends on the flow's channel (`limits.buttonLabel` in `capabilities.get`: 64 on Telegram, 20 on every other channel and omnichannel); 64 is the widest. */
                                 text: string;
                                 /**
                                  * @description Look of the button: "primary" (filled, accent colour), "secondary" (filled, neutral) or "link" (text only). Rendered only on channels whose policy lists button styles (`buttonStyles` in `capabilities.get`; today LINE only), on step and card buttons; omitted means the channel default ("link" on LINE). Every other channel, and quick replies, ignore it, and it never blocks publish.
@@ -178268,7 +186769,7 @@ export interface operations {
                                  */
                                 style?: "primary" | "secondary" | "link";
                                 /** @description Steps to run when the contact taps this button. Omitted or empty means the button has no follow-up. */
-                                then?: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
+                                then?: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
                                 /** @description Turns the button into a Call Phone Number button: the number to dial, in international format (e.g. +14155552671), optionally embedding {{variables}}. Cannot be combined with `then`. */
                                 call?: string;
                                 /** @description Turns the button into a Copy Text button: the text a tap copies to the contact's clipboard (max 256 characters once {{variables}} are resolved), e.g. a PIX code. Native on Telegram; other channels send it as a reply button that answers with the text. Cannot be combined with `then` or `call`. */
@@ -178310,6 +186811,16 @@ export interface operations {
                                 /** @description Product ids, from `products.listSendable`. A product may appear only once in the whole message. */
                                 productIds: string[];
                             }[];
+                        } | {
+                            /**
+                             * @description Step type: "sendChannelPost".
+                             * @constant
+                             */
+                            type: "sendChannelPost";
+                            /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                            id?: string;
+                            /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                            channelPostId: string;
                         } | {
                             /**
                              * @description Step type: "sendViewCatalog".
@@ -178368,7 +186879,7 @@ export interface operations {
                                     value?: unknown;
                                 }[];
                                 /** @description Steps to run when this case matches. */
-                                then: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
+                                then: (unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown | unknown)[];
                             }[];
                             /** @description Steps to run when no case matches. */
                             otherwise?: ({
@@ -178424,6 +186935,16 @@ export interface operations {
                                 footer?: string;
                                 /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                 sections?: unknown[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -178744,6 +187265,16 @@ export interface operations {
                                 sections?: unknown[];
                             } | {
                                 /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
+                            } | {
+                                /**
                                  * @description Step type: "sendViewCatalog".
                                  * @constant
                                  */
@@ -178953,6 +187484,16 @@ export interface operations {
                                 footer?: string;
                                 /** @description Product sections. Needed for "products" and "carousel" (exactly one section). */
                                 sections?: unknown[];
+                            } | {
+                                /**
+                                 * @description Step type: "sendChannelPost".
+                                 * @constant
+                                 */
+                                type: "sendChannelPost";
+                                /** @description Stable id for this step. Omit to auto-generate one. Set it explicitly when a `goto` elsewhere needs to jump to this exact step. */
+                                id?: string;
+                                /** @description Id of the post to send, from `channelPostManagement.list` with `shareableOnly=true` on an inbox of the flow's channel. The post must belong to the inbox the flow runs on. */
+                                channelPostId: string;
                             } | {
                                 /**
                                  * @description Step type: "sendViewCatalog".
@@ -190420,7 +198961,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @description Whether the inbox can be chosen from a value in the payload. Otherwise only a fixed inbox works. */
                         payloadResolvable: boolean;
                         inboxIdentifiers: {
@@ -190902,7 +199443,7 @@ export interface operations {
                             /** @constant */
                             mode: "payload";
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @enum {string} */
                             identifierKind: "pageId" | "igId" | "phoneNumberId" | "displayPhoneNumber" | "botId" | "oaId" | "channelId" | "openId" | "threadsUserId";
                             jsonPath: string;
@@ -191246,7 +199787,7 @@ export interface operations {
                             /** @constant */
                             mode: "payload";
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @enum {string} */
                             identifierKind: "pageId" | "igId" | "phoneNumberId" | "displayPhoneNumber" | "botId" | "oaId" | "channelId" | "openId" | "threadsUserId";
                             jsonPath: string;
@@ -191554,7 +200095,7 @@ export interface operations {
                         /** @constant */
                         mode: "payload";
                         /** @enum {string} */
-                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @enum {string} */
                         identifierKind: "pageId" | "igId" | "phoneNumberId" | "displayPhoneNumber" | "botId" | "oaId" | "channelId" | "openId" | "threadsUserId";
                         jsonPath: string;
@@ -191664,7 +200205,7 @@ export interface operations {
                             /** @constant */
                             mode: "payload";
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @enum {string} */
                             identifierKind: "pageId" | "igId" | "phoneNumberId" | "displayPhoneNumber" | "botId" | "oaId" | "channelId" | "openId" | "threadsUserId";
                             jsonPath: string;
@@ -192303,7 +200844,7 @@ export interface operations {
                             /** @constant */
                             mode: "payload";
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @enum {string} */
                             identifierKind: "pageId" | "igId" | "phoneNumberId" | "displayPhoneNumber" | "botId" | "oaId" | "channelId" | "openId" | "threadsUserId";
                             jsonPath: string;
@@ -192920,7 +201461,7 @@ export interface operations {
                         /** @constant */
                         mode: "payload";
                         /** @enum {string} */
-                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                        channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                         /** @enum {string} */
                         identifierKind: "pageId" | "igId" | "phoneNumberId" | "displayPhoneNumber" | "botId" | "oaId" | "channelId" | "openId" | "threadsUserId";
                         jsonPath: string;
@@ -197244,7 +205785,7 @@ export interface operations {
                         data: {
                             id: string;
                             /** @enum {string} */
-                            channel: "zalo" | "tiktok" | "instagram" | "instagramFacebook" | "messenger" | "whatsapp" | "threads";
+                            channel: "zalo" | "tiktok" | "instagram" | "instagramFacebook" | "messenger" | "whatsapp" | "threads" | "line";
                             name: string;
                             error: string;
                         }[];
@@ -207924,6 +216465,11 @@ export interface operations {
                             productIds: string[];
                         }[];
                     };
+                    /** @description One of the business's own posts to send instead of text. Instagram sends the post as a post card; Messenger sends a text with the post's name and link. Cannot be combined with text, files, media, `products`, `flowId` or a comment reply: when `channelPost` is valid only it is sent. Refused with `channelPostShareRefused` (422, `data.reason`) when the post was removed, belongs to another inbox, is a kind the channel cannot send, has no link to send, or the channel cannot send posts. */
+                    channelPost?: {
+                        /** @description Id of the post to send (numeric string), from `channelPostManagement.list` with `shareableOnly=true` on the conversation's inbox. */
+                        channelPostId: string;
+                    };
                     /** @description Message text. */
                     text?: string;
                     /** @description Media files to attach, up to 5MB each. */
@@ -208338,6 +216884,22 @@ export interface operations {
                             reason: "channelUnsupported" | "catalogNotConnected" | "noProductsSendable" | "productsNotSendable";
                             /** @description Comma-separated ids that are not sendable (`productsNotSendable`). */
                             productIds?: string;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "channelPostShareRefused";
+                        /** @constant */
+                        status: 422;
+                        /** @default The post cannot be sent */
+                        message: string;
+                        data: {
+                            /**
+                             * @description `channelPostNotFound`: no such post (or it was removed). `channelPostInboxMismatch`: the post belongs to another inbox. `channelPostTypeNotShareable`: the channel cannot send this kind of post. `channelPostShareUnsupported`: the channel cannot send posts. `channelPostLinkUnavailable`: the post has no link to send. `channelPostLinkTooLong`: the link is longer than a message may be.
+                             * @enum {string}
+                             */
+                            reason: "channelPostNotFound" | "channelPostInboxMismatch" | "channelPostTypeNotShareable" | "channelPostShareUnsupported" | "channelPostLinkUnavailable" | "channelPostLinkTooLong";
                         };
                     } | {
                         /** @constant */
@@ -210213,6 +218775,689 @@ export interface operations {
                         /** @constant */
                         status: 422;
                         /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaCapiEvents.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Inbox (channel) to send the signal through. Get it from `inboxes.list`. Omit for the contact's most recent inbox. Only Messenger, Instagram and WhatsApp inboxes with a connected Conversions API can send one. */
+                    inboxId?: string;
+                    /**
+                     * @description Event to send. Purchase needs `value`; LeadSubmitted needs `email` or `phone`; OrderCreated needs `value`; OrderShipped needs `value`; OrderDelivered needs `value`; OrderCanceled needs `value`; OrderReturned needs `value`.
+                     * @enum {unknown}
+                     */
+                    eventName: "Purchase" | "LeadSubmitted" | "OrderCreated" | "OrderShipped" | "OrderDelivered" | "OrderCanceled" | "OrderReturned";
+                    /** @description Order value, a positive plain decimal such as 19.99 or "19.99" (no thousands separators). Required by the order events (Purchase, OrderCreated, OrderShipped, OrderDelivered, OrderCanceled, OrderReturned), ignored by LeadSubmitted. */
+                    value?: string | number;
+                    /** @description 3-letter ISO 4217 currency of `value`, such as USD. Omit to use the workspace's default currency (from its target country). */
+                    currency?: string;
+                    /** @description Your own id of the order, 1 to 200 characters, sent to Meta as `order_id`. Optional, for the order events only (Purchase, OrderCreated, OrderShipped, OrderDelivered, OrderCanceled, OrderReturned); ignored by LeadSubmitted. Send the same `orderId` on every event of one order so Meta can link its lifecycle (created, shipped, delivered, canceled, returned). Meta does not de-duplicate on it: sending the same event twice still counts twice. */
+                    orderId?: string;
+                    /** @description Customer email for LeadSubmitted. Needs this or `phone`. It is hashed before it leaves the server and is never returned. */
+                    email?: string;
+                    /** @description Customer phone for LeadSubmitted. Needs this or `email`. International (+84...) or local format, which is read with the workspace's target country. Hashed before it leaves the server and never returned. */
+                    phone?: string;
+                    /** @description Up to 255 characters. Repeating a request with the same key returns the first event (`duplicate: true`) instead of sending another one; keys are per channel (Messenger, Instagram, WhatsApp): the same key with a different payload, or for another inbox of the same channel, is a 409, and the same key on another channel sends a new event. Omit it and every call sends a new event. The `Idempotency-Key` header is equally durable when no body key is given (scoped to the calling token); the body key wins when both are sent. */
+                    idempotencyKey?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Event id. Pass it to `metaCapiEvents.get` to read the stored outcome again. */
+                        id: string;
+                        /** @description The event that was requested. */
+                        eventName: string;
+                        /**
+                         * @description `sent` reached Meta. `failed` and the `skipped_*` values are final and come with a `failureReason`; the event did not reach Meta, except `failed` with `outcomeUnknown`, which may have. `sending` means the send has not finished: it appears when an `idempotencyKey` replay arrives while the first request is still running, when the request crashed mid-send (it then ends as `failed` with `outcomeUnknown` within about 15 minutes), or on a first response when saving the outcome failed after the send started. Read the event again with `metaCapiEvents.get` and do not resend.
+                         * @enum {string}
+                         */
+                        status: "pending" | "sending" | "sent" | "failed" | "skipped_no_scope" | "skipped_disconnected" | "skipped_no_identity";
+                        /** @description Why the event did not reach Meta, or null after `sent` (and while `sending`). `deliveryFailed`: Meta refused it or could not be reached, so it was not sent and is not retried: send again with a new `idempotencyKey`. `notConnected` / `noClickId`: the Conversions API is not connected, or the WhatsApp contact has no ad click. `outcomeUnknown`: the request to Meta got no answer, so Meta may already have received the event: check Events Manager and do not resend blindly (Meta does not de-duplicate these events). `expired`: only for events not sent by hand. */
+                        failureReason: ("notConnected" | "noClickId" | "outcomeUnknown" | "expired" | "deliveryFailed") | null;
+                        /** @description The `orderId` the event was sent with, or null when none was given. */
+                        orderId: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the event was requested.
+                         */
+                        createdAt: string;
+                        /** @description True when `idempotencyKey` matched an earlier request: nothing was sent now, and the fields are that earlier request's stored outcome. */
+                        duplicate: boolean;
+                        /** @description When Meta accepted the event, or null if it did not. */
+                        sentAt: string | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiNotConnected";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta Conversions API is not connected for this channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiReconnectRequired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Meta Conversions API must be reconnected for this channel */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiClickIdMissing";
+                        /** @constant */
+                        status: 409;
+                        /** @default WhatsApp events need a click-to-WhatsApp ad click id, which this contact does not have */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiEventIdempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default This idempotency key was already used for a different event */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiSignalNotManual";
+                        /** @constant */
+                        status: 422;
+                        /** @default This event cannot be sent manually */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiChannelUnsupported";
+                        /** @constant */
+                        status: 422;
+                        /** @default This channel does not support Meta Conversions API events */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiValueInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default A positive value such as 19.99 is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiCurrencyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Currency must be a valid 3-letter ISO 4217 code such as USD */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiOrderIdInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default The order id must be 1 to 200 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiIdentifierRequired";
+                        /** @constant */
+                        status: 422;
+                        /** @default An email or a phone number is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiEmailInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default The email address is not valid */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "metaCapiPhoneInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default The phone number is not valid for the workspace country */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "metaCapiEvents.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Event id. Pass it to `metaCapiEvents.get` to read the stored outcome again. */
+                        id: string;
+                        /** @description The event that was requested. */
+                        eventName: string;
+                        /**
+                         * @description `sent` reached Meta. `failed` and the `skipped_*` values are final and come with a `failureReason`; the event did not reach Meta, except `failed` with `outcomeUnknown`, which may have. `sending` means the send has not finished: it appears when an `idempotencyKey` replay arrives while the first request is still running, when the request crashed mid-send (it then ends as `failed` with `outcomeUnknown` within about 15 minutes), or on a first response when saving the outcome failed after the send started. Read the event again with `metaCapiEvents.get` and do not resend.
+                         * @enum {string}
+                         */
+                        status: "pending" | "sending" | "sent" | "failed" | "skipped_no_scope" | "skipped_disconnected" | "skipped_no_identity";
+                        /** @description Why the event did not reach Meta, or null after `sent` (and while `sending`). `deliveryFailed`: Meta refused it or could not be reached, so it was not sent and is not retried: send again with a new `idempotencyKey`. `notConnected` / `noClickId`: the Conversions API is not connected, or the WhatsApp contact has no ad click. `outcomeUnknown`: the request to Meta got no answer, so Meta may already have received the event: check Events Manager and do not resend blindly (Meta does not de-duplicate these events). `expired`: only for events not sent by hand. */
+                        failureReason: ("notConnected" | "noClickId" | "outcomeUnknown" | "expired" | "deliveryFailed") | null;
+                        /** @description The `orderId` the event was sent with, or null when none was given. */
+                        orderId: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the event was requested.
+                         */
+                        createdAt: string;
+                        /** @description When Meta accepted the event, or null if it did not. */
+                        sentAt: string | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
                         message: string;
                         data?: unknown;
                     } | components["schemas"]["UndefinedError"];
@@ -249340,7 +258585,7 @@ export interface operations {
             query?: {
                 categoryId?: string;
                 language?: "ar" | "az" | "da" | "de" | "en" | "es" | "fi" | "fr" | "he" | "id" | "it" | "ja" | "nl" | "pt-BR" | "pt-PT" | "ro" | "sv" | "tr" | "vi" | "zh-CN" | "zh-TW";
-                channel?: "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                channel?: "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                 keyword?: string;
             };
             header?: never;
@@ -249374,7 +258619,7 @@ export interface operations {
                             /** @description UI language codes the template is made for; empty when it suits every language. */
                             languages: ("ar" | "az" | "da" | "de" | "en" | "es" | "fi" | "fr" | "he" | "id" | "it" | "ja" | "nl" | "pt-BR" | "pt-PT" | "ro" | "sv" | "tr" | "vi" | "zh-CN" | "zh-TW")[];
                             /** @description Channels the template supports, in display order; empty when it works on every channel. */
-                            channels: ("webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                            channels: ("webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                             /** @description The key of the share link. Pass it as `id` to `templatePreviews.get` and as `shareToken` to `templateInstallations.install`. */
                             shareToken: string;
                             /** @description The template's public page, ready to open. */
@@ -266563,7 +275808,7 @@ export interface operations {
     "postAnalytics.summary": {
         parameters: {
             query?: {
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 contentTypes?: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                 destinationIds?: string[];
                 inboxIds?: string[];
@@ -266818,7 +276063,7 @@ export interface operations {
     "postAnalytics.timeseries": {
         parameters: {
             query?: {
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 contentTypes?: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                 destinationIds?: string[];
                 inboxIds?: string[];
@@ -267054,7 +276299,7 @@ export interface operations {
     "postAnalytics.topPosts": {
         parameters: {
             query?: {
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 contentTypes?: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                 destinationIds?: string[];
                 inboxIds?: string[];
@@ -267295,7 +276540,7 @@ export interface operations {
     "postAnalytics.bestTimes": {
         parameters: {
             query?: {
-                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
+                channels?: ("omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api")[];
                 contentTypes?: ("text" | "photo" | "video" | "reel" | "carousel" | "story" | "live" | "link" | "audio" | "other")[];
                 destinationIds?: string[];
                 inboxIds?: string[];
@@ -273327,7 +282572,7 @@ export interface operations {
     "products.listSendable": {
         parameters: {
             query: {
-                channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                 keyword?: string;
                 page?: number;
                 perPage?: number;
@@ -280814,7 +290059,7 @@ export interface operations {
                                  * @description Channel type of the inbox.
                                  * @enum {string}
                                  */
-                                channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                                channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                                 /** @description Full link that opens a chat on this channel and runs the ref link, e.g. `https://m.me/<pageId>?ref=<name>`. Threads and TikTok have no chat link, so theirs is the account's public profile, e.g. `https://www.threads.com/@<username>`. */
                                 url: string;
                                 /** @description Whether this channel passes the ref through. When false (e.g. Zalo, Threads, TikTok) the link opens the chat or profile but the ref link's flow does not run. */
@@ -281066,7 +290311,7 @@ export interface operations {
                              * @description Channel type of the inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @description Full link that opens a chat on this channel and runs the ref link, e.g. `https://m.me/<pageId>?ref=<name>`. Threads and TikTok have no chat link, so theirs is the account's public profile, e.g. `https://www.threads.com/@<username>`. */
                             url: string;
                             /** @description Whether this channel passes the ref through. When false (e.g. Zalo, Threads, TikTok) the link opens the chat or profile but the ref link's flow does not run. */
@@ -281345,7 +290590,7 @@ export interface operations {
                              * @description Channel type of the inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @description Full link that opens a chat on this channel and runs the ref link, e.g. `https://m.me/<pageId>?ref=<name>`. Threads and TikTok have no chat link, so theirs is the account's public profile, e.g. `https://www.threads.com/@<username>`. */
                             url: string;
                             /** @description Whether this channel passes the ref through. When false (e.g. Zalo, Threads, TikTok) the link opens the chat or profile but the ref link's flow does not run. */
@@ -281882,7 +291127,7 @@ export interface operations {
                              * @description Channel type of the inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @description Full link that opens a chat on this channel and runs the ref link, e.g. `https://m.me/<pageId>?ref=<name>`. Threads and TikTok have no chat link, so theirs is the account's public profile, e.g. `https://www.threads.com/@<username>`. */
                             url: string;
                             /** @description Whether this channel passes the ref through. When false (e.g. Zalo, Threads, TikTok) the link opens the chat or profile but the ref link's flow does not run. */
@@ -282186,7 +291431,7 @@ export interface operations {
                              * @description Channel type of the inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @description Full link that opens a chat on this channel and runs the ref link, e.g. `https://m.me/<pageId>?ref=<name>`. Threads and TikTok have no chat link, so theirs is the account's public profile, e.g. `https://www.threads.com/@<username>`. */
                             url: string;
                             /** @description Whether this channel passes the ref through. When false (e.g. Zalo, Threads, TikTok) the link opens the chat or profile but the ref link's flow does not run. */
@@ -282468,7 +291713,7 @@ export interface operations {
                              * @description Channel type of the inbox.
                              * @enum {string}
                              */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             /** @description Full link that opens a chat on this channel and runs the ref link, e.g. `https://m.me/<pageId>?ref=<name>`. Threads and TikTok have no chat link, so theirs is the account's public profile, e.g. `https://www.threads.com/@<username>`. */
                             url: string;
                             /** @description Whether this channel passes the ref through. When false (e.g. Zalo, Threads, TikTok) the link opens the chat or profile but the ref link's flow does not run. */
@@ -286172,7 +295417,7 @@ export interface operations {
                             sourceId: string | null;
                             avatar: string | null;
                             /** @enum {string} */
-                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
+                            channel: "omnichannel" | "webchat" | "messenger" | "whatsapp" | "zalo" | "zaloPersonal" | "smtp" | "telegram" | "instagram" | "threads" | "tiktok" | "line" | "api";
                             errorContent: string | null;
                             occurredAt: string;
                         }[];
@@ -292324,6 +301569,11 @@ export interface operations {
                         data: {
                             id: string;
                             name: string;
+                            /**
+                             * @description Tag color as `#RRGGBB`, or null when it has none.
+                             * @default null
+                             */
+                            color: string | null;
                             /** @description Folder the tag is in, or null when it is at the root. */
                             folderId: string | null;
                             /** @description Number of contacts that have this tag. */
@@ -292534,6 +301784,8 @@ export interface operations {
                 "application/json": {
                     /** @description Tag label, 1-255 characters. Must be unique within the workspace, so call `tags.list` first to reuse an existing tag. */
                     name: string;
+                    /** @description Tag color as `#RRGGBB` (no alpha). Omit to leave it unchanged, or pass null to clear it. */
+                    color?: string | null;
                     /** @description Folder id from `folders.list` (folderType "tag"). Pass null or "0" for the root. */
                     folderId?: string | null;
                 };
@@ -292549,6 +301801,11 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /**
+                         * @description Tag color as `#RRGGBB`, or null when it has none.
+                         * @default null
+                         */
+                        color: string | null;
                         /** @description Folder the tag is in, or null when it is at the root. */
                         folderId: string | null;
                     };
@@ -292821,6 +302078,11 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /**
+                         * @description Tag color as `#RRGGBB`, or null when it has none.
+                         * @default null
+                         */
+                        color: string | null;
                         /** @description Folder the tag is in, or null when it is at the root. */
                         folderId: string | null;
                     };
@@ -293034,7 +302296,7 @@ export interface operations {
             };
         };
     };
-    "tags.update": {
+    "tags.updateLegacy": {
         parameters: {
             query?: never;
             header?: never;
@@ -293043,11 +302305,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @description Tag label, 1-255 characters. Must be unique within the workspace, so call `tags.list` first to reuse an existing tag. */
-                    name: string;
+                    name?: string;
+                    /** @description Tag color as `#RRGGBB` (no alpha). Omit to leave it unchanged, or pass null to clear it. */
+                    color?: string | null;
                     /** @description Folder id from `folders.list` (folderType "tag"). Pass null or "0" for the root. */
                     folderId?: string | null;
                 };
@@ -293063,6 +302327,11 @@ export interface operations {
                     "application/json": {
                         id: string;
                         name: string;
+                        /**
+                         * @description Tag color as `#RRGGBB`, or null when it has none.
+                         * @default null
+                         */
+                        color: string | null;
                         /** @description Folder the tag is in, or null when it is at the root. */
                         folderId: string | null;
                     };
@@ -293333,6 +302602,294 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown | unknown;
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "tags.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Tag label, 1-255 characters. Must be unique within the workspace, so call `tags.list` first to reuse an existing tag. */
+                    name?: string;
+                    /** @description Tag color as `#RRGGBB` (no alpha). Omit to leave it unchanged, or pass null to clear it. */
+                    color?: string | null;
+                    /** @description Folder id from `folders.list` (folderType "tag"). Pass null or "0" for the root. */
+                    folderId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        /**
+                         * @description Tag color as `#RRGGBB`, or null when it has none.
+                         * @default null
+                         */
+                        color: string | null;
+                        /** @description Folder the tag is in, or null when it is at the root. */
+                        folderId: string | null;
+                    };
                 };
             };
             /** @description 400 */
@@ -300809,7 +310366,7 @@ export interface operations {
                         /** @description Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition. */
                         id?: string;
                         /**
-                         * @description Condition type "contactCommentedOnPost". Fires for a comment on a Messenger or Instagram post, for every comment. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
+                         * @description Condition type "contactCommentedOnPost". Fires for a comment on a Messenger, Instagram, Threads or TikTok post, for every comment. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
                          * @constant
                          */
                         type: "contactCommentedOnPost";
@@ -300833,7 +310390,7 @@ export interface operations {
                         /** @description Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition. */
                         id?: string;
                         /**
-                         * @description Condition type "contactFirstCommentedOnPost". Fires for a comment on a Messenger or Instagram post, only the first time this contact comments on that post. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
+                         * @description Condition type "contactFirstCommentedOnPost". Fires for a comment on a Messenger, Instagram, Threads or TikTok post, only the first time this contact comments on that post. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
                          * @constant
                          */
                         type: "contactFirstCommentedOnPost";
@@ -306281,7 +315838,7 @@ export interface operations {
                         /** @description Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition. */
                         id?: string;
                         /**
-                         * @description Condition type "contactCommentedOnPost". Fires for a comment on a Messenger or Instagram post, for every comment. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
+                         * @description Condition type "contactCommentedOnPost". Fires for a comment on a Messenger, Instagram, Threads or TikTok post, for every comment. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
                          * @constant
                          */
                         type: "contactCommentedOnPost";
@@ -306305,7 +315862,7 @@ export interface operations {
                         /** @description Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition. */
                         id?: string;
                         /**
-                         * @description Condition type "contactFirstCommentedOnPost". Fires for a comment on a Messenger or Instagram post, only the first time this contact comments on that post. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
+                         * @description Condition type "contactFirstCommentedOnPost". Fires for a comment on a Messenger, Instagram, Threads or TikTok post, only the first time this contact comments on that post. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
                          * @constant
                          */
                         type: "contactFirstCommentedOnPost";
@@ -307256,7 +316813,7 @@ export interface operations {
                         /** @description Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition. */
                         id?: string;
                         /**
-                         * @description Condition type "contactCommentedOnPost". Fires for a comment on a Messenger or Instagram post, for every comment. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
+                         * @description Condition type "contactCommentedOnPost". Fires for a comment on a Messenger, Instagram, Threads or TikTok post, for every comment. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
                          * @constant
                          */
                         type: "contactCommentedOnPost";
@@ -307280,7 +316837,7 @@ export interface operations {
                         /** @description Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition. */
                         id?: string;
                         /**
-                         * @description Condition type "contactFirstCommentedOnPost". Fires for a comment on a Messenger or Instagram post, only the first time this contact comments on that post. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
+                         * @description Condition type "contactFirstCommentedOnPost". Fires for a comment on a Messenger, Instagram, Threads or TikTok post, only the first time this contact comments on that post. Optionally narrowed to one inbox (`sourceId`) and to some posts (`value`).
                          * @constant
                          */
                         type: "contactFirstCommentedOnPost";
@@ -323454,6 +333011,2587 @@ export interface operations {
                         /** @constant */
                         status: 500;
                         /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.startQrLogin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description QR login id; poll it with `zaloPersonal.getQrLogin`. */
+                        id: string;
+                        /**
+                         * @description `pending`: preparing the QR. `qr`: show `qrImage` to the account owner, who scans it in the Zalo app (Settings → QR scanner). `scanned`: waiting for them to confirm on the phone. `connected`: done, see `inboxId`. `expired`/`declined`/`cancelled`/`failed`: start a new login.
+                         * @enum {string}
+                         */
+                        status: "pending" | "qr" | "scanned" | "connected" | "expired" | "declined" | "cancelled" | "failed";
+                        /** @description QR code as a base64 PNG (no `data:` prefix), present while `status` is `qr`. It expires at `qrExpiresAt` (about 100 seconds). */
+                        qrImage: string | null;
+                        qrExpiresAt: string | null;
+                        /** @description Zalo name of the account that scanned, once `scanned`. */
+                        scannedName: string | null;
+                        /** @description The inbox of the connected account, once `connected`. */
+                        inboxId: string | null;
+                        /** @description The Zalo personal account id, once `connected`. See `zaloPersonal.get`. */
+                        accountId: string | null;
+                        /** @description True when the scan renewed an account this workspace already had (no new inbox). */
+                        reconnected: boolean;
+                        /** @description Why it `failed`: `channelDuplicated` = the account is connected to another workspace; `channelLimitReached` = no room for another channel on this plan. */
+                        errorCode: ("channelDuplicated" | "channelLimitReached" | "unknown") | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "channelHidden";
+                        /** @constant */
+                        status: 403;
+                        /** @default This channel is not available for this workspace */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.getQrLogin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description QR login id; poll it with `zaloPersonal.getQrLogin`. */
+                        id: string;
+                        /**
+                         * @description `pending`: preparing the QR. `qr`: show `qrImage` to the account owner, who scans it in the Zalo app (Settings → QR scanner). `scanned`: waiting for them to confirm on the phone. `connected`: done, see `inboxId`. `expired`/`declined`/`cancelled`/`failed`: start a new login.
+                         * @enum {string}
+                         */
+                        status: "pending" | "qr" | "scanned" | "connected" | "expired" | "declined" | "cancelled" | "failed";
+                        /** @description QR code as a base64 PNG (no `data:` prefix), present while `status` is `qr`. It expires at `qrExpiresAt` (about 100 seconds). */
+                        qrImage: string | null;
+                        qrExpiresAt: string | null;
+                        /** @description Zalo name of the account that scanned, once `scanned`. */
+                        scannedName: string | null;
+                        /** @description The inbox of the connected account, once `connected`. */
+                        inboxId: string | null;
+                        /** @description The Zalo personal account id, once `connected`. See `zaloPersonal.get`. */
+                        accountId: string | null;
+                        /** @description True when the scan renewed an account this workspace already had (no new inbox). */
+                        reconnected: boolean;
+                        /** @description Why it `failed`: `channelDuplicated` = the account is connected to another workspace; `channelLimitReached` = no room for another channel on this plan. */
+                        errorCode: ("channelDuplicated" | "channelLimitReached" | "unknown") | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.cancelQrLogin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description QR login id; poll it with `zaloPersonal.getQrLogin`. */
+                        id: string;
+                        /**
+                         * @description `pending`: preparing the QR. `qr`: show `qrImage` to the account owner, who scans it in the Zalo app (Settings → QR scanner). `scanned`: waiting for them to confirm on the phone. `connected`: done, see `inboxId`. `expired`/`declined`/`cancelled`/`failed`: start a new login.
+                         * @enum {string}
+                         */
+                        status: "pending" | "qr" | "scanned" | "connected" | "expired" | "declined" | "cancelled" | "failed";
+                        /** @description QR code as a base64 PNG (no `data:` prefix), present while `status` is `qr`. It expires at `qrExpiresAt` (about 100 seconds). */
+                        qrImage: string | null;
+                        qrExpiresAt: string | null;
+                        /** @description Zalo name of the account that scanned, once `scanned`. */
+                        scannedName: string | null;
+                        /** @description The inbox of the connected account, once `connected`. */
+                        inboxId: string | null;
+                        /** @description The Zalo personal account id, once `connected`. See `zaloPersonal.get`. */
+                        accountId: string | null;
+                        /** @description True when the scan renewed an account this workspace already had (no new inbox). */
+                        reconnected: boolean;
+                        /** @description Why it `failed`: `channelDuplicated` = the account is connected to another workspace; `channelLimitReached` = no room for another channel on this plan. */
+                        errorCode: ("channelDuplicated" | "channelLimitReached" | "unknown") | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @description Zalo personal account (integration) id. */
+                            id: string;
+                            /** @description Inbox this account feeds. See `inboxes.list`. */
+                            inboxId: string;
+                            /** @description The account's own Zalo user id. */
+                            zaloUserId: string;
+                            /** @description Zalo display name. */
+                            name: string;
+                            /** @description Zalo avatar URL. */
+                            avatar: string | null;
+                            /** @description Phone number of the account. */
+                            phoneNumber: string | null;
+                            /**
+                             * @description `connected`: messages flow. `needs_reauth`: Zalo closed the session; see `lastError` and use `zaloPersonal.reconnect` or a new QR login. `paused`/`disconnected`: not in use.
+                             * @enum {string}
+                             */
+                            status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
+                            /** @description Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume). Null when fine. */
+                            lastError: ("session_expired" | "session_replaced") | null;
+                            /** @description When the account last started receiving messages. */
+                            lastConnectedAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Zalo personal account (integration) id. */
+                        id: string;
+                        /** @description Inbox this account feeds. See `inboxes.list`. */
+                        inboxId: string;
+                        /** @description The account's own Zalo user id. */
+                        zaloUserId: string;
+                        /** @description Zalo display name. */
+                        name: string;
+                        /** @description Zalo avatar URL. */
+                        avatar: string | null;
+                        /** @description Phone number of the account. */
+                        phoneNumber: string | null;
+                        /**
+                         * @description `connected`: messages flow. `needs_reauth`: Zalo closed the session; see `lastError` and use `zaloPersonal.reconnect` or a new QR login. `paused`/`disconnected`: not in use.
+                         * @enum {string}
+                         */
+                        status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
+                        /** @description Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume). Null when fine. */
+                        lastError: ("session_expired" | "session_replaced") | null;
+                        /** @description When the account last started receiving messages. */
+                        lastConnectedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown | unknown;
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.reconnect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Zalo personal account (integration) id. */
+                        id: string;
+                        /** @description Inbox this account feeds. See `inboxes.list`. */
+                        inboxId: string;
+                        /** @description The account's own Zalo user id. */
+                        zaloUserId: string;
+                        /** @description Zalo display name. */
+                        name: string;
+                        /** @description Zalo avatar URL. */
+                        avatar: string | null;
+                        /** @description Phone number of the account. */
+                        phoneNumber: string | null;
+                        /**
+                         * @description `connected`: messages flow. `needs_reauth`: Zalo closed the session; see `lastError` and use `zaloPersonal.reconnect` or a new QR login. `paused`/`disconnected`: not in use.
+                         * @enum {string}
+                         */
+                        status: "connected" | "degraded" | "needs_reauth" | "paused" | "disconnected";
+                        /** @description Why messages stopped: `session_expired` = Zalo no longer accepts the login (scan a new QR with `zaloPersonal.startQrLogin`); `session_replaced` = Zalo Web was opened elsewhere (`zaloPersonal.reconnect` can resume). Null when fine. */
+                        lastError: ("session_expired" | "session_replaced") | null;
+                        /** @description When the account last started receiving messages. */
+                        lastConnectedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalRequestFailed";
+                        /** @constant */
+                        status: 400;
+                        /** @default Zalo refused the request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalSessionExpired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Zalo no longer accepts this account's login. Scan a new QR code. */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Zalo is limiting this account. Wait a while before trying again. */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 503 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalUnavailable";
+                        /** @constant */
+                        status: 503;
+                        /** @default Could not reach Zalo. Try again shortly. */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.findUser": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Phone number to look up on Zalo, national (0912…) or international (+84912…) form. */
+                    phoneNumber: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        found: boolean;
+                        user: {
+                            /** @description Zalo user id; pass it to `zaloPersonal.sendFriendRequest`. */
+                            userId: string;
+                            displayName: string;
+                            avatar: string | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalRequestFailed";
+                        /** @constant */
+                        status: 400;
+                        /** @default Zalo refused the request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalSessionExpired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Zalo no longer accepts this account's login. Scan a new QR code. */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Zalo is limiting this account. Wait a while before trying again. */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 503 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalUnavailable";
+                        /** @constant */
+                        status: 503;
+                        /** @default Could not reach Zalo. Try again shortly. */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+        };
+    };
+    "zaloPersonal.sendFriendRequest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Zalo user id to befriend: a contact's channel id, or `user.userId` from `zaloPersonal.findUser`. */
+                    userId: string;
+                    /** @description Greeting sent with the friend request (required by Zalo). */
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown | unknown;
+                };
+            };
+            /** @description 400 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "WORKSPACE_SELECTION_REQUIRED";
+                        /** @constant */
+                        status: 400;
+                        /** @default Workspace selection is required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "systemError";
+                        /** @constant */
+                        status: 400;
+                        /** @default The request could not be processed */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "businessError";
+                        /** @constant */
+                        status: 400;
+                        /** @default An error occurred while processing your request */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalRequestFailed";
+                        /** @constant */
+                        status: 400;
+                        /** @default Zalo refused the request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "UNAUTHORIZED";
+                        /** @constant */
+                        status: 401;
+                        /** @default Authentication required */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INVALID_CHATBOT_TOKEN";
+                        /** @constant */
+                        status: 401;
+                        /** @default Invalid or missing workspace API token */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "FORBIDDEN";
+                        /** @constant */
+                        status: 403;
+                        /** @default You do not have permission to perform this action */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "trialExpired";
+                        /** @constant */
+                        status: 403;
+                        /** @default Trial expired */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "macLimitReached";
+                        /** @constant */
+                        status: 403;
+                        /** @default Monthly active contact limit reached */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "notFound";
+                        /** @constant */
+                        status: 404;
+                        /** @default Resource not found */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 409 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalSessionExpired";
+                        /** @constant */
+                        status: 409;
+                        /** @default Zalo no longer accepts this account's login. Scan a new QR code. */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyConflict";
+                        /** @constant */
+                        status: 409;
+                        /** @default A request with this Idempotency-Key is still in progress */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "invalidRequestData";
+                        /** @constant */
+                        status: 422;
+                        /** @default Input validation failed */
+                        message: string;
+                        data: {
+                            issues: ({
+                                message: string;
+                                path?: (string | number | ({
+                                    key: string | number;
+                                } & {
+                                    [key: string]: unknown;
+                                }))[];
+                            } & {
+                                [key: string]: unknown;
+                            })[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "validation";
+                        /** @constant */
+                        status: 422;
+                        /** @default Validation error */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyInvalid";
+                        /** @constant */
+                        status: 422;
+                        /** @default Idempotency-Key must be 1-255 characters */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "idempotencyKeyReused";
+                        /** @constant */
+                        status: 422;
+                        /** @default This Idempotency-Key was already used with a different request */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "tooManyRequests";
+                        /** @constant */
+                        status: 429;
+                        /** @default Too many requests */
+                        message: string;
+                        data?: unknown;
+                    } | {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalRateLimited";
+                        /** @constant */
+                        status: 429;
+                        /** @default Zalo is limiting this account. Wait a while before trying again. */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 500 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "INTERNAL_SERVER_ERROR";
+                        /** @constant */
+                        status: 500;
+                        /** @default An unexpected error occurred */
+                        message: string;
+                        data?: unknown;
+                    } | components["schemas"]["UndefinedError"];
+                };
+            };
+            /** @description 503 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        defined: true;
+                        /** @constant */
+                        code: "zaloPersonalUnavailable";
+                        /** @constant */
+                        status: 503;
+                        /** @default Could not reach Zalo. Try again shortly. */
                         message: string;
                         data?: unknown;
                     } | components["schemas"]["UndefinedError"];

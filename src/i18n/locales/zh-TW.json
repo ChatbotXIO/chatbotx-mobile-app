@@ -135,7 +135,9 @@
     "emptyUnread": "你已全部看完",
     "emptyFollowing": "沒有已追蹤的對話",
     "emptyBot": "沒有由機器人處理的對話",
-    "inboxTitle": "收件匣"
+    "inboxTitle": "收件匣",
+    "a11yTags": "標籤：{{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "輸入訊息",

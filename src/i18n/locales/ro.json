@@ -135,7 +135,9 @@
     "emptyUnread": "Ești la zi cu tot",
     "emptyFollowing": "Nicio conversație urmărită",
     "emptyBot": "Nicio conversație gestionată de bot",
-    "inboxTitle": "Mesaje primite"
+    "inboxTitle": "Mesaje primite",
+    "a11yTags": "Etichete: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Scrie un mesaj",

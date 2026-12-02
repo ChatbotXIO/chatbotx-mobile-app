@@ -24,6 +24,8 @@ interface ChipProps {
   color?: string;
   size?: Size;
   disabled?: boolean;
+  /** Caps the chip's width and truncates the label to one line (long tag names in dense rows). */
+  maxWidth?: number;
 }
 
 const SIZE_PADDING: Record<Size, number> = { sm: 6, md: 8 };
@@ -42,6 +44,7 @@ export function Chip({
   color,
   size = 'md',
   disabled = false,
+  maxWidth,
 }: ChipProps) {
   const { t } = useTranslation();
   const { colors, radius, spacing } = useTheme();
@@ -81,6 +84,7 @@ export function Chip({
           paddingEnd: onRemove ? spacing.xs : spacing.ms,
           gap: spacing.xs,
           opacity: disabled ? 0.5 : 1,
+          maxWidth,
         },
       ]}
     >
@@ -89,7 +93,12 @@ export function Chip({
       ) : (
         leading
       )}
-      <Text variant="caption" numeric style={{ color: textColorStyle, fontWeight: '600' }}>
+      <Text
+        variant="caption"
+        numeric
+        numberOfLines={maxWidth === undefined ? undefined : 1}
+        style={{ color: textColorStyle, fontWeight: '600', flexShrink: 1 }}
+      >
         {label}
       </Text>
       {onRemove ? (

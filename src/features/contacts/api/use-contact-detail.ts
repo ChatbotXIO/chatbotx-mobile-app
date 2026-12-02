@@ -18,6 +18,8 @@ export interface ContactTag {
   id: string;
   name: string;
   folderId: string | null;
+  /** `#RRGGBB`, or null when the tag has no color. */
+  color: string | null;
 }
 
 type ContactCustomFieldValue = ContactCustomFieldsResponse['data'][number];
@@ -60,7 +62,12 @@ export function useContactDetail(workspaceId: string | null, contactId: string |
       const { contactCustomFields: _ignored, ...contact } = contactResult.data;
       return {
         ...contact,
-        tags: (contact.tags ?? []).map(({ id, name, folderId }) => ({ id, name, folderId })),
+        tags: (contact.tags ?? []).map(({ id, name, folderId, color }) => ({
+          id,
+          name,
+          folderId,
+          color,
+        })),
         contactNotes: contact.contactNotes ?? [],
         contactInboxes: contact.contactInboxes ?? [],
         customFields: fieldsResult.data.data,

@@ -5,6 +5,18 @@ import { ApiError } from '@/api/errors';
 import { queryKeys } from '@/api/query-keys';
 import { fetchAllPages, MAX_PER_PAGE } from '@/api/pagination';
 import type { ContactDetail, ContactTag } from '@/features/contacts/api/use-contact-detail';
+import {
+  conversationListPredicate,
+  patchConversationListCache,
+  rollbackConversationListCache,
+  type ConversationListSnapshot,
+} from '@/features/conversations/lib/patch-conversation-list-cache';
+import {
+  addTagToPreview,
+  mapContactTags,
+  removeTagFromPreview,
+} from '@/features/conversations/lib/conversation-tags';
+import { invalidateContactListsForContacts } from '@/features/contacts/lib/invalidate-contact-lists';
 import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier';
 
 export type WorkspaceTag = ContactTag;
@@ -34,8 +46,10 @@ export function useWorkspaceTags(workspaceId: string | null) {
  *
  * Optimistic: takes the full tag object (not just an id) so `onMutate` can push it straight into
  * the cached contact-detail's `tags` array and the UI shows the new chip immediately.
- * On error only this tag is reverted (concurrent tag mutations stay intact); `onError`
- * invalidates to reconcile with server truth (the response body is untyped in the generated
+ * Also patches the conversations-list tag preview. On error only this tag is reverted (concurrent
+ * tag mutations stay intact), the list patch is rolled back via its snapshot, and the detail is
+ * invalidated; `onSettled` invalidates contact and conversation lists to reconcile with server
+ * truth (the response body is untyped in the generated
  * schema, so there's nothing authoritative to merge in on success).
  */
 export function useAddContactTag(workspaceId: string, contactId: string) {
@@ -51,16 +65,31 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
       if (error) throw new ApiError(error);
     },
     onMutate: async (tag: WorkspaceTag) => {
-      await queryClient.cancelQueries({ queryKey: detailKey });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: detailKey }),
+        queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) }),
+      ]);
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
-      const added = !!previous && !previous.tags.some((existing) => existing.id === tag.id);
+      const alreadyAssigned = previous?.tags.some((existing) => existing.id === tag.id) ?? false;
+      const added = !!previous && !alreadyAssigned;
+      // Without the cached detail we can't tell whether the tag is already assigned (it may sit
+      // outside a full preview), so patching could count it twice — leave the lists to the refetch.
+      const conversationsSnapshot: ConversationListSnapshot = added
+        ? patchConversationListCache(
+            queryClient,
+            workspaceId,
+            mapContactTags(contactId, (contact) =>
+              addTagToPreview(contact, { id: tag.id, name: tag.name, color: tag.color }),
+            ),
+          )
+        : new Map();
       if (previous && added) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
           tags: [...previous.tags, tag],
         });
       }
-      return { added };
+      return { added, conversationsSnapshot };
     },
     onError: (_err, tag, context) => {
       // Revert only a tag this mutation added (a tag that was already present stays), and only
@@ -70,15 +99,21 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
           current ? { ...current, tags: current.tags.filter((t) => t.id !== tag.id) } : current,
         );
       }
+      if (context) rollbackConversationListCache(queryClient, context.conversationsSnapshot);
       void queryClient.invalidateQueries({ queryKey: detailKey });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
+      invalidateContactListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
 }
 
 /** `contacts.removeTags` —
  * `DELETE /v1/contacts/{identifier}/tags`, body `{ tagIds: string[] }`.
- * Optimistic: removes the tag from the cached contact-detail's `tags` array immediately, rolls
- * back on error, reconciles with an invalidation only on failure. */
+ * Optimistic: removes the tag from the cached contact-detail's `tags` array and the
+ * conversations-list tag preview immediately, rolls both back on error (refetching the detail),
+ * and refetches contact and conversation lists on settle. */
 export function useRemoveContactTag(workspaceId: string, contactId: string) {
   const queryClient = useQueryClient();
   const detailKey = queryKeys.ws.contacts.detail(workspaceId, contactId);
@@ -92,15 +127,27 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
       if (error) throw new ApiError(error);
     },
     onMutate: async (tagId: string) => {
-      await queryClient.cancelQueries({ queryKey: detailKey });
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: detailKey }),
+        queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) }),
+      ]);
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
+      const notAssigned = previous ? !previous.tags.some((tag) => tag.id === tagId) : false;
+      // Mirrors the add path's guard: a tag the cached detail doesn't hold would be un-counted.
+      const conversationsSnapshot: ConversationListSnapshot = notAssigned
+        ? new Map()
+        : patchConversationListCache(
+            queryClient,
+            workspaceId,
+            mapContactTags(contactId, (contact) => removeTagFromPreview(contact, tagId)),
+          );
       if (previous) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
           tags: previous.tags.filter((tag) => tag.id !== tagId),
         });
       }
-      return { removedTag: previous?.tags.find((tag) => tag.id === tagId) };
+      return { removedTag: previous?.tags.find((tag) => tag.id === tagId), conversationsSnapshot };
     },
     onError: (_err, _tagId, context) => {
       // Restore only this tag so concurrent tag mutations are not undone with it.
@@ -112,7 +159,12 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
             : current,
         );
       }
+      if (context) rollbackConversationListCache(queryClient, context.conversationsSnapshot);
       void queryClient.invalidateQueries({ queryKey: detailKey });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
+      invalidateContactListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
 }

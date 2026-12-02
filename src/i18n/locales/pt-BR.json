@@ -135,7 +135,9 @@
     "emptyUnread": "Você está em dia",
     "emptyFollowing": "Nenhuma conversa seguida",
     "emptyBot": "Nenhuma conversa atendida pelo bot",
-    "inboxTitle": "Caixa de entrada"
+    "inboxTitle": "Caixa de entrada",
+    "a11yTags": "Tags: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Digite uma mensagem",

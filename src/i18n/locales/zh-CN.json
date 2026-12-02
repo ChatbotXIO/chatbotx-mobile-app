@@ -135,7 +135,9 @@
     "emptyUnread": "你已全部看完",
     "emptyFollowing": "没有已关注的对话",
     "emptyBot": "没有由机器人处理的对话",
-    "inboxTitle": "收件箱"
+    "inboxTitle": "收件箱",
+    "a11yTags": "标签：{{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "输入消息",

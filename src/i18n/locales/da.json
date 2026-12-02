@@ -125,7 +125,9 @@
     "emptyUnread": "Du er helt opdateret",
     "emptyFollowing": "Ingen fulgte samtaler",
     "emptyBot": "Ingen samtaler håndteret af botten",
-    "inboxTitle": "Indbakke"
+    "inboxTitle": "Indbakke",
+    "a11yTags": "Tags: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Skriv en besked",

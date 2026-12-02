@@ -125,7 +125,9 @@
     "emptyUnread": "Estás al día",
     "emptyFollowing": "No hay conversaciones seguidas",
     "emptyBot": "No hay conversaciones atendidas por el bot",
-    "inboxTitle": "Bandeja de entrada"
+    "inboxTitle": "Bandeja de entrada",
+    "a11yTags": "Etiquetas: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Escribe un mensaje",

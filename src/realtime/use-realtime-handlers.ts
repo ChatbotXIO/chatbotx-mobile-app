@@ -2,6 +2,8 @@ import { notifyManager, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { queryKeys } from '@/api/query-keys';
+import { invalidateContactListsForContacts } from '@/features/contacts/lib/invalidate-contact-lists';
+import { invalidateConversationListsForContacts } from '@/features/conversations/lib/patch-conversation-list-cache';
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
 import {
   findTrackedClientId,
@@ -201,6 +203,26 @@ function settleTrackedSend(ids: { clientId?: string | null; messageId?: string |
   return clientId;
 }
 
+/** Refetches only what shows the affected contacts: conversation lists and contact lists whose
+ * cached rows include one of them (unrelated tag changes don't refetch every list) and those
+ * contacts' detail. */
+function invalidateContactTags(
+  queryClient: QueryClient,
+  workspaceId: string,
+  contactIds: string[],
+): void {
+  const ids = new Set(contactIds);
+
+  invalidateConversationListsForContacts(queryClient, workspaceId, ids);
+  invalidateContactListsForContacts(queryClient, workspaceId, ids);
+
+  for (const contactId of ids) {
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.ws.contacts.detail(workspaceId, contactId),
+    });
+  }
+}
+
 function applyOtherEvent(
   queryClient: QueryClient,
   workspaceId: string,
@@ -304,6 +326,11 @@ function applyOtherEvent(
             );
           });
       }
+      break;
+    }
+
+    case RealtimeEventType.contactTagsChanged: {
+      invalidateContactTags(queryClient, workspaceId, event.data.contactIds);
       break;
     }
 

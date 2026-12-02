@@ -31,7 +31,7 @@ function fakeConversation(overrides: Partial<ConversationListItem> = {}): Conver
     contactRepliedAt: null,
     contactInboxes: [{ channel: 'whatsapp' }],
     messages: [{ text: 'Hello there', attachmentCount: 0 }],
-    contact: { fullName: 'Jane Doe', avatar: null, blockedAt: null },
+    contact: { fullName: 'Jane Doe', avatar: null, blockedAt: null, tagPreview: [], tagCount: 0 },
     assignedUser: null,
     assignedInboxTeam: null,
     ...overrides,
@@ -211,5 +211,30 @@ describe('ConversationRow', () => {
     expect(label).toContain('Jane Doe');
     expect(label).toContain('Hello there');
     expect(label).not.toMatch(/GMT|AM|PM/);
+  });
+
+  it('renders contact tags and names them in the accessibility label', async () => {
+    await render(
+      <ConversationRow
+        conversation={fakeConversation({
+          contact: {
+            fullName: 'Jane Doe',
+            avatar: null,
+            blockedAt: null,
+            tagPreview: [{ id: '1', name: 'VIP', color: '#FF0000' }],
+            tagCount: 5,
+          },
+        } as unknown as Partial<ConversationListItem>)}
+        onPress={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('VIP', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByLabelText(/Tags: VIP.*\+4/)).toBeTruthy();
+  });
+
+  it('renders no tag line when the contact has no tags', async () => {
+    await render(<ConversationRow conversation={fakeConversation()} onPress={() => {}} />);
+    expect(screen.queryByLabelText(/Tags:/)).toBeNull();
   });
 });

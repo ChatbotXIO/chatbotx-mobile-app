@@ -125,7 +125,9 @@
     "emptyUnread": "Du bist auf dem neuesten Stand",
     "emptyFollowing": "Keine gefolgten Unterhaltungen",
     "emptyBot": "Keine vom Bot bearbeiteten Unterhaltungen",
-    "inboxTitle": "Posteingang"
+    "inboxTitle": "Posteingang",
+    "a11yTags": "Tags: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Nachricht eingeben",

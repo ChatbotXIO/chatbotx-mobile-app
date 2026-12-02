@@ -125,7 +125,9 @@
     "emptyUnread": "Kaikki luettu",
     "emptyFollowing": "Ei seurattuja keskusteluja",
     "emptyBot": "Botin käsittelemiä keskusteluja ei ole",
-    "inboxTitle": "Saapuneet"
+    "inboxTitle": "Saapuneet",
+    "a11yTags": "Tunnisteet: {{tags}}",
+    "moreTags": "+{{count}}"
   },
   "chat": {
     "typeAMessage": "Kirjoita viesti",
