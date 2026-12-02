@@ -4,6 +4,7 @@ import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { queryKeys } from '@/api/query-keys';
 import type { operations } from '@/api/generated/schema';
+import type { ContactFilter } from '@/features/contacts/lib/contact-filter';
 
 /**
  * `contacts.list` (`GET /v1/contacts`) uses
@@ -14,8 +15,7 @@ import type { operations } from '@/api/generated/schema';
  *
  * KNOWN LIMITATION: unlike conversations-list, this endpoint has no first-class
  * `assignedId` field — the only way to filter contacts by assignment is the generic `contactFilter`
- * condition-builder DSL, which this app deliberately doesn't expose (see filter-sheet.tsx's own
- * note on the conversations side). That means `onlyAssignedContacts` (from `usePermissions`)
+ * condition-builder DSL, which this app only uses for the Tags shortcut. That means `onlyAssignedContacts` (from `usePermissions`)
  * can be enforced on the conversations tab but NOT on this contacts directory — a restricted
  * member can browse the full contact list here even though their conversation view is scoped to
  * their own assignments. Closing this gap would require building the `contactFilter` DSL query,
@@ -32,9 +32,17 @@ const PER_PAGE = 30;
  * closest recency column on a contact. */
 const SORT = [{ id: 'updatedAt', desc: true }];
 
-export function useContactsInfinite(workspaceId: string | null, keyword: string) {
+interface ContactsInfiniteOptions {
+  keyword: string;
+  contactFilter?: ContactFilter;
+}
+
+export function useContactsInfinite(
+  workspaceId: string | null,
+  { keyword, contactFilter }: ContactsInfiniteOptions,
+) {
   return useInfiniteQuery({
-    queryKey: queryKeys.ws.contacts.list(workspaceId ?? '', { keyword, sort: SORT }),
+    queryKey: queryKeys.ws.contacts.list(workspaceId ?? '', { keyword, contactFilter, sort: SORT }),
     enabled: workspaceId !== null,
     initialPageParam: 1,
     queryFn: async ({ pageParam }): Promise<ListContactsResponse> => {
@@ -45,6 +53,7 @@ export function useContactsInfinite(workspaceId: string | null, keyword: string)
             perPage: PER_PAGE,
             sort: SORT,
             keyword: keyword || undefined,
+            contactFilter,
             include: ['tags', 'inboxes', 'conversation'],
           },
         },

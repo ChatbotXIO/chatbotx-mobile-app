@@ -127,7 +127,8 @@
     "emptyBot": "אין שיחות המטופלות על ידי הבוט",
     "inboxTitle": "תיבת דואר נכנס",
     "a11yTags": "תגיות: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "תגיות"
   },
   "chat": {
     "typeAMessage": "הקלד הודעה",
@@ -272,7 +273,11 @@
     "editNote": "ערוך הערה",
     "deleteNote": "מחק הערה",
     "deleteNoteConfirm": "ההערה תימחק לצמיתות.",
-    "notePlaceholder": "כתוב הערה…"
+    "notePlaceholder": "כתוב הערה…",
+    "filters": "מסננים",
+    "clearFilters": "נקה מסננים",
+    "emptyFiltered": "אין אנשי קשר התואמים למסננים",
+    "filterTags": "סינון לפי תגית"
   },
   "flows": {
     "title": "תהליכים",

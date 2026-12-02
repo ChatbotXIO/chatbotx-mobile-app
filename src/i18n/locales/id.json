@@ -127,7 +127,8 @@
     "emptyBot": "Tidak ada percakapan yang ditangani bot",
     "inboxTitle": "Kotak masuk",
     "a11yTags": "Tag: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Tag"
   },
   "chat": {
     "typeAMessage": "Ketik pesan",
@@ -272,7 +273,11 @@
     "editNote": "Ubah catatan",
     "deleteNote": "Hapus catatan",
     "deleteNoteConfirm": "Catatan ini akan dihapus permanen.",
-    "notePlaceholder": "Tulis catatan…"
+    "notePlaceholder": "Tulis catatan…",
+    "filters": "Filter",
+    "clearFilters": "Hapus filter",
+    "emptyFiltered": "Tidak ada kontak yang cocok dengan filter Anda",
+    "filterTags": "Filter berdasarkan tag"
   },
   "flows": {
     "title": "Alur",

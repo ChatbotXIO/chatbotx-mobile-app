@@ -33,10 +33,43 @@ describe('useContactsInfinite', () => {
     const wrapper = ({ children }: PropsWithChildren) =>
       createElement(QueryClientProvider, { client: queryClient }, children);
 
-    const { result } = await renderHook(() => useContactsInfinite('ws-1', ''), { wrapper });
+    const { result } = await renderHook(() => useContactsInfinite('1', { keyword: '' }), {
+      wrapper,
+    });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.hasNextPage).toBe(false);
+    queryClient.clear();
+  });
+
+  it('sends contactFilter as a tags condition only when tags are selected', async () => {
+    const mockedGet = apiClient.GET as jest.Mock;
+    mockedGet.mockReset();
+    mockedGet.mockResolvedValue({ data: { data: [], pageCount: 1 }, error: undefined });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client: queryClient }, children);
+    const contactFilter = {
+      operator: 'and' as const,
+      conditions: [{ field: 'tags' as const, operator: 'in' as const, value: ['7', '9'] }],
+    };
+
+    const { result } = await renderHook(
+      () => useContactsInfinite('1', { keyword: 'Nguyen Van', contactFilter }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const [, options] = mockedGet.mock.calls[0];
+    expect(options.params.query.contactFilter).toEqual(contactFilter);
+    expect(options.params.query.keyword).toBe('Nguyen Van');
+
+    mockedGet.mockClear();
+    const { result: plain } = await renderHook(() => useContactsInfinite('2', { keyword: '' }), {
+      wrapper,
+    });
+    await waitFor(() => expect(plain.current.isSuccess).toBe(true));
+    expect(mockedGet.mock.calls[0][1].params.query.contactFilter).toBeUndefined();
     queryClient.clear();
   });
 });

@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { ContactFilter } from '@/features/contacts/lib/contact-filter';
+
 /** Channel enum values from `conversationsAPI.listConversationsByPOSTAuthenticatedAPI` (generated
  * schema.ts) — the single-channel filter field, not the per-conversation contactInbox channel. */
 export type ConversationChannelFilter =
@@ -31,13 +33,18 @@ interface ConversationFiltersState {
   status: ConversationStatusFilter[] | undefined;
   keyword: string;
   botEnabled: boolean | null | undefined;
+  /** Contact-level filter (tags today), keyed by workspace — the store is global and persisted,
+   * so an unkeyed value would leak one workspace's tag ids into another. */
+  contactFilterByWorkspace: Record<string, ContactFilter>;
   setBotCategory: (value: BotCategoryFilter | undefined) => void;
   setAssignedId: (value: string | null | undefined) => void;
   setChannel: (value: ConversationChannelFilter | undefined) => void;
   setStatus: (value: ConversationStatusFilter[] | undefined) => void;
   setKeyword: (value: string) => void;
   setBotEnabled: (value: boolean | null | undefined) => void;
-  reset: () => void;
+  setContactFilter: (workspaceId: string, filter: ContactFilter | undefined) => void;
+  /** Resets the quick filters; with a `workspaceId` also clears that workspace's contact filter. */
+  reset: (workspaceId?: string | null) => void;
 }
 
 const defaultFilters = {
@@ -49,17 +56,38 @@ const defaultFilters = {
   botEnabled: undefined,
 } as const;
 
+function withoutWorkspace(
+  byWorkspace: Record<string, ContactFilter>,
+  workspaceId: string,
+): Record<string, ContactFilter> {
+  const { [workspaceId]: _removed, ...rest } = byWorkspace;
+  return rest;
+}
+
 export const useConversationFilters = create<ConversationFiltersState>()(
   persist(
     (set) => ({
       ...defaultFilters,
+      contactFilterByWorkspace: {},
       setBotCategory: (botCategory) => set({ botCategory }),
       setAssignedId: (assignedId) => set({ assignedId }),
       setChannel: (channel) => set({ channel }),
       setStatus: (status) => set({ status }),
       setKeyword: (keyword) => set({ keyword }),
       setBotEnabled: (botEnabled) => set({ botEnabled }),
-      reset: () => set(defaultFilters),
+      setContactFilter: (workspaceId, filter) =>
+        set((state) => ({
+          contactFilterByWorkspace: filter
+            ? { ...state.contactFilterByWorkspace, [workspaceId]: filter }
+            : withoutWorkspace(state.contactFilterByWorkspace, workspaceId),
+        })),
+      reset: (workspaceId) =>
+        set((state) => ({
+          ...defaultFilters,
+          contactFilterByWorkspace: workspaceId
+            ? withoutWorkspace(state.contactFilterByWorkspace, workspaceId)
+            : state.contactFilterByWorkspace,
+        })),
     }),
     {
       name: 'conversation-filters-store',

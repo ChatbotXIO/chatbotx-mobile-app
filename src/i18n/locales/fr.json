@@ -127,7 +127,8 @@
     "emptyBot": "Aucune conversation gérée par le bot",
     "inboxTitle": "Boîte de réception",
     "a11yTags": "Étiquettes : {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Étiquettes"
   },
   "chat": {
     "typeAMessage": "Écrire un message",
@@ -272,7 +273,11 @@
     "editNote": "Modifier la note",
     "deleteNote": "Supprimer la note",
     "deleteNoteConfirm": "Cette note sera supprimée définitivement.",
-    "notePlaceholder": "Écrire une note…"
+    "notePlaceholder": "Écrire une note…",
+    "filters": "Filtres",
+    "clearFilters": "Effacer les filtres",
+    "emptyFiltered": "Aucun contact ne correspond à vos filtres",
+    "filterTags": "Filtrer par étiquette"
   },
   "flows": {
     "title": "Flux",

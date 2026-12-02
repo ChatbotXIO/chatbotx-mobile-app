@@ -127,7 +127,8 @@
     "emptyBot": "Ingen samtaler håndteret af botten",
     "inboxTitle": "Indbakke",
     "a11yTags": "Tags: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Tags"
   },
   "chat": {
     "typeAMessage": "Skriv en besked",
@@ -272,7 +273,11 @@
     "editNote": "Rediger note",
     "deleteNote": "Slet note",
     "deleteNoteConfirm": "Denne note slettes permanent.",
-    "notePlaceholder": "Skriv en note…"
+    "notePlaceholder": "Skriv en note…",
+    "filters": "Filtre",
+    "clearFilters": "Ryd filtre",
+    "emptyFiltered": "Ingen kontakter matcher dine filtre",
+    "filterTags": "Filtrer efter tag"
   },
   "flows": {
     "title": "Flows",

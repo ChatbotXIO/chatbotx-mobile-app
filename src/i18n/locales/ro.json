@@ -137,7 +137,8 @@
     "emptyBot": "Nicio conversație gestionată de bot",
     "inboxTitle": "Mesaje primite",
     "a11yTags": "Etichete: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Etichete"
   },
   "chat": {
     "typeAMessage": "Scrie un mesaj",
@@ -284,7 +285,11 @@
     "editNote": "Editează nota",
     "deleteNote": "Șterge nota",
     "deleteNoteConfirm": "Această notă va fi ștearsă definitiv.",
-    "notePlaceholder": "Scrie o notă…"
+    "notePlaceholder": "Scrie o notă…",
+    "filters": "Filtre",
+    "clearFilters": "Șterge filtrele",
+    "emptyFiltered": "Niciun contact nu corespunde filtrelor",
+    "filterTags": "Filtrează după etichetă"
   },
   "flows": {
     "title": "Fluxuri",

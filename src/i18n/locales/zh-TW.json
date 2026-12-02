@@ -137,7 +137,8 @@
     "emptyBot": "沒有由機器人處理的對話",
     "inboxTitle": "收件匣",
     "a11yTags": "標籤：{{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "標籤"
   },
   "chat": {
     "typeAMessage": "輸入訊息",
@@ -282,7 +283,11 @@
     "editNote": "編輯備註",
     "deleteNote": "刪除備註",
     "deleteNoteConfirm": "此備註將被永久刪除。",
-    "notePlaceholder": "寫下備註…"
+    "notePlaceholder": "寫下備註…",
+    "filters": "篩選",
+    "clearFilters": "清除篩選",
+    "emptyFiltered": "沒有符合篩選條件的聯絡人",
+    "filterTags": "依標籤篩選"
   },
   "flows": {
     "title": "流程",

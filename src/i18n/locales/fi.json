@@ -127,7 +127,8 @@
     "emptyBot": "Botin käsittelemiä keskusteluja ei ole",
     "inboxTitle": "Saapuneet",
     "a11yTags": "Tunnisteet: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Tunnisteet"
   },
   "chat": {
     "typeAMessage": "Kirjoita viesti",
@@ -272,7 +273,11 @@
     "editNote": "Muokkaa muistiinpanoa",
     "deleteNote": "Poista muistiinpano",
     "deleteNoteConfirm": "Tämä muistiinpano poistetaan pysyvästi.",
-    "notePlaceholder": "Kirjoita muistiinpano…"
+    "notePlaceholder": "Kirjoita muistiinpano…",
+    "filters": "Suodattimet",
+    "clearFilters": "Tyhjennä suodattimet",
+    "emptyFiltered": "Mikään yhteystieto ei vastaa suodattimia",
+    "filterTags": "Suodata tunnisteen mukaan"
   },
   "flows": {
     "title": "Flow't",

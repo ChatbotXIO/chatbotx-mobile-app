@@ -1,11 +1,12 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import type { RefObject } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { FilterChip } from '@/components/ui/filter-chip';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
 import { SheetModal } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
@@ -15,6 +16,9 @@ import type {
   ConversationStatusFilter,
 } from '@/features/conversations/stores/use-conversation-filters';
 import { useConversationFilters } from '@/features/conversations/stores/use-conversation-filters';
+import { TagFilterSection } from '@/features/contacts/components/tag-filter-section';
+import { getTagIds, setTagIds } from '@/features/contacts/lib/contact-filter';
+import { useWorkspaceStore } from '@/stores/use-workspace-store';
 import { useTheme } from '@/theme/use-theme';
 
 /** All 9 channel enum values the backend accepts for this filter (see
@@ -65,9 +69,8 @@ interface FilterSheetProps {
 
 /** Filter sheet for the conversations list — form controls map 1:1 to the top-level fields
  * `listConversationsByPOSTAuthenticatedAPI` accepts (see use-conversation-filters.ts). The
- * advanced `contactFilter` condition-builder from that schema is not exposed here — it's a
- * large audience-builder DSL that belongs to a dedicated "advanced search" surface, not this
- * quick filter sheet. */
+ * `contactFilter` is only exposed through the Tags shortcut — the full condition builder is a
+ * large audience-builder DSL that doesn't belong in this quick filter sheet. */
 export function FilterSheet({ sheetRef }: FilterSheetProps) {
   const { t } = useTranslation();
   const { spacing } = useTheme();
@@ -81,6 +84,11 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
   const botEnabled = useConversationFilters((state) => state.botEnabled);
   const setBotEnabled = useConversationFilters((state) => state.setBotEnabled);
   const reset = useConversationFilters((state) => state.reset);
+  const workspaceId = useWorkspaceStore((state) => state.currentWorkspaceId);
+  const contactFilter = useConversationFilters((state) =>
+    workspaceId ? state.contactFilterByWorkspace[workspaceId] : undefined,
+  );
+  const setContactFilter = useConversationFilters((state) => state.setContactFilter);
 
   function toggleStatus(value: ConversationStatusFilter) {
     const current = status ?? [];
@@ -114,7 +122,7 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
             {CHANNEL_OPTIONS.map((option) => {
               const active = (channel ?? 'all') === option.value;
               return (
-                <StatusChip
+                <FilterChip
                   key={option.value}
                   label={t(option.labelKey)}
                   active={active}
@@ -161,7 +169,7 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
             {STATUS_OPTIONS.map((option) => {
               const active = (status ?? []).includes(option.value);
               return (
-                <StatusChip
+                <FilterChip
                   key={option.value}
                   label={t(option.labelKey)}
                   active={active}
@@ -172,43 +180,37 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
           </View>
         </View>
 
-        <Button label={t('conversations.clearFilters')} variant="secondary" onPress={reset} />
-        <Button
-          label={t('common.done')}
-          variant="primary"
-          onPress={() => sheetRef.current?.dismiss()}
-        />
+        {workspaceId ? (
+          <TagFilterSection
+            workspaceId={workspaceId}
+            label={t('conversations.tags')}
+            selectedIds={getTagIds(contactFilter)}
+            onChange={(ids) => setContactFilter(workspaceId, setTagIds(contactFilter, ids))}
+          />
+        ) : null}
+
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <Button
+              label={t('conversations.clearFilters')}
+              variant="secondary"
+              size="sm"
+              fullWidth
+              onPress={() => reset(workspaceId)}
+            />
+          </View>
+          <View style={styles.action}>
+            <Button
+              label={t('common.done')}
+              variant="primary"
+              size="sm"
+              fullWidth
+              onPress={() => sheetRef.current?.dismiss()}
+            />
+          </View>
+        </View>
       </BottomSheetScrollView>
     </SheetModal>
-  );
-}
-
-function StatusChip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  const { colors, radius, spacing } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[
-        styles.statusChip,
-        {
-          backgroundColor: active ? colors.brand : colors.surface2,
-          borderRadius: radius.full,
-          paddingHorizontal: spacing.ms,
-        },
-      ]}
-    >
-      <Text variant="caption" color={active ? 'inverse' : 'primary'}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -216,12 +218,16 @@ const styles = StyleSheet.create({
   section: {
     gap: 8,
   },
+  actions: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  action: {
+    flex: 1,
+  },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  statusChip: {
-    paddingVertical: 6,
   },
 });

@@ -23,6 +23,7 @@ const mockedUsePermissions = usePermissions as jest.Mock;
 afterEach(() => {
   mockedGet.mockReset();
   mockedUsePermissions.mockReset();
+  useConversationFilters.setState({ contactFilterByWorkspace: {} });
   useConversationFilters.getState().reset();
 });
 
@@ -57,6 +58,36 @@ describe('useConversationsInfinite', () => {
     expect(options.params.query).not.toHaveProperty('status');
 
     await unmount();
+    queryClient.clear();
+    queryClient.unmount();
+  });
+
+  it('sends contactFilter only for the current workspace and only when tags are selected', async () => {
+    mockedUsePermissions.mockReturnValue({ onlyAssignedContacts: false, isLoading: false });
+    mockedGet.mockResolvedValue({ data: { data: [], nextCursor: null }, error: undefined });
+    const filter = {
+      operator: 'and' as const,
+      conditions: [{ field: 'tags' as const, operator: 'in' as const, value: ['7'] }],
+    };
+    useConversationFilters.getState().setContactFilter('1', filter);
+
+    const queryClient = new QueryClient();
+    const { result, unmount } = await renderHook(() => useConversationsInfinite('1'), {
+      wrapper: wrapper(queryClient),
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mockedGet.mock.calls[0][1].params.query.contactFilter).toEqual(filter);
+    await unmount();
+
+    mockedGet.mockClear();
+    const { result: other, unmount: unmountOther } = await renderHook(
+      () => useConversationsInfinite('2'),
+      { wrapper: wrapper(queryClient) },
+    );
+    await waitFor(() => expect(other.current.isSuccess).toBe(true));
+    expect(mockedGet.mock.calls[0][1].params.query.contactFilter).toBeUndefined();
+
+    await unmountOther();
     queryClient.clear();
     queryClient.unmount();
   });

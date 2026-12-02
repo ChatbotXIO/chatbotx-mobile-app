@@ -137,7 +137,8 @@
     "emptyBot": "Nenhuma conversa atendida pelo bot",
     "inboxTitle": "Caixa de entrada",
     "a11yTags": "Etiquetas: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Etiquetas"
   },
   "chat": {
     "typeAMessage": "Escreva uma mensagem",
@@ -282,7 +283,11 @@
     "editNote": "Editar nota",
     "deleteNote": "Eliminar nota",
     "deleteNoteConfirm": "Esta nota será eliminada permanentemente.",
-    "notePlaceholder": "Escreva uma nota…"
+    "notePlaceholder": "Escreva uma nota…",
+    "filters": "Filtros",
+    "clearFilters": "Limpar filtros",
+    "emptyFiltered": "Nenhum contacto corresponde aos filtros",
+    "filterTags": "Filtrar por etiqueta"
   },
   "flows": {
     "title": "Fluxos",

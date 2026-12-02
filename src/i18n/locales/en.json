@@ -137,7 +137,8 @@
     "emptyBot": "No conversations handled by the bot",
     "inboxTitle": "Inbox",
     "a11yTags": "Tags: {{tags}}",
-    "moreTags": "+{{count}}"
+    "moreTags": "+{{count}}",
+    "tags": "Tags"
   },
   "chat": {
     "typeAMessage": "Type a message",
@@ -282,7 +283,11 @@
     "editNote": "Edit note",
     "deleteNote": "Delete note",
     "deleteNoteConfirm": "This note will be permanently deleted.",
-    "notePlaceholder": "Write a note…"
+    "notePlaceholder": "Write a note…",
+    "filters": "Filters",
+    "clearFilters": "Clear filters",
+    "emptyFiltered": "No contacts match your filters",
+    "filterTags": "Filter by tag"
   },
   "flows": {
     "title": "Flows",
