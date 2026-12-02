@@ -203,8 +203,9 @@ function settleTrackedSend(ids: { clientId?: string | null; messageId?: string |
   return clientId;
 }
 
-/** Refetches only what shows the affected contacts: conversation lists whose cached rows include
- * one of them (unrelated tag changes don't refetch every list) and those contacts' detail. */
+/** Refetches only what shows the affected contacts: conversation lists and contact lists whose
+ * cached rows include one of them (unrelated tag changes don't refetch every list) and those
+ * contacts' detail. */
 function invalidateContactTags(
   queryClient: QueryClient,
   workspaceId: string,

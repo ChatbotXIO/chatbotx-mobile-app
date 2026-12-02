@@ -221,7 +221,7 @@ describe('ConversationRow', () => {
             fullName: 'Jane Doe',
             avatar: null,
             blockedAt: null,
-            tagPreview: [{ id: 't1', name: 'VIP', color: '#FF0000' }],
+            tagPreview: [{ id: '1', name: 'VIP', color: '#FF0000' }],
             tagCount: 5,
           },
         } as unknown as Partial<ConversationListItem>)}

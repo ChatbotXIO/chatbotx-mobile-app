@@ -7,7 +7,6 @@ import { fetchAllPages, MAX_PER_PAGE } from '@/api/pagination';
 import type { ContactDetail, ContactTag } from '@/features/contacts/api/use-contact-detail';
 import {
   conversationListPredicate,
-  invalidateConversationListsForContacts,
   patchConversationListCache,
   rollbackConversationListCache,
   type ConversationListSnapshot,
@@ -47,8 +46,10 @@ export function useWorkspaceTags(workspaceId: string | null) {
  *
  * Optimistic: takes the full tag object (not just an id) so `onMutate` can push it straight into
  * the cached contact-detail's `tags` array and the UI shows the new chip immediately.
- * On error only this tag is reverted (concurrent tag mutations stay intact); `onError`
- * invalidates to reconcile with server truth (the response body is untyped in the generated
+ * Also patches the conversations-list tag preview. On error only this tag is reverted (concurrent
+ * tag mutations stay intact), the list patch is rolled back via its snapshot, and the detail is
+ * invalidated; `onSettled` invalidates contact and conversation lists to reconcile with server
+ * truth (the response body is untyped in the generated
  * schema, so there's nothing authoritative to merge in on success).
  */
 export function useAddContactTag(workspaceId: string, contactId: string) {
@@ -103,7 +104,7 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
       void queryClient.invalidateQueries({ queryKey: detailKey });
     },
     onSettled: () => {
-      invalidateConversationListsForContacts(queryClient, workspaceId, [contactId]);
+      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
       invalidateContactListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
@@ -111,8 +112,9 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
 
 /** `contacts.removeTags` —
  * `DELETE /v1/contacts/{identifier}/tags`, body `{ tagIds: string[] }`.
- * Optimistic: removes the tag from the cached contact-detail's `tags` array immediately, rolls
- * back on error, reconciles with an invalidation only on failure. */
+ * Optimistic: removes the tag from the cached contact-detail's `tags` array and the
+ * conversations-list tag preview immediately, rolls both back on error (refetching the detail),
+ * and refetches contact and conversation lists on settle. */
 export function useRemoveContactTag(workspaceId: string, contactId: string) {
   const queryClient = useQueryClient();
   const detailKey = queryKeys.ws.contacts.detail(workspaceId, contactId);
@@ -131,11 +133,15 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
         queryClient.cancelQueries({ predicate: conversationListPredicate(workspaceId) }),
       ]);
       const previous = queryClient.getQueryData<ContactDetail>(detailKey);
-      const conversationsSnapshot = patchConversationListCache(
-        queryClient,
-        workspaceId,
-        mapContactTags(contactId, (contact) => removeTagFromPreview(contact, tagId)),
-      );
+      const notAssigned = previous ? !previous.tags.some((tag) => tag.id === tagId) : false;
+      // Mirrors the add path's guard: a tag the cached detail doesn't hold would be un-counted.
+      const conversationsSnapshot: ConversationListSnapshot = notAssigned
+        ? new Map()
+        : patchConversationListCache(
+            queryClient,
+            workspaceId,
+            mapContactTags(contactId, (contact) => removeTagFromPreview(contact, tagId)),
+          );
       if (previous) {
         queryClient.setQueryData<ContactDetail>(detailKey, {
           ...previous,
@@ -158,7 +164,7 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
       void queryClient.invalidateQueries({ queryKey: detailKey });
     },
     onSettled: () => {
-      invalidateConversationListsForContacts(queryClient, workspaceId, [contactId]);
+      queryClient.invalidateQueries({ predicate: conversationListPredicate(workspaceId) });
       invalidateContactListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });

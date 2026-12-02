@@ -421,4 +421,90 @@ describe('conversations-list cache sync', () => {
     expect(tagsOf(queryClient, 0)).toEqual([{ id: '20', name: 'Old', color: null }]);
     expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
   });
+
+  it('add settle invalidates every conversation list in the workspace, even without the contact', async () => {
+    mockedPost.mockResolvedValue({ error: undefined });
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const unrelatedKey = queryKeys.ws.conversations.list('1000', { q: 'x' } as never);
+    queryClient.setQueryData(unrelatedKey, {
+      pages: [
+        { data: [{ id: '13', contactId: '3', contact: { id: '3', tagPreview: [], tagCount: 0 } }] },
+      ],
+      pageParams: [undefined],
+    });
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(fakeTag('21', 'VIP'));
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(unrelatedKey)?.isInvalidated).toBe(true);
+  });
+
+  it('remove settle invalidates every conversation list in the workspace, even without the contact', async () => {
+    mockedDelete.mockResolvedValue({ error: undefined });
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    const unrelatedKey = queryKeys.ws.conversations.list('1000', { q: 'x' } as never);
+    queryClient.setQueryData(unrelatedKey, {
+      pages: [
+        { data: [{ id: '13', contactId: '3', contact: { id: '3', tagPreview: [], tagCount: 0 } }] },
+      ],
+      pageParams: [undefined],
+    });
+    const { result } = await renderHook(() => useRemoveContactTag('1000', '1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate('20');
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(unrelatedKey)?.isInvalidated).toBe(true);
+  });
+
+  it('leaves tagCount unchanged when removing a tag the cached detail does not contain', async () => {
+    mockedDelete.mockReturnValue(new Promise(() => {}));
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    queryClient.setQueryData(queryKeys.ws.contacts.detail('1000', '1'), fakeContact());
+    const { result } = await renderHook(() => useRemoveContactTag('1000', '1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate('20');
+    });
+
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: '20', name: 'Old', color: null }]);
+  });
+
+  it('leaves tagCount unchanged when adding an already-assigned tag', async () => {
+    mockedPost.mockReturnValue(new Promise(() => {}));
+    const queryClient = createTestQueryClient();
+    seedList(queryClient);
+    queryClient.setQueryData(
+      queryKeys.ws.contacts.detail('1000', '1'),
+      fakeContact({ tags: [fakeTag('20', 'Old')] }),
+    );
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate(fakeTag('20', 'Old'));
+    });
+
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
+  });
 });

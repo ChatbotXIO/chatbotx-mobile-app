@@ -277,8 +277,8 @@ describe('useRealtimeHandlers', () => {
 
     const events = Array.from({ length: 100 }, (_, i) =>
       createdEvent(
-        `m${i}`,
-        `conv-${i % 20}`,
+        `${1000 + i}`,
+        `${(i % 20) + 1}`,
         `2026-02-01T00:00:${String(i % 60).padStart(2, '0')}.000Z`,
       ),
     );

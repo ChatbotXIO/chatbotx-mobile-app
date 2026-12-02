@@ -240,11 +240,11 @@ describe('parseRealtimeEvent', () => {
     it('accepts a contactIds string array', () => {
       const raw = JSON.stringify({
         eventType: RealtimeEventType.contactTagsChanged,
-        data: { contactIds: ['c1', 'c2'] },
+        data: { contactIds: ['1', '2'] },
       });
       expect(parseRealtimeEvent(raw)).toEqual({
         eventType: RealtimeEventType.contactTagsChanged,
-        data: { contactIds: ['c1', 'c2'] },
+        data: { contactIds: ['1', '2'] },
       });
     });
 

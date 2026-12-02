@@ -11,7 +11,7 @@ type Contact = NonNullable<ConversationListItem['contact']>;
 
 const tag = (id: string, name: string) => ({ id, name, color: null });
 const contact = (tagPreview: Contact['tagPreview'], tagCount = tagPreview.length): Contact =>
-  ({ id: 'c1', tagPreview, tagCount }) as unknown as Contact;
+  ({ id: '1', tagPreview, tagCount }) as unknown as Contact;
 
 describe('addTagToPreview', () => {
   it('counts the tag and keeps the preview sorted by name then id', () => {
@@ -69,14 +69,14 @@ describe('mapContactTags', () => {
     ({ id, contactId, contact: contact([tag('1', 'A')]) }) as unknown as ConversationListItem;
 
   it('only rewrites rows of the given contact', () => {
-    const rows = [row('r1', 'c1'), row('r2', 'c2')];
-    const next = mapContactTags('c1', (c) => removeTagFromPreview(c, '1'))(rows);
+    const rows = [row('101', '1'), row('102', '2')];
+    const next = mapContactTags('1', (c) => removeTagFromPreview(c, '1'))(rows);
     expect(next[0].contact?.tagPreview).toEqual([]);
     expect(next[1]).toBe(rows[1]);
   });
 
   it('returns the same array when nothing changed', () => {
-    const rows = [row('r1', 'c1')];
-    expect(mapContactTags('c1', (c) => addTagToPreview(c, tag('1', 'A')))(rows)).toBe(rows);
+    const rows = [row('101', '1')];
+    expect(mapContactTags('1', (c) => addTagToPreview(c, tag('1', 'A')))(rows)).toBe(rows);
   });
 });
