@@ -2,6 +2,8 @@ import { notifyManager, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { queryKeys } from '@/api/query-keys';
+import { invalidateContactListsForContacts } from '@/features/contacts/lib/invalidate-contact-lists';
+import { invalidateConversationListsForContacts } from '@/features/conversations/lib/patch-conversation-list-cache';
 import { useChatStore } from '@/features/chat/stores/use-chat-store';
 import {
   findTrackedClientId,
@@ -18,7 +20,6 @@ import {
   applyMessageRemoved,
   applyMessageUpdated,
 } from './apply-message-events';
-import { invalidateConversationListsForContacts } from '@/features/conversations/lib/patch-conversation-list-cache';
 import type { InfiniteConversationsData } from './apply-conversation-events';
 import {
   applyConversationMessagesCreated,
@@ -213,6 +214,7 @@ function invalidateContactTags(
   const ids = new Set(contactIds);
 
   invalidateConversationListsForContacts(queryClient, workspaceId, ids);
+  invalidateContactListsForContacts(queryClient, workspaceId, ids);
 
   for (const contactId of ids) {
     void queryClient.invalidateQueries({

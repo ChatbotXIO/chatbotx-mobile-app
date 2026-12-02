@@ -84,7 +84,7 @@ export function Chip({
           paddingEnd: onRemove ? spacing.xs : spacing.ms,
           gap: spacing.xs,
           opacity: disabled ? 0.5 : 1,
-          ...(maxWidth === undefined ? null : { maxWidth }),
+          maxWidth,
         },
       ]}
     >

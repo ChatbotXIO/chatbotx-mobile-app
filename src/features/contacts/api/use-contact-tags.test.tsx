@@ -38,14 +38,14 @@ afterEach(() => {
 
 function fakeContact(overrides: Partial<ContactDetail> = {}): ContactDetail {
   return {
-    id: 'contact-1',
+    id: '1',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     avatar: null,
     phoneNumber: null,
     email: null,
     fullName: 'Jane Doe',
-    workspaceId: 'ws-1',
+    workspaceId: '1000',
     tags: [],
     customFields: [],
     contactNotes: [],
@@ -62,7 +62,8 @@ function fakeTag(id: string, name: string) {
     updatedAt: '2026-01-01T00:00:00.000Z',
     deletedAt: null,
     folderId: null,
-    workspaceId: 'ws-1',
+    color: '#FF0000',
+    workspaceId: '1000',
   } as unknown as ContactDetail['tags'][number];
 }
 
@@ -76,14 +77,14 @@ describe('useAddContactTag', () => {
   it('optimistically pushes the full tag object into the cached contact-detail tags array', async () => {
     mockedPost.mockResolvedValue({ error: undefined });
     const queryClient = createTestQueryClient();
-    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    const detailKey = queryKeys.ws.contacts.detail('1000', '1');
     queryClient.setQueryData(detailKey, fakeContact());
 
-    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
-    const tag = fakeTag('tag-1', 'VIP');
+    const tag = fakeTag('21', 'VIP');
     act(() => {
       result.current.mutate(tag);
     });
@@ -97,15 +98,15 @@ describe('useAddContactTag', () => {
   it('rolls back the optimistic tag on error', async () => {
     mockedPost.mockResolvedValue({ error: { message: 'boom' } });
     const queryClient = createTestQueryClient();
-    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    const detailKey = queryKeys.ws.contacts.detail('1000', '1');
     queryClient.setQueryData(detailKey, fakeContact());
 
-    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate(fakeTag('tag-1', 'VIP'));
+      result.current.mutate(fakeTag('21', 'VIP'));
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
@@ -135,15 +136,15 @@ describe('useAddContactTag', () => {
     mockedPost.mockResolvedValue({ error: undefined });
     const queryClient = createTestQueryClient();
     const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
-    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
+    const detailKey = queryKeys.ws.contacts.detail('1000', '1');
     queryClient.setQueryData(detailKey, fakeContact());
 
-    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate(fakeTag('tag-1', 'VIP'));
+      result.current.mutate(fakeTag('21', 'VIP'));
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -168,22 +169,45 @@ describe('useAddContactTag', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: detailKey });
   });
+
+  it('invalidates contacts lists that show the contact, and only those', async () => {
+    mockedPost.mockResolvedValue({ error: undefined });
+    const queryClient = createTestQueryClient();
+    const shownKey = queryKeys.ws.contacts.list('1000', { q: 'a' });
+    const otherKey = queryKeys.ws.contacts.list('1000', { q: 'b' });
+    const page = (id: string) => ({ pages: [{ data: [{ id }] }], pageParams: [undefined] });
+    queryClient.setQueryData(shownKey, page('1'));
+    queryClient.setQueryData(otherKey, page('2'));
+    queryClient.setQueryData(queryKeys.ws.contacts.detail('1000', '1'), fakeContact());
+    const invalidateSpy = jest.spyOn(queryClient, 'invalidateQueries');
+
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
+      wrapper: wrapper(queryClient),
+    });
+    act(() => {
+      result.current.mutate(fakeTag('21', 'VIP'));
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: shownKey, exact: true });
+    expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: otherKey, exact: true });
+  });
 });
 
 describe('useRemoveContactTag', () => {
   it('optimistically removes the tag from the cached contact-detail tags array', async () => {
     mockedDelete.mockResolvedValue({ error: undefined });
     const queryClient = createTestQueryClient();
-    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
-    const tag = fakeTag('tag-1', 'VIP');
+    const detailKey = queryKeys.ws.contacts.detail('1000', '1');
+    const tag = fakeTag('21', 'VIP');
     queryClient.setQueryData(detailKey, fakeContact({ tags: [tag] }));
 
-    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useRemoveContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate('tag-1');
+      result.current.mutate('21');
     });
 
     await waitFor(() => {
@@ -195,16 +219,16 @@ describe('useRemoveContactTag', () => {
   it('rolls back the optimistic removal on error', async () => {
     mockedDelete.mockResolvedValue({ error: { message: 'boom' } });
     const queryClient = createTestQueryClient();
-    const detailKey = queryKeys.ws.contacts.detail('ws-1', 'contact-1');
-    const tag = fakeTag('tag-1', 'VIP');
+    const detailKey = queryKeys.ws.contacts.detail('1000', '1');
+    const tag = fakeTag('21', 'VIP');
     queryClient.setQueryData(detailKey, fakeContact({ tags: [tag] }));
 
-    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useRemoveContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate('tag-1');
+      result.current.mutate('21');
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
@@ -270,7 +294,7 @@ describe('concurrent tag mutations', () => {
 });
 
 describe('conversations-list cache sync', () => {
-  const listKey = queryKeys.ws.conversations.list('ws-1', {} as never);
+  const listKey = queryKeys.ws.conversations.list('1000', {} as never);
 
   function seedList(queryClient: QueryClient) {
     queryClient.setQueryData(listKey, {
@@ -278,18 +302,18 @@ describe('conversations-list cache sync', () => {
         {
           data: [
             {
-              id: 'conv-1',
-              contactId: 'contact-1',
+              id: '11',
+              contactId: '1',
               contact: {
-                id: 'contact-1',
-                tagPreview: [{ id: 'tag-0', name: 'Old', color: null }],
+                id: '1',
+                tagPreview: [{ id: '20', name: 'Old', color: null }],
                 tagCount: 1,
               },
             },
             {
-              id: 'conv-2',
-              contactId: 'contact-2',
-              contact: { id: 'contact-2', tagPreview: [], tagCount: 0 },
+              id: '12',
+              contactId: '2',
+              contact: { id: '2', tagPreview: [], tagCount: 0 },
             },
           ],
         },
@@ -311,18 +335,18 @@ describe('conversations-list cache sync', () => {
     mockedPost.mockReturnValue(new Promise(() => {}));
     const queryClient = createTestQueryClient();
     seedList(queryClient);
-    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate(fakeTag('tag-1', 'VIP'));
+      result.current.mutate(fakeTag('21', 'VIP'));
     });
 
     await waitFor(() => expect(tagsOf(queryClient, 0)).toHaveLength(2));
     expect(tagsOf(queryClient, 0)).toEqual([
-      { id: 'tag-0', name: 'Old', color: null },
-      { id: 'tag-1', name: 'VIP', color: null },
+      { id: '20', name: 'Old', color: null },
+      { id: '21', name: 'VIP', color: '#FF0000' },
     ]);
     expect(contactOf(queryClient, 0)?.tagCount).toBe(2);
     expect(tagsOf(queryClient, 1)).toEqual([]);
@@ -333,16 +357,16 @@ describe('conversations-list cache sync', () => {
     mockedPost.mockResolvedValue({ error: { message: 'boom' } });
     const queryClient = createTestQueryClient();
     seedList(queryClient);
-    const { result } = await renderHook(() => useAddContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useAddContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate(fakeTag('tag-1', 'VIP'));
+      result.current.mutate(fakeTag('21', 'VIP'));
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(tagsOf(queryClient, 0)).toEqual([{ id: 'tag-0', name: 'Old', color: null }]);
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: '20', name: 'Old', color: null }]);
     expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
   });
 
@@ -350,12 +374,12 @@ describe('conversations-list cache sync', () => {
     mockedDelete.mockReturnValue(new Promise(() => {}));
     const queryClient = createTestQueryClient();
     seedList(queryClient);
-    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useRemoveContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate('tag-0');
+      result.current.mutate('20');
     });
 
     await waitFor(() => expect(tagsOf(queryClient, 0)).toEqual([]));
@@ -366,16 +390,16 @@ describe('conversations-list cache sync', () => {
     mockedDelete.mockResolvedValue({ error: { message: 'boom' } });
     const queryClient = createTestQueryClient();
     seedList(queryClient);
-    const { result } = await renderHook(() => useRemoveContactTag('ws-1', 'contact-1'), {
+    const { result } = await renderHook(() => useRemoveContactTag('1000', '1'), {
       wrapper: wrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutate('tag-0');
+      result.current.mutate('20');
     });
 
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(tagsOf(queryClient, 0)).toEqual([{ id: 'tag-0', name: 'Old', color: null }]);
+    expect(tagsOf(queryClient, 0)).toEqual([{ id: '20', name: 'Old', color: null }]);
     expect(contactOf(queryClient, 0)?.tagCount).toBe(1);
   });
 });

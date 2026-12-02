@@ -21,3 +21,17 @@ similar Node-crypto shims either.
 - `src/features/chat/api/generate-client-id.ts` uses `Math.random` on purpose — the backend
   types `clientId` as a numeric string (`zodBigintAsString()`), so a UUID would fail server
   validation. Don't "upgrade" it to `crypto.randomUUID()`.
+
+# Test fixtures: IDs
+
+Every entity ID in the backend (contact, conversation, tag, message, inbox, …) is a **bigint**,
+serialized over the API as a **numeric string** (`zodBigintAsString()`), e.g. `'1'`, `'42'`,
+`'9007199254740993'`.
+
+- In tests and mocks, never use readable placeholder IDs like `'contact-1'`, `'conv-1'`, `'tag-0'`.
+  Use numeric strings (`'1'`, `'2'`, …) so fixtures match what the server really returns and
+  schema validation / `BigInt(id)` / numeric sorting behave the same as in production.
+- Keep IDs as strings — never `number` (loses precision above 2^53) and never raw `bigint`
+  (not JSON-serializable).
+- When a test needs several distinct entities, give each a distinct numeric string and keep the
+  kinds apart by value range or a small helper, not by prefix.

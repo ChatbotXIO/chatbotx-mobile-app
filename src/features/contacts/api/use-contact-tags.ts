@@ -16,6 +16,7 @@ import {
   mapContactTags,
   removeTagFromPreview,
 } from '@/features/conversations/lib/conversation-tags';
+import { invalidateContactListsForContacts } from '@/features/contacts/lib/invalidate-contact-lists';
 import { toContactIdentifier } from '@/features/contacts/lib/contact-identifier';
 
 export type WorkspaceTag = ContactTag;
@@ -75,7 +76,7 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
         mapContactTags(contactId, (contact) =>
           alreadyAssigned
             ? contact
-            : addTagToPreview(contact, { id: tag.id, name: tag.name, color: tag.color ?? null }),
+            : addTagToPreview(contact, { id: tag.id, name: tag.name, color: tag.color }),
         ),
       );
       if (previous && added) {
@@ -99,6 +100,7 @@ export function useAddContactTag(workspaceId: string, contactId: string) {
     },
     onSettled: () => {
       invalidateConversationListsForContacts(queryClient, workspaceId, [contactId]);
+      invalidateContactListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
 }
@@ -153,6 +155,7 @@ export function useRemoveContactTag(workspaceId: string, contactId: string) {
     },
     onSettled: () => {
       invalidateConversationListsForContacts(queryClient, workspaceId, [contactId]);
+      invalidateContactListsForContacts(queryClient, workspaceId, [contactId]);
     },
   });
 }

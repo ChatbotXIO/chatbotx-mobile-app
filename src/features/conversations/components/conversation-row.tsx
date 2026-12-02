@@ -15,7 +15,7 @@ import { triggerHaptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/use-theme';
 
 import { ChannelBadge } from './channel-badge';
-import { ConversationTagRow } from './conversation-tag-row';
+import { ConversationTagRow, tagsAccessibilityLabel } from './conversation-tag-row';
 import { ConversationPreviewLine, previewText } from './conversation-preview-line';
 import { AssigneeBadge, StatusIconStrip } from './status-icons';
 import { useConversationTimeLabel } from './use-conversation-time-label';
@@ -57,17 +57,7 @@ export const ConversationRow = memo(function ConversationRow({
   const previewA11y = previewText(previewDescription, t);
 
   const tags = conversationTagsOf(conversation);
-  const tagNames = tags.preview.map((tag) => tag.name).join(', ');
-  const hiddenTagCount = Math.max(0, tags.count - tags.preview.length);
-  const tagsA11y =
-    tags.preview.length > 0
-      ? [
-          t('conversations.a11yTags', { tags: tagNames }),
-          hiddenTagCount > 0 ? t('conversations.moreTags', { count: hiddenTagCount }) : null,
-        ]
-          .filter(Boolean)
-          .join(' ')
-      : null;
+  const tagsA11y = tagsAccessibilityLabel(tags, t);
 
   const accessibilityLabel = [
     contactName,
@@ -160,7 +150,7 @@ export const ConversationRow = memo(function ConversationRow({
           ) : null}
           {unread ? <View style={[styles.unreadDot, { backgroundColor: colors.brand }]} /> : null}
         </View>
-        <ConversationTagRow preview={tags.preview} count={tags.count} />
+        <ConversationTagRow tags={tags} />
       </View>
 
       {onOpenActions ? (
