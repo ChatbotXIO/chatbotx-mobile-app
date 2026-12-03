@@ -106,6 +106,7 @@ export default function ConversationsScreen() {
   const scrollY = useSharedValue(0);
 
   const [searchText, setSearchText] = useState('');
+  const searchTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const setKeyword = useConversationFilters((state) => state.setKeyword);
   const reset = useConversationFilters((state) => state.reset);
   const filtersSnapshot = useConversationFilters(useShallow(conversationFiltersSnapshot));
@@ -128,6 +129,7 @@ export default function ConversationsScreen() {
 
   useEffect(() => {
     const timeout = setTimeout(() => setKeyword(searchText.trim()), SEARCH_DEBOUNCE_MS);
+    searchTimeout.current = timeout;
     return () => clearTimeout(timeout);
   }, [searchText, setKeyword]);
 
@@ -239,7 +241,14 @@ export default function ConversationsScreen() {
         <EmptyState
           icon="list-filter"
           title={t(emptyFilteredKey(filtersSnapshot))}
-          action={{ label: t('conversations.clearFilters'), onPress: () => reset(workspaceId) }}
+          action={{
+            label: t('conversations.clearFilters'),
+            onPress: () => {
+              clearTimeout(searchTimeout.current);
+              setSearchText('');
+              reset(workspaceId);
+            },
+          }}
         />
       );
     }
