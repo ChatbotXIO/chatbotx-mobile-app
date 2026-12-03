@@ -72,6 +72,8 @@
     "empty": "Inga konversationer",
     "filters": "Filter",
     "channel": "Kanal",
+    "assignee": "Ansvarig",
+    "unassigned": "Ej tilldelade",
     "handledBy": "Hanteras av",
     "status": "Status",
     "clearFilters": "Rensa filter",

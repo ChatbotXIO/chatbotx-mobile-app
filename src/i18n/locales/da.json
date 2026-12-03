@@ -62,6 +62,8 @@
     "empty": "Ingen samtaler",
     "filters": "Filtre",
     "channel": "Kanal",
+    "assignee": "Ansvarlig",
+    "unassigned": "Ikke tildelt",
     "handledBy": "Håndteret af",
     "status": "Status",
     "clearFilters": "Ryd filtre",

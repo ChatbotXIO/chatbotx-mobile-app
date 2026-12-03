@@ -72,6 +72,8 @@
     "empty": "会話がありません",
     "filters": "フィルター",
     "channel": "チャネル",
+    "assignee": "担当者",
+    "unassigned": "未割り当て",
     "handledBy": "対応者",
     "status": "ステータス",
     "clearFilters": "フィルターをクリア",

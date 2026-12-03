@@ -72,6 +72,8 @@
     "empty": "Konuşma yok",
     "filters": "Filtreler",
     "channel": "Kanal",
+    "assignee": "Sorumlu",
+    "unassigned": "Atanmamış",
     "handledBy": "İşleyen",
     "status": "Durum",
     "clearFilters": "Filtreleri temizle",

@@ -62,6 +62,8 @@
     "empty": "لا توجد محادثات",
     "filters": "التصفية",
     "channel": "القناة",
+    "assignee": "المسؤول",
+    "unassigned": "غير مُسنَدة",
     "handledBy": "تمت معالجتها بواسطة",
     "status": "الحالة",
     "clearFilters": "مسح التصفية",

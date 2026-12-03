@@ -72,6 +72,8 @@
     "empty": "暂无对话",
     "filters": "筛选",
     "channel": "渠道",
+    "assignee": "负责人",
+    "unassigned": "未分配",
     "handledBy": "处理人",
     "status": "状态",
     "clearFilters": "清除筛选",

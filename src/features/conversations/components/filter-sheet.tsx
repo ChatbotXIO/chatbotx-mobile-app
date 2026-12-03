@@ -10,6 +10,7 @@ import { FilterChip } from '@/components/ui/filter-chip';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
 import { SheetModal } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
+import { AssigneeFilterSection } from '@/features/conversations/components/assignee-filter-section';
 import type {
   BotCategoryFilter,
   ConversationChannelFilter,
@@ -132,6 +133,8 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
             })}
           </View>
         </View>
+
+        {workspaceId ? <AssigneeFilterSection workspaceId={workspaceId} /> : null}
 
         <View style={styles.section}>
           <Text variant="caption" color="secondary">

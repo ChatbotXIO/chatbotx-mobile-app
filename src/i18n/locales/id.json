@@ -62,6 +62,8 @@
     "empty": "Tidak ada percakapan",
     "filters": "Filter",
     "channel": "Saluran",
+    "assignee": "Penanggung jawab",
+    "unassigned": "Belum ditugaskan",
     "handledBy": "Ditangani oleh",
     "status": "Status",
     "clearFilters": "Hapus filter",

@@ -72,6 +72,8 @@
     "empty": "Geen gesprekken",
     "filters": "Filters",
     "channel": "Kanaal",
+    "assignee": "Verantwoordelijke",
+    "unassigned": "Niet toegewezen",
     "handledBy": "Behandeld door",
     "status": "Status",
     "clearFilters": "Filters wissen",

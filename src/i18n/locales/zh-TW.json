@@ -72,6 +72,8 @@
     "empty": "沒有對話",
     "filters": "篩選",
     "channel": "頻道",
+    "assignee": "負責人",
+    "unassigned": "未指派",
     "handledBy": "處理人",
     "status": "狀態",
     "clearFilters": "清除篩選",
