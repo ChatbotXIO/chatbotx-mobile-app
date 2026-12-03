@@ -65,13 +65,14 @@ const BOT_ENABLED_OPTIONS: { value: BotEnabledOption; labelKey: string }[] = [
 
 interface FilterSheetProps {
   sheetRef: RefObject<BottomSheetModal | null>;
+  onClearFilters: () => void;
 }
 
 /** Filter sheet for the conversations list — form controls map 1:1 to the top-level fields
  * `listConversationsByPOSTAuthenticatedAPI` accepts (see use-conversation-filters.ts). The
  * `contactFilter` is only exposed through the Tags shortcut — the full condition builder is a
  * large audience-builder DSL that doesn't belong in this quick filter sheet. */
-export function FilterSheet({ sheetRef }: FilterSheetProps) {
+export function FilterSheet({ sheetRef, onClearFilters }: FilterSheetProps) {
   const { t } = useTranslation();
   const { spacing } = useTheme();
   const insets = useSafeAreaInsets();
@@ -83,7 +84,6 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
   const setBotCategory = useConversationFilters((state) => state.setBotCategory);
   const botEnabled = useConversationFilters((state) => state.botEnabled);
   const setBotEnabled = useConversationFilters((state) => state.setBotEnabled);
-  const reset = useConversationFilters((state) => state.reset);
   const workspaceId = useWorkspaceStore((state) => state.currentWorkspaceId);
   const contactFilter = useConversationFilters((state) =>
     workspaceId ? state.contactFilterByWorkspace[workspaceId] : undefined,
@@ -196,7 +196,7 @@ export function FilterSheet({ sheetRef }: FilterSheetProps) {
               variant="secondary"
               size="sm"
               fullWidth
-              onPress={() => reset(workspaceId)}
+              onPress={onClearFilters}
             />
           </View>
           <View style={styles.action}>
