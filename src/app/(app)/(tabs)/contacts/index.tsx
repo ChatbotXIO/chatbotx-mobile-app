@@ -161,20 +161,11 @@ export default function ContactsScreen() {
             <SkeletonRow.Contact key={index} />
           ))}
         </View>
-      ) : contacts.length === 0 ? (
-        <EmptyState
-          icon={keyword || filterCount > 0 ? 'search' : 'users'}
-          title={
-            filterCount > 0
-              ? t('contacts.emptyFiltered')
-              : keyword
-                ? t('contacts.emptySearch')
-                : t('contacts.empty')
-          }
-        />
       ) : (
         <FlashList
           data={contacts}
+          alwaysBounceVertical
+          contentContainerStyle={contacts.length === 0 ? styles.emptyListContent : undefined}
           keyExtractor={(contact) => contact.id}
           getItemType={contactRowItemType}
           renderItem={({ item }) => (
@@ -197,6 +188,18 @@ export default function ContactsScreen() {
               refreshing={query.isRefetching}
               onRefresh={() => void query.refetch()}
               tintColor={colors.brand}
+            />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon={keyword || filterCount > 0 ? 'search' : 'users'}
+              title={
+                filterCount > 0
+                  ? t('contacts.emptyFiltered')
+                  : keyword
+                    ? t('contacts.emptySearch')
+                    : t('contacts.empty')
+              }
             />
           }
           ListFooterComponent={<ListFooterSpinner visible={query.isFetchingNextPage} />}
@@ -225,6 +228,9 @@ export default function ContactsScreen() {
 }
 
 const styles = StyleSheet.create({
+  emptyListContent: {
+    flexGrow: 1,
+  },
   header: {
     paddingTop: 8,
     paddingBottom: 12,
