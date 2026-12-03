@@ -72,6 +72,8 @@
     "empty": "Không có hội thoại",
     "filters": "Bộ lọc",
     "channel": "Kênh",
+    "assignee": "Người phụ trách",
+    "unassigned": "Chưa phân công",
     "handledBy": "Xử lý bởi",
     "status": "Trạng thái",
     "clearFilters": "Xóa bộ lọc",

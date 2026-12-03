@@ -62,6 +62,8 @@
     "empty": "Aucune conversation",
     "filters": "Filtres",
     "channel": "Canal",
+    "assignee": "Responsable",
+    "unassigned": "Non attribuées",
     "handledBy": "Pris en charge par",
     "status": "Statut",
     "clearFilters": "Effacer les filtres",

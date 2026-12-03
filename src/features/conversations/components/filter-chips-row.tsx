@@ -37,11 +37,12 @@ export function FilterChipsRow() {
   const setAssignedId = useConversationFilters((state) => state.setAssignedId);
   const setBotCategory = useConversationFilters((state) => state.setBotCategory);
 
-  const active: QuickFilter = (() => {
+  const active: QuickFilter | null = (() => {
     if (status?.includes('unread')) return 'unread';
     if (status?.includes('followUp')) return 'following';
     if (botCategory === 'bot') return 'bot';
     if (currentUserId && assignedId === currentUserId) return 'mine';
+    if (assignedId != null) return null;
     return 'all';
   })();
 

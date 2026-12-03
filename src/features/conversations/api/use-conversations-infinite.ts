@@ -50,9 +50,11 @@ export function useConversationsInfinite(workspaceId: string | null) {
     isLoading: isPermissionsLoading,
     error: permissionsError,
   } = usePermissions(workspaceId);
-  const effectiveAssignedId = onlyAssignedContacts
-    ? (currentUserId ?? filters.assignedId)
-    : filters.assignedId;
+  const assignedId = onlyAssignedContacts ? currentUserId : filters.assignedId;
+  // The store (including persisted Mine selections) carries bare user IDs. The API requires
+  // u_<id> for users and the literal "unassigned"; null/undefined mean no assignee filter.
+  const effectiveAssignedId =
+    assignedId && /^\d+$/.test(assignedId) ? `u_${assignedId}` : (assignedId ?? undefined);
   const contactFilter = useConversationFilters((state) =>
     workspaceId ? state.contactFilterByWorkspace[workspaceId] : undefined,
   );
@@ -60,17 +62,24 @@ export function useConversationsInfinite(workspaceId: string | null) {
     () => ({ ...filters, assignedId: effectiveAssignedId, contactFilter }),
     [filters, effectiveAssignedId, contactFilter],
   );
+  const canFetch =
+    workspaceId !== null &&
+    !isPermissionsLoading &&
+    !permissionsError &&
+    (!onlyAssignedContacts || Boolean(currentUserId));
 
   return useInfiniteQuery({
-    queryKey: queryKeys.ws.conversations.list(workspaceId ?? '', effectiveFilters),
-    // Waits for permissions to settle before firing the first fetch — `usePermissions` fails
-    // CLOSED (onlyAssignedContacts: true) while loading, but that fail-closed default would
-    // otherwise still be baked into this query's very first request/cache-key if it ran before
-    // the real permission bits were known, letting a restricted member's first page briefly use
-    // the wrong scope (or an unrestricted member's first page be needlessly scoped down).
-    enabled: workspaceId !== null && !isPermissionsLoading && !permissionsError,
+    // A disabled query still reads its cache. Keep it separate until the scope is known.
+    queryKey: queryKeys.ws.conversations.list(
+      workspaceId ?? '',
+      canFetch ? effectiveFilters : { unavailable: true },
+    ),
+    enabled: canFetch,
     initialPageParam: undefined as string | undefined,
     queryFn: async ({ pageParam }): Promise<ListConversationsResponse> => {
+      // Manual refetch bypasses `enabled`.
+      if (!canFetch) throw new Error('Conversation query scope is unavailable');
+
       const { data, error } = await apiClient.GET('/v1/conversations', {
         params: {
           query: {

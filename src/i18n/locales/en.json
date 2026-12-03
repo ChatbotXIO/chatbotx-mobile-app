@@ -72,6 +72,8 @@
     "empty": "No conversations",
     "filters": "Filters",
     "channel": "Channel",
+    "assignee": "Assignee",
+    "unassigned": "Unassigned",
     "handledBy": "Handled by",
     "status": "Status",
     "clearFilters": "Clear filters",

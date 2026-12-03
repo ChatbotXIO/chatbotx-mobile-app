@@ -86,7 +86,7 @@ function activeFilterCount(
 ): number {
   let count = countConditions(contactFilter);
   if (filters.botCategory) count += 1;
-  if (filters.assignedId !== undefined) count += 1;
+  if (filters.assignedId != null) count += 1;
   if (filters.channel) count += 1;
   if (filters.status && filters.status.length > 0) count += 1;
   if (filters.botEnabled !== undefined && filters.botEnabled !== null) count += 1;
@@ -133,8 +133,9 @@ export default function ConversationsScreen() {
 
   const query = useConversationsInfinite(workspaceId);
   const permissions = usePermissions(workspaceId);
-  const loadError = query.isError ? query.error : permissions.error;
-  const retryLoad = () => (query.isError ? void query.refetch() : permissions.refetch());
+  const loadError = permissions.error ?? query.error;
+  const retryLoad = () =>
+    permissions.error || permissions.isLoading ? permissions.refetch() : void query.refetch();
   const conversations = useMemo(() => flattenPages(query.data?.pages), [query.data?.pages]);
   const assignMutation = useAssignConversations(workspaceId ?? '');
   const markRead = useMarkConversationRead(workspaceId ?? '');
@@ -326,7 +327,7 @@ export default function ConversationsScreen() {
           refreshControl={
             <RefreshControl
               refreshing={query.isRefetching}
-              onRefresh={() => void query.refetch()}
+              onRefresh={retryLoad}
               tintColor={colors.brand}
             />
           }

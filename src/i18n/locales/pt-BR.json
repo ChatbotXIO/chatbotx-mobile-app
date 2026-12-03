@@ -72,6 +72,8 @@
     "empty": "Nenhuma conversa",
     "filters": "Filtros",
     "channel": "Canal",
+    "assignee": "Responsável",
+    "unassigned": "Sem responsável",
     "handledBy": "Atendida por",
     "status": "Status",
     "clearFilters": "Limpar filtros",

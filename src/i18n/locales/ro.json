@@ -72,6 +72,8 @@
     "empty": "Nicio conversație",
     "filters": "Filtre",
     "channel": "Canal",
+    "assignee": "Responsabil",
+    "unassigned": "Neatribuite",
     "handledBy": "Gestionată de",
     "status": "Stare",
     "clearFilters": "Șterge filtrele",
