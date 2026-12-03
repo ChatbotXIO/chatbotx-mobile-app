@@ -106,6 +106,7 @@ export default function ConversationsScreen() {
   const scrollY = useSharedValue(0);
 
   const [searchText, setSearchText] = useState('');
+  const searchTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const setKeyword = useConversationFilters((state) => state.setKeyword);
   const reset = useConversationFilters((state) => state.reset);
   const filtersSnapshot = useConversationFilters(useShallow(conversationFiltersSnapshot));
@@ -128,8 +129,15 @@ export default function ConversationsScreen() {
 
   useEffect(() => {
     const timeout = setTimeout(() => setKeyword(searchText.trim()), SEARCH_DEBOUNCE_MS);
+    searchTimeout.current = timeout;
     return () => clearTimeout(timeout);
   }, [searchText, setKeyword]);
+
+  const handleClearFilters = useCallback(() => {
+    clearTimeout(searchTimeout.current);
+    setSearchText('');
+    reset(workspaceId);
+  }, [reset, workspaceId]);
 
   const query = useConversationsInfinite(workspaceId);
   const permissions = usePermissions(workspaceId);
@@ -239,12 +247,12 @@ export default function ConversationsScreen() {
         <EmptyState
           icon="list-filter"
           title={t(emptyFilteredKey(filtersSnapshot))}
-          action={{ label: t('conversations.clearFilters'), onPress: () => reset(workspaceId) }}
+          action={{ label: t('conversations.clearFilters'), onPress: handleClearFilters }}
         />
       );
     }
     return <EmptyState icon="messages-square" title={t('conversations.empty')} />;
-  }, [filterCount, filtersSnapshot, reset, workspaceId, t]);
+  }, [filterCount, filtersSnapshot, handleClearFilters, t]);
 
   const normalizedError = query.error ? normalizeApiError(query.error) : null;
   if (normalizedError?.kind === 'workspaceBlocked') {
@@ -335,7 +343,7 @@ export default function ConversationsScreen() {
         />
       )}
 
-      <FilterSheet sheetRef={filterSheetRef} />
+      <FilterSheet sheetRef={filterSheetRef} onClearFilters={handleClearFilters} />
       {workspaceId ? (
         <AssignmentSheet
           sheetRef={assignmentSheetRef}
