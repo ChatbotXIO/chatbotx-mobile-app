@@ -1,6 +1,6 @@
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FeatureGatedListItem } from '@/components/ui/feature-gated-list-item';
@@ -14,6 +14,7 @@ import { useDeleteContact } from '@/features/contacts/api/use-delete-contact';
 import {
   useArchiveConversations,
   useAssignConversations,
+  type ConversationAssignee,
   useDisableBot,
   useEnableBot,
   useFollowConversation,
@@ -23,6 +24,7 @@ import {
 } from '@/features/conversations/api/use-conversation-actions';
 import type { ConversationListItem } from '@/features/conversations/api/use-conversations-infinite';
 import { AssignmentSheet } from '@/features/conversations/components/assignment-sheet';
+import { useLazySheet } from '@/hooks/use-lazy-sheet';
 import { isBotActive } from '@/features/conversations/lib/conversation-status';
 import { confirmDestructive } from '@/lib/confirm-destructive';
 import { describeApiError } from '@/lib/describe-api-error';
@@ -55,22 +57,7 @@ export const ConversationActionsSheet = forwardRef<BottomSheetModal, Conversatio
     const { t } = useTranslation();
     const { colors } = useTheme();
     const showToast = useToast();
-    const assignmentSheetRef = useRef<BottomSheetModal>(null);
-    // `AssignmentSheet` fires its own ungated `useWorkspaceMembersList` query on mount — mount it
-    // only once "Assign" has been pressed at least once (matches the same lazy-mount fix applied
-    // to `ContactActionsSheet`'s four child sheets). `pendingAssignmentRef` defers the `.present()`
-    // call to the effect below since the ref is still null on the render that flips
-    // `openedAssignment` to true (the sheet hasn't mounted yet). A ref (not state) so clearing it
-    // doesn't itself trigger another render.
-    const [openedAssignment, setOpenedAssignment] = useState(false);
-    const pendingAssignmentRef = useRef(false);
-
-    useEffect(() => {
-      if (pendingAssignmentRef.current && openedAssignment) {
-        assignmentSheetRef.current?.present();
-        pendingAssignmentRef.current = false;
-      }
-    }, [openedAssignment]);
+    const [assignmentSheetRef, assignmentSheet] = useLazySheet();
 
     const enableBot = useEnableBot(workspaceId);
     const disableBot = useDisableBot(workspaceId);
@@ -92,7 +79,7 @@ export const ConversationActionsSheet = forwardRef<BottomSheetModal, Conversatio
     const isArchived = Boolean(conversation?.archivedAt);
     const isAssigned = Boolean(conversation?.assignedUser || conversation?.assignedInboxTeam);
     const isBlocked = Boolean(conversation?.contact?.blockedAt);
-    const assigneeName = conversation?.assignedUser?.name;
+    const assigneeName = conversation?.assignedUser?.name ?? conversation?.assignedInboxTeam?.name;
 
     function handleToggleBot() {
       if (botActive) {
@@ -112,8 +99,17 @@ export const ConversationActionsSheet = forwardRef<BottomSheetModal, Conversatio
       onClose();
     }
 
+    function handleAssign(assignee: ConversationAssignee) {
+      assignConversations.mutate(
+        { conversationId, assignee },
+        {
+          onError: (error) => showToast({ message: describeApiError(error, t), tone: 'danger' }),
+        },
+      );
+    }
+
     function handleUnassign() {
-      assignConversations.mutate({ conversationIds: [conversationId], assignedId: null });
+      handleAssign(null);
       onClose();
     }
 
@@ -228,8 +224,7 @@ export const ConversationActionsSheet = forwardRef<BottomSheetModal, Conversatio
             leading={<Icon name="user-plus" size={20} color={colors.textSecondary} />}
             onPress={() => {
               onClose();
-              pendingAssignmentRef.current = true;
-              setOpenedAssignment(true);
+              assignmentSheet.present();
             }}
           />
           {isAssigned ? (
@@ -291,13 +286,12 @@ export const ConversationActionsSheet = forwardRef<BottomSheetModal, Conversatio
             onPress={handleDeleteContact}
           />
         </SheetModal>
-        {openedAssignment ? (
+        {assignmentSheet.mounted ? (
           <AssignmentSheet
             sheetRef={assignmentSheetRef}
             workspaceId={workspaceId}
-            onAssign={(userId) => {
-              assignConversations.mutate({ conversationIds: [conversationId], assignedId: userId });
-            }}
+            showTeams
+            onAssign={handleAssign}
           />
         ) : null}
       </>

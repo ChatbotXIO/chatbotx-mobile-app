@@ -35,7 +35,7 @@ export function conversationListPredicate(workspaceId: string) {
 export function patchConversationListCache(
   queryClient: QueryClient,
   workspaceId: string,
-  mapItem: (data: ConversationListItem[]) => ConversationListItem[],
+  mapItem: (data: ConversationListItem[], key: readonly unknown[]) => ConversationListItem[],
 ): ConversationListSnapshot {
   const previous: ConversationListSnapshot = new Map();
 
@@ -56,7 +56,7 @@ export function patchConversationListCache(
           ...old,
           pages: old.pages.map((page) => ({
             ...page,
-            data: mapItem(page.data),
+            data: mapItem(page.data, query.queryKey),
           })),
         };
       });
