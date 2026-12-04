@@ -81,7 +81,7 @@ export function ChatHeader({ workspaceId, conversationId, onBack }: ChatHeaderPr
   // The connected page/account name (e.g. "AhaChat"), so an agent with several pages on the same
   // channel can tell which one this conversation came in on.
   const inboxName = inboxNameOf(primaryInbox);
-  const assigneeName = conversation?.assignedUser?.name;
+  const assigneeName = conversation?.assignedUser?.name ?? conversation?.assignedInboxTeam?.name;
   const botActive = conversation
     ? isBotActive(conversation.botEnabled, conversation.botResumeAt)
     : false;

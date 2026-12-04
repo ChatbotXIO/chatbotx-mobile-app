@@ -224,11 +224,11 @@ export const ContactActionsSheet = forwardRef<BottomSheet, ContactActionsSheetPr
           <AssignmentSheet
             sheetRef={assignmentSheetRef}
             workspaceId={workspaceId}
-            onAssign={(userId) => {
+            onAssign={(assignee) => {
               if (conversationId) {
                 assignConversations.mutate({
-                  conversationIds: [conversationId],
-                  assignedId: userId,
+                  conversationId,
+                  assignee,
                 });
               }
             }}

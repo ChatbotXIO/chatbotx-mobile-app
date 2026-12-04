@@ -15,7 +15,10 @@ import { WorkspaceBlockedGate } from '@/components/workspace-blocked-gate';
 import { normalizeApiError } from '@/api/errors';
 import { describeApiError } from '@/lib/describe-api-error';
 import { AssignmentSheet } from '@/features/conversations/components/assignment-sheet';
-import { useAssignConversations } from '@/features/conversations/api/use-conversation-actions';
+import {
+  useAssignConversations,
+  type ConversationAssignee,
+} from '@/features/conversations/api/use-conversation-actions';
 import { ContactActionsSheet } from '@/features/contacts/components/contact-actions-sheet';
 import { useContactDetail } from '@/features/contacts/api/use-contact-detail';
 import { ContactHeader, type ContactPanelOrigin } from '@/features/contacts/contact-header';
@@ -123,10 +126,9 @@ export function ContactPanel({
     );
   }
 
-  function handleAssign(userId: string | null) {
+  function handleAssign(assignee: ConversationAssignee) {
     if (!conversationId) return;
-    assignMutation.mutate({ conversationIds: [conversationId], assignedId: userId });
-    assignmentSheetRef.current?.dismiss();
+    assignMutation.mutate({ conversationId, assignee });
   }
 
   return (
