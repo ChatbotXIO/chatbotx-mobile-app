@@ -16,7 +16,7 @@ function isParseableDate(value: string, pattern: RegExp): boolean {
 const CHECKS: Record<ValidatedFieldType, (value: string) => boolean> = {
   number: (value) => NUMBER_PATTERN.test(value),
   email: (value) => EMAIL_PATTERN.test(value),
-  phoneNumber: (value) => PHONE_PATTERN.test(value),
+  phoneNumber: (value) => PHONE_PATTERN.test(value) && /\d/.test(value),
   boolean: (value) => value === 'true' || value === 'false',
   date: (value) => isParseableDate(value, DATE_PATTERN),
   datetime: (value) => isParseableDate(value, DATETIME_PATTERN),

@@ -65,6 +65,21 @@ describe('apiClient', () => {
     jest.mocked(getValidAccessToken).mockResolvedValue(null);
   });
 
+  it('serializes the typed contact PATCH body and accepts an empty 204 response', async () => {
+    fetchMock.mockResolvedValueOnce(new ForeignResponse('', { status: 204 }));
+    const result = await apiClient.PATCH('/v1/contacts/{identifier}', {
+      params: { path: { identifier: 'id:101' } },
+      body: { firstName: 'Kim', email: '' },
+      fetch: fetchMock,
+    });
+    const request = fetchMock.mock.calls[0][0] as Request;
+    expect(request.method).toBe('PATCH');
+    expect(request.headers.get('content-type')).toBe('application/json');
+    expect(await request.json()).toEqual({ firstName: 'Kim', email: '' });
+    expect(result.error).toBeUndefined();
+    expect(result.data).toBeUndefined();
+  });
+
   it('accepts a response from React Native without passing it through onResponse', async () => {
     fetchMock.mockResolvedValueOnce(
       new ForeignResponse(JSON.stringify({ id: '123' }), {
