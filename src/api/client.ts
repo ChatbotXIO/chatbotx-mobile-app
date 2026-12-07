@@ -9,7 +9,7 @@ import { getAuthTokens } from '@/api/auth-token';
 import { env } from '@/config/env';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
-import type { paths } from './generated/schema';
+import type { paths } from './schema';
 
 /**
  * A 401 burst can arrive after another request already rotated the token. When the stored access

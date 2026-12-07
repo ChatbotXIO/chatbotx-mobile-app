@@ -28,6 +28,11 @@ describe('validateCustomFieldValue', () => {
   it('validates phone numbers', () => {
     expect(validateCustomFieldValue('phoneNumber', 'call me')).toBe('phoneNumber');
     expect(validateCustomFieldValue('phoneNumber', '+84 912 345 678')).toBeNull();
+    expect(validateCustomFieldValue('phoneNumber', '   ')).toBeNull();
+  });
+
+  it.each(['------', '......', '((((((', '+------'])('rejects phone punctuation %s', (value) => {
+    expect(validateCustomFieldValue('phoneNumber', value)).toBe('phoneNumber');
   });
 
   it('validates boolean literals', () => {
