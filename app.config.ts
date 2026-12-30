@@ -26,6 +26,7 @@ export interface BrandConfig {
   ios: { bundleIdentifier: string };
   android: { package: string; adaptiveIconBackgroundColor: string };
   colors: { brand: string; splashBackground: string };
+  legal: { privacyUrl: string; termsUrl: string };
   eas: { projectId: string; owner?: string };
 }
 
@@ -58,6 +59,7 @@ export function readAppEnv(raw: string | undefined): AppEnv {
 }
 
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+const HTTPS_URL_PATTERN = /^https:\/\/[^\s/?#]+\S*$/;
 
 /** Hand-rolled validation (matching the src/config/env.ts pattern elsewhere in the repo) rather
  * than pulling in zod for one call site that only ever runs in the Node config-evaluation
@@ -73,20 +75,22 @@ export function validateBrand(raw: unknown, brandId: string): BrandConfig {
   /** Reads `path` (e.g. "ios.bundleIdentifier") off the raw object as a string. Empty strings are
    * rejected unless `allowEmpty`; `optional` also accepts an absent key (returned as ''); `hex`
    * additionally requires a 6-digit `#rrggbb` color so a bad value fails here, naming the file,
-   * instead of at module load deep inside src/theme/tokens.ts. */
+   * instead of at module load deep inside src/theme/tokens.ts; `https` requires an https URL. */
   const requireString = (
     path: string,
     {
       allowEmpty = false,
       optional = false,
       hex = false,
-    }: { allowEmpty?: boolean; optional?: boolean; hex?: boolean } = {},
+      https = false,
+    }: { allowEmpty?: boolean; optional?: boolean; hex?: boolean; https?: boolean } = {},
   ): string => {
     const value = path.split('.').reduce<unknown>((obj, key) => asRecord(obj, path)[key], raw);
     if (value === undefined && optional) return '';
     if (typeof value !== 'string') return fail(path);
     if (!allowEmpty && !value) return fail(path);
     if (hex && !HEX_COLOR_PATTERN.test(value)) return fail(path);
+    if (https && !HTTPS_URL_PATTERN.test(value)) return fail(path);
     return value;
   };
 
@@ -108,6 +112,11 @@ export function validateBrand(raw: unknown, brandId: string): BrandConfig {
     colors: {
       brand: requireString('colors.brand', { hex: true }),
       splashBackground: requireString('colors.splashBackground', { hex: true }),
+    },
+    // Required, so a new brand never falls back to another brand's legal pages.
+    legal: {
+      privacyUrl: requireString('legal.privacyUrl', { https: true }),
+      termsUrl: requireString('legal.termsUrl', { https: true }),
     },
     // `owner` is optional; an absent or empty value means "use the logged-in EAS account".
     eas: {
@@ -133,6 +142,13 @@ export function loadBrand(brandId: string, repoRoot: string): BrandConfig {
   return validateBrand(raw, brandId);
 }
 
+/** Optional `assets/notification-icon.png` (Android: white silhouette on transparent). Without it
+ * expo-notifications keeps its default icon. */
+export function resolveNotificationIcon(brandId: string, repoRoot: string): string | undefined {
+  const icon = `brands/${brandId}/assets/notification-icon.png`;
+  return existsSync(join(repoRoot, icon)) ? `./${icon}` : undefined;
+}
+
 const brandId = process.env.BRAND ?? 'chatbotx';
 // `process.cwd()` instead of `__dirname`: Node 26 loads this `.ts` natively as an ES module (no
 // `__dirname` there; `import.meta.dirname` would break under Jest's CJS transform). Expo CLI and
@@ -153,6 +169,7 @@ if (!process.env.JEST_WORKER_ID) {
   console.log(`[app.config] brand=${brand.id} appEnv=${appEnv}`);
 }
 
+const notificationIcon = resolveNotificationIcon(brandId, process.cwd());
 const hasEasProject = brand.eas.projectId.length > 0;
 
 function resolveGoogleServicesFile(): string | undefined {
@@ -254,9 +271,9 @@ const config: ExpoConfig = {
     [
       'expo-notifications',
       {
-        // No dedicated notification icon asset exists yet (Android requires a flat white
-        // silhouette, distinct from the app icon) — falls back to Expo's generated default until
-        // one is designed. `color` tints that icon with the brand color.
+        // Native (Android only): a changed icon needs a new build, not an OTA update. `color` tints
+        // the icon with the brand color.
+        ...(notificationIcon ? { icon: notificationIcon } : {}),
         color: brand.colors.brand,
       },
     ],
@@ -289,6 +306,7 @@ const config: ExpoConfig = {
     brandId: brand.id,
     brandScheme: brand.scheme,
     brandColor: brand.colors.brand,
+    legal: brand.legal,
     ...(hasEasProject
       ? {
           // Written by `eas init` — required by `getExpoPushTokenAsync` in src/lib/notifications.ts.

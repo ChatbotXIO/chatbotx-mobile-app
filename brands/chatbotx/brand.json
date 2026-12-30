@@ -14,6 +14,10 @@
     "brand": "#136EF1",
     "splashBackground": "#136EF1"
   },
+  "legal": {
+    "privacyUrl": "https://chatbotx.io/privacy/",
+    "termsUrl": "https://chatbotx.io/terms/"
+  },
   "eas": {
     "projectId": "8cfd58a8-15f8-4f64-b16c-abf26166e80f",
     "owner": ""

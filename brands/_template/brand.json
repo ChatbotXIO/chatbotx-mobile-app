@@ -15,6 +15,10 @@
     "brand": "#3c6df0",
     "splashBackground": "#ffffff"
   },
+  "legal": {
+    "privacyUrl": "https://example.com/privacy",
+    "termsUrl": "https://example.com/terms"
+  },
   "eas": {
     "projectId": "",
     "owner": ""

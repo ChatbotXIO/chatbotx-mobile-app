@@ -11,6 +11,10 @@ jest.mock('expo-constants', () => ({
         brandColor: '#000000',
         brandId: 'test-brand',
         brandScheme: 'test-brand',
+        legal: {
+          privacyUrl: 'https://example.test/privacy',
+          termsUrl: 'https://example.test/terms',
+        },
       },
     },
   },
