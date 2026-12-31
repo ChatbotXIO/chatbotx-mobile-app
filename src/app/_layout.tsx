@@ -13,11 +13,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
-import { I18nManager } from 'react-native';
+import { I18nManager, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 
+import { brand } from '@/config/brand';
 import { useAuthBootstrap } from '@/features/auth/use-auth-bootstrap';
+import { useSignOut } from '@/features/auth/use-sign-out';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ToastProvider } from '@/components/ui/toast';
 import { initI18n } from '@/i18n';
@@ -29,6 +32,7 @@ import { capturePendingDeepLink } from '@/lib/pending-deep-link';
 // `Notifications.setNotificationHandler` unconditionally at app start — see notifications.ts.
 import { ensureAndroidNotificationChannel } from '@/lib/notifications';
 import { initNotificationTapHandling } from '@/lib/notification-tap';
+import { useAuthStore } from '@/stores/use-auth-store';
 import { useSettingsStore, waitForSettingsHydration } from '@/stores/use-settings-store';
 import { getNavigationTheme } from '@/theme/navigation-theme';
 import { useResolvedScheme, useTheme } from '@/theme/use-theme';
@@ -89,9 +93,12 @@ function useLanguageBootstrap(): boolean {
  */
 export default function RootLayout() {
   const scheme = useResolvedScheme();
-  const { colors } = useTheme();
+  const { colors, spacing } = useTheme();
   const { t } = useTranslation();
   const { ready: authReady, unreachable, retry: retryBootstrap } = useAuthBootstrap();
+  // Leaves `pending` when the user signs out of an unreachable server.
+  const isPending = useAuthStore((state) => state.status === 'pending');
+  const signOut = useSignOut();
   const languageReady = useLanguageBootstrap();
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_600SemiBold,
@@ -131,13 +138,21 @@ export default function RootLayout() {
           <ThemeProvider value={getNavigationTheme(scheme)}>
             <ToastProvider>
               <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-              {unreachable ? (
-                <EmptyState
-                  icon="triangle-alert"
-                  title={t('common.error')}
-                  description={t('errors.network')}
-                  action={{ label: t('common.retry'), onPress: retryBootstrap }}
-                />
+              {unreachable && isPending ? (
+                <>
+                  <EmptyState
+                    icon="triangle-alert"
+                    title={t('common.error')}
+                    description={t('errors.network')}
+                    action={{ label: t('common.retry'), onPress: retryBootstrap }}
+                  />
+                  {/* A whitelabel domain can be gone for good, so retrying is not a way out. */}
+                  {brand.tenantMode === 'shared' ? (
+                    <View style={{ padding: spacing.xl }}>
+                      <Button label={t('auth.signOut')} variant="ghost" onPress={signOut} />
+                    </View>
+                  ) : null}
+                </>
               ) : (
                 <Stack screenOptions={{ headerShown: false }}>
                   <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal' }} />

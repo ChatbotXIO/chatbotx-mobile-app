@@ -2,6 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { ExpoConfig } from 'expo/config';
+import type { ExportedConfig } from 'expo/config-plugins';
+
 import { loadBrand, readAppEnv, resolveNotificationIcon, validateBrand } from './app.config';
 
 const VALID_BRAND = {
@@ -30,7 +33,14 @@ describe('validateBrand', () => {
       colors: { brand: '#3c6df0', splashBackground: '#ffffff' },
       legal: { privacyUrl: 'https://acme.test/privacy', termsUrl: 'https://acme.test/terms' },
       eas: { projectId: 'abc-123', owner: undefined },
+      tenantMode: 'fixed',
     });
+  });
+
+  test('accepts tenantMode "shared"', () => {
+    expect(validateBrand({ ...VALID_BRAND, tenantMode: 'shared' }, 'acme').tenantMode).toBe(
+      'shared',
+    );
   });
 
   test('keeps a non-empty eas.owner', () => {
@@ -81,6 +91,8 @@ describe('validateBrand', () => {
     ],
     ['colors.splashBackground', { ...VALID_BRAND, colors: { brand: '#ffffff' } }],
     ['eas.projectId', { ...VALID_BRAND, eas: {} }],
+    ['tenantMode', { ...VALID_BRAND, tenantMode: 'both' }],
+    ['tenantMode', { ...VALID_BRAND, tenantMode: '' }],
     ['legal.privacyUrl', { ...VALID_BRAND, legal: undefined }],
     ['legal.termsUrl', { ...VALID_BRAND, legal: { privacyUrl: 'https://acme.test/privacy' } }],
     [
@@ -126,7 +138,7 @@ describe('loadBrand', () => {
   });
 });
 
-describe('notification icon', () => {
+describe('evaluated config', () => {
   let repoRoot: string;
 
   beforeEach(() => {
@@ -144,16 +156,21 @@ describe('notification icon', () => {
   const addIcon = () =>
     writeFileSync(join(repoRoot, 'brands', 'acme', 'assets', 'notification-icon.png'), '');
 
-  /** Evaluates app.config.ts for the temp brand and returns the expo-notifications props. */
-  const pluginProps = () => {
+  /** Evaluates app.config.ts for the temp brand. */
+  const evaluate = () => {
     process.env.BRAND = 'acme';
     jest.spyOn(process, 'cwd').mockReturnValue(repoRoot);
-    let plugins: unknown[] = [];
+    let config: typeof import('./app.config').default | undefined;
     jest.isolateModules(() => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports -- fresh evaluation
-      plugins = (require('./app.config') as typeof import('./app.config')).default.plugins!;
+      config = (require('./app.config') as typeof import('./app.config')).default;
     });
-    const entry = plugins.find((p) => Array.isArray(p) && p[0] === 'expo-notifications');
+    return config!;
+  };
+  const pluginProps = () => {
+    const entry = evaluate().plugins!.find(
+      (p) => Array.isArray(p) && p[0] === 'expo-notifications',
+    );
     return (entry as [string, Record<string, unknown>])[1];
   };
 
@@ -162,6 +179,38 @@ describe('notification icon', () => {
     const icon = './brands/acme/assets/notification-icon.png';
     expect(resolveNotificationIcon('acme', repoRoot)).toBe(icon);
     expect(pluginProps()).toEqual({ icon, color: '#3c6df0' });
+  });
+
+  test.each([
+    ['fixed', true],
+    ['shared', false],
+  ])('tenantMode %s: exposed to the app, Sign in with Apple %s', async (tenantMode, hasApple) => {
+    writeFileSync(
+      join(repoRoot, 'brands', 'acme', 'brand.json'),
+      JSON.stringify({ ...VALID_BRAND, tenantMode }),
+    );
+    const config = evaluate();
+    expect(config.extra?.tenantMode).toBe(tenantMode);
+    expect(config.ios?.usesAppleSignIn).toBe(hasApple);
+    expect(config.plugins!.includes('expo-apple-authentication')).toBe(hasApple);
+
+    // What prebuild writes: it runs the package's plugin after the config, listed or not.
+    const { withAppleAuthIOS } =
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- untyped internal module
+      require('expo-apple-authentication/plugin/build/withAppleAuthIOS') as {
+        withAppleAuthIOS: (config: ExpoConfig) => ExpoConfig;
+      };
+    const { mods } = withAppleAuthIOS(config) as ExportedConfig;
+    const result = await mods!.ios!.entitlements!({
+      ...config,
+      modRequest: {},
+      modResults: { 'aps-environment': 'development' },
+      modRawConfig: config,
+    } as never);
+    expect(result.modResults).toEqual({
+      'aps-environment': 'development',
+      ...(hasApple ? { 'com.apple.developer.applesignin': ['Default'] } : {}),
+    });
   });
 
   test('keeps the default icon when the brand has none', () => {

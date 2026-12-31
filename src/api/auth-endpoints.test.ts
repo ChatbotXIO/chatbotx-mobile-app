@@ -3,17 +3,22 @@ import * as SecureStore from 'expo-secure-store';
 
 import {
   AuthApiError,
+  changePassword,
   createAppleNonce,
   getCurrentUser,
   isTransientRefreshError,
   refreshAccessToken,
   resetRefreshCooldown,
   requestPasswordReset,
+  revokeMobileToken,
   signInWithAppleIdToken,
+  signInWithEmail,
   startSocialSignIn,
 } from '@/api/auth-endpoints';
 import { getMobileDeviceId } from '@/api/auth-device';
 import { setAuthTokens } from '@/api/auth-token';
+import { brand } from '@/config/brand';
+import { parseTenant, useTenantStore } from '@/stores/use-tenant-store';
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
@@ -445,5 +450,135 @@ describe('isTransientRefreshError', () => {
     ['a status-less AuthApiError', new AuthApiError('Not signed in.', 'UNAUTHORIZED'), false],
   ])('classifies %s', (_name, error, expected) => {
     expect(isTransientRefreshError(error)).toBe(expected);
+  });
+});
+
+describe('server of the auth calls', () => {
+  const stored = (accessToken: string, expiresAt = Date.now() + 600_000) =>
+    JSON.stringify({ accessToken, refreshToken: `refresh-${accessToken}`, expiresAt });
+  const selectTenant = (origin: string) =>
+    useTenantStore.getState().setTenant(parseTenant({ origin }));
+  const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+  beforeEach(() => {
+    fetchMock.mockReset().mockImplementation(async () => new Response('{}', { status: 200 }));
+    global.fetch = fetchMock as unknown as typeof fetch;
+    jest.mocked(SecureStore.getItemAsync).mockReset().mockResolvedValue(stored('a'));
+    jest.mocked(SecureStore.setItemAsync).mockReset().mockResolvedValue();
+    jest.mocked(SecureStore.deleteItemAsync).mockReset().mockResolvedValue();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    useTenantStore.getState().setTenant(null);
+  });
+
+  it('fixed brand keeps the build-time origin', async () => {
+    selectTenant('https://app.acme.test');
+    await revokeMobileToken();
+    await getCurrentUser();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      'https://api.example.test/api/auth/mobile/revoke',
+      'https://api.example.test/api/v1/me',
+    ]);
+  });
+
+  describe('shared brand', () => {
+    beforeEach(() => void jest.replaceProperty(brand, 'tenantMode', 'shared'));
+
+    it('follows the selected whitelabel, Origin header included', async () => {
+      selectTenant('https://app.acme.test');
+      await revokeMobileToken();
+      const [url, init] = fetchMock.mock.calls[0]!;
+      expect(url).toBe('https://app.acme.test/api/auth/mobile/revoke');
+      expect(init.headers).toMatchObject({ Origin: 'https://app.acme.test' });
+    });
+
+    it('sends nothing to the platform without a whitelabel', async () => {
+      const calls = [
+        () => signInWithEmail('a@b.test', 'pw'),
+        () => requestPasswordReset('a@b.test'),
+        () => startSocialSignIn('google'),
+        () => getCurrentUser(),
+        () => refreshAccessToken(),
+        () => revokeMobileToken(),
+      ];
+      for (const call of calls) {
+        await expect(call()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      }
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([200, 401, 503])(
+      'a refresh of the old whitelabel answering %i late leaves the new session alone',
+      async (status) => {
+        let answerOld: (response: Response) => void = () => {};
+        fetchMock.mockReturnValueOnce(new Promise((resolve) => (answerOld = resolve)));
+        selectTenant('https://app.acme.test');
+        const old = refreshAccessToken().catch((error: unknown) => error);
+        await flush();
+
+        selectTenant('https://chat.beta.test');
+        answerOld(new Response(stored('late'), { status }));
+        expect(await old).toBeInstanceOf(AuthApiError);
+        expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+        expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+
+        fetchMock.mockResolvedValueOnce(new Response(stored('b')));
+        await expect(refreshAccessToken()).resolves.toBe('b');
+        expect(fetchMock.mock.calls[1]![0]).toBe('https://chat.beta.test/api/auth/mobile/token');
+      },
+    );
+
+    it('a new session does not join the refresh of the old one', async () => {
+      let answerOld: (response: Response) => void = () => {};
+      fetchMock.mockReturnValueOnce(new Promise((resolve) => (answerOld = resolve)));
+      selectTenant('https://app.acme.test');
+      const old = refreshAccessToken().catch((error: unknown) => error);
+      await flush();
+
+      selectTenant('https://chat.beta.test');
+      fetchMock.mockResolvedValueOnce(new Response(stored('b')));
+      // The old request is still running here.
+      await expect(refreshAccessToken()).resolves.toBe('b');
+      answerOld(new Response(stored('late')));
+      expect(await old).toBeInstanceOf(AuthApiError);
+    });
+
+    it('never sends the tokens of a new session to the old server', async () => {
+      for (const call of [refreshAccessToken, revokeMobileToken, getCurrentUser]) {
+        selectTenant('https://app.acme.test');
+        // The new session starts while the old work reads the token store.
+        jest.mocked(SecureStore.getItemAsync).mockImplementationOnce(async () => {
+          selectTenant('https://chat.beta.test');
+          return stored('b');
+        });
+        await call().catch(() => {});
+      }
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('a late 401 of /v1/me does not refresh the new session', async () => {
+      selectTenant('https://app.acme.test');
+      fetchMock.mockImplementationOnce(async () => {
+        selectTenant('https://chat.beta.test');
+        return new Response('{}', { status: 401 });
+      });
+      await expect(getCurrentUser()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['password sign-in', () => signInWithEmail('a@b.test', 'pw')],
+      ['password change', () => changePassword('old', 'new')],
+    ])('drops the tokens of a late %s', async (_name, call) => {
+      selectTenant('https://app.acme.test');
+      fetchMock.mockImplementationOnce(async () => {
+        selectTenant('https://chat.beta.test');
+        return new Response(stored('late'));
+      });
+      await expect(call()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    });
   });
 });

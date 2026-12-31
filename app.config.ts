@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ExpoConfig } from 'expo/config';
+import { withEntitlementsPlist } from 'expo/config-plugins';
 
 /**
  * Using app.config.ts (instead of a static app.json) so we can read process.env at build/start
@@ -18,6 +19,8 @@ import type { ExpoConfig } from 'expo/config';
  * (which *does* handle the full `.ts` require graph) to unit-test them.
  */
 
+type TenantMode = 'fixed' | 'shared';
+
 export interface BrandConfig {
   id: string;
   displayName: string;
@@ -28,6 +31,9 @@ export interface BrandConfig {
   colors: { brand: string; splashBackground: string };
   legal: { privacyUrl: string; termsUrl: string };
   eas: { projectId: string; owner?: string };
+  /** `fixed` (default): one server, `API_BASE_URL`. `shared`: one app for every white-label
+   * reseller; `API_BASE_URL` is the platform, used only to sign in and reset a password. */
+  tenantMode: TenantMode;
 }
 
 /** `APP_ENV` selects the environment suffix applied to bundle id / display name / update channel
@@ -96,6 +102,8 @@ export function validateBrand(raw: unknown, brandId: string): BrandConfig {
 
   asRecord(raw, '(root)');
   const owner = requireString('eas.owner', { optional: true, allowEmpty: true });
+  const tenantMode = requireString('tenantMode', { optional: true }) || 'fixed';
+  if (tenantMode !== 'fixed' && tenantMode !== 'shared') return fail('tenantMode');
 
   return {
     id: requireString('id'),
@@ -123,6 +131,7 @@ export function validateBrand(raw: unknown, brandId: string): BrandConfig {
       projectId: requireString('eas.projectId', { allowEmpty: true }),
       owner: owner || undefined,
     },
+    tenantMode,
   };
 }
 
@@ -170,6 +179,8 @@ if (!process.env.JEST_WORKER_ID) {
 }
 
 const notificationIcon = resolveNotificationIcon(brandId, process.cwd());
+// The shared app signs in with email and password only.
+const hasAppleSignIn = brand.tenantMode !== 'shared';
 const hasEasProject = brand.eas.projectId.length > 0;
 
 function resolveGoogleServicesFile(): string | undefined {
@@ -201,7 +212,7 @@ const config: ExpoConfig = {
     // Adds the `com.apple.developer.applesignin` entitlement (native Sign in with Apple, required
     // by App Store guideline 4.8 because the app offers other social logins). EAS syncs the
     // capability to the App ID on the next build.
-    usesAppleSignIn: true,
+    usesAppleSignIn: hasAppleSignIn,
   },
   android: {
     package: `${brand.android.package}${envConfig.idSuffix}`,
@@ -238,7 +249,8 @@ const config: ExpoConfig = {
     'expo-image',
     'expo-web-browser',
     // Native Sign in with Apple button/credential API (pairs with `ios.usesAppleSignIn`).
-    'expo-apple-authentication',
+    // Leaving it out is not enough to drop the entitlement; see `withoutAppleSignIn`.
+    ...(hasAppleSignIn ? ['expo-apple-authentication'] : []),
     'expo-secure-store',
     [
       'expo-image-picker',
@@ -307,6 +319,7 @@ const config: ExpoConfig = {
     brandScheme: brand.scheme,
     brandColor: brand.colors.brand,
     legal: brand.legal,
+    tenantMode: brand.tenantMode,
     ...(hasEasProject
       ? {
           // Written by `eas init` — required by `getExpoPushTokenAsync` in src/lib/notifications.ts.
@@ -317,4 +330,13 @@ const config: ExpoConfig = {
   ...(brand.eas.owner ? { owner: brand.eas.owner } : {}),
 };
 
-export default config;
+/** Prebuild applies the plugin of every installed Expo package, listed or not, and
+ * expo-apple-authentication's adds the entitlement. A mod registered here runs after it. */
+function withoutAppleSignIn(base: ExpoConfig): ExpoConfig {
+  return withEntitlementsPlist(base, (mod) => {
+    delete mod.modResults['com.apple.developer.applesignin'];
+    return mod;
+  });
+}
+
+export default hasAppleSignIn ? config : withoutAppleSignIn(config);

@@ -40,9 +40,7 @@ describe('useEnsureDefaultWorkspace', () => {
 
   it('posts a default name and invalidates the workspace list', async () => {
     const workspace = { id: 'ws-1', name: "Jane's workspace", logo: null, brandColor: '#123456' };
-    jest
-      .mocked(apiClient.POST)
-      .mockResolvedValue({ data: { workspace }, error: undefined } as never);
+    (apiClient.POST as jest.Mock).mockResolvedValue({ data: { workspace }, error: undefined });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
 
@@ -61,9 +59,10 @@ describe('useEnsureDefaultWorkspace', () => {
   });
 
   it('resolves to null when the backend declines to create one', async () => {
-    jest
-      .mocked(apiClient.POST)
-      .mockResolvedValue({ data: { workspace: null }, error: undefined } as never);
+    (apiClient.POST as jest.Mock).mockResolvedValue({
+      data: { workspace: null },
+      error: undefined,
+    });
     const queryClient = new QueryClient();
 
     const { result } = await renderHook(() => useEnsureDefaultWorkspace(), {
