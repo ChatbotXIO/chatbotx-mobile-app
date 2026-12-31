@@ -6,21 +6,43 @@ import {
   refreshAccessToken,
 } from '@/api/auth-endpoints';
 import { getAuthTokens } from '@/api/auth-token';
-import { env } from '@/config/env';
+import { getServer, isCurrentServer, type Server } from '@/stores/use-tenant-store';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
 import type { paths } from './generated/schema';
+
+/**
+ * A request bound to the server of the session that made it. The URL prefix is read per request
+ * because the shared app's server changes with each sign-in, and it has to be set here: React
+ * Native's `new Request(url, request)` would drop the body.
+ */
+class ServerRequest extends Request {
+  readonly server: Server;
+
+  constructor(path: RequestInfo | URL, init?: RequestInit) {
+    const server = getServer();
+    super(`${server.origin}${String(path)}`, init);
+    this.server = server;
+  }
+}
+
+/** Stops a request whose session ended: it must not carry the next session's token, and its answer
+ * (401, "Password change required", data) must not act on the next session. Never throws in a fixed
+ * brand. */
+function assertSessionUnchanged({ server }: ServerRequest): void {
+  if (!isCurrentServer(server)) throw new Error('The session ended while the request was running.');
+}
 
 /**
  * A 401 burst can arrive after another request already rotated the token. When the stored access
  * token differs from the bearer the failed request carried, reuse it and skip a second rotation;
  * otherwise join the shared refresh flight.
  */
-async function tokenForRetry(request: Request): Promise<string> {
+async function tokenForRetry(request: ServerRequest): Promise<string> {
   const sentBearer = request.headers.get('Authorization')?.replace(/^Bearer /, '');
   const stored = await getAuthTokens();
   if (stored && sentBearer && stored.accessToken !== sentBearer) return stored.accessToken;
-  return refreshAccessToken();
+  return refreshAccessToken(request.server);
 }
 
 /**
@@ -28,7 +50,7 @@ async function tokenForRetry(request: Request): Promise<string> {
  * The request is retried once after a 401, after the shared refresh flight
  * completes, so concurrent calls cannot rotate the refresh token repeatedly.
  */
-async function fetchWithAuthRetry(request: Request): Promise<Response> {
+async function fetchWithAuthRetry(request: ServerRequest): Promise<Response> {
   const retryRequest =
     request.method === 'GET' || request.method === 'HEAD' ? null : request.clone();
   const response = await fetch(request);
@@ -38,6 +60,7 @@ async function fetchWithAuthRetry(request: Request): Promise<Response> {
 
   try {
     const token = await tokenForRetry(request);
+    assertSessionUnchanged(request);
     const headers = new Headers(request.headers);
     headers.set('Authorization', `Bearer ${token}`);
     headers.set('x-mobile-refresh-retry', '1');
@@ -50,15 +73,21 @@ async function fetchWithAuthRetry(request: Request): Promise<Response> {
   }
 }
 
+async function fetchFromServer(request: Request): Promise<Response> {
+  const response = await fetchWithAuthRetry(request as ServerRequest);
+  assertSessionUnchanged(request as ServerRequest);
+  return response;
+}
+
 /**
  * Proactive refresh can be rejected (tokens already cleared by `refreshAccessToken`). Send the
  * request without credentials so it 401s through the normal path and the global handler signs the
  * user out immediately. Transient failures (429/5xx/offline) are
  * rethrown so they surface as failed requests, not sign-outs.
  */
-async function resolveAccessToken(): Promise<string | null> {
+async function resolveAccessToken(server: Server): Promise<string | null> {
   try {
-    return await getValidAccessToken();
+    return await getValidAccessToken(server);
   } catch (error) {
     if (isTransientRefreshError(error)) throw error;
     return null;
@@ -67,7 +96,8 @@ async function resolveAccessToken(): Promise<string | null> {
 
 const authMiddleware: Middleware = {
   async onRequest({ request }) {
-    const token = await resolveAccessToken();
+    const token = await resolveAccessToken((request as ServerRequest).server);
+    assertSessionUnchanged(request as ServerRequest);
     const workspaceId = useWorkspaceStore.getState().currentWorkspaceId;
 
     if (token) {
@@ -118,8 +148,9 @@ function querySerializer(query: Record<string, unknown>): string {
  * versioned endpoints.
  */
 export const apiClient = createClient<paths>({
-  baseUrl: `${env.apiBaseUrl}/api`,
-  fetch: fetchWithAuthRetry,
+  baseUrl: '/api',
+  Request: ServerRequest,
+  fetch: fetchFromServer,
   querySerializer,
 });
 

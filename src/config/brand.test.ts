@@ -22,7 +22,7 @@ describe('brand', () => {
 
   it('exposes the brand fields from Expo config extra', () => {
     const { brand } = loadBrandWith(VALID_EXTRA)();
-    expect(brand).toEqual(VALID_EXTRA);
+    expect(brand).toEqual({ ...VALID_EXTRA, tenantMode: 'fixed' });
   });
 
   it.each(['brandId', 'brandScheme', 'brandColor', 'legal'] as const)(

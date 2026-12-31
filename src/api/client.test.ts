@@ -1,6 +1,12 @@
-import { getValidAccessToken, isTransientRefreshError } from '@/api/auth-endpoints';
+import {
+  getValidAccessToken,
+  isTransientRefreshError,
+  refreshAccessToken,
+} from '@/api/auth-endpoints';
 
 import { apiClient } from '@/api/client';
+import { brand } from '@/config/brand';
+import { parseTenant, useTenantStore } from '@/stores/use-tenant-store';
 
 // Jest hoists `jest.mock` calls above these imports at compile time regardless of source
 // position, so this ordering (imports first, mocks after) is purely to satisfy `import/first` —
@@ -320,5 +326,114 @@ describe('apiClient', () => {
     expect(url.searchParams.getAll('include')).toEqual(['tags', 'inboxes']);
     expect(url.searchParams.has('keyword')).toBe(false);
     expect(url.searchParams.has('page')).toBe(false);
+  });
+});
+
+describe('apiClient server', () => {
+  const originalFetch = global.fetch;
+  const selectTenant = (origin: string) =>
+    useTenantStore.getState().setTenant(parseTenant({ origin }));
+
+  beforeEach(() => {
+    jest.mocked(getValidAccessToken).mockReset().mockResolvedValue('token-a');
+    jest.mocked(refreshAccessToken).mockReset();
+  });
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+    useTenantStore.getState().setTenant(null);
+  });
+
+  it('fixed brand keeps the build-time origin', async () => {
+    selectTenant('https://app.acme.test');
+    const fetchMock = jest.fn().mockResolvedValue(new Response('{}'));
+    await apiClient.GET('/v1/me', { fetch: fetchMock });
+    expect((fetchMock.mock.calls[0][0] as Request).url).toBe('http://localhost:3123/api/v1/me');
+  });
+
+  describe('shared brand', () => {
+    beforeEach(() => void jest.replaceProperty(brand, 'tenantMode', 'shared'));
+
+    it('follows the selected whitelabel and keeps method, query and body', async () => {
+      const fetchMock = jest.fn().mockImplementation(async () => new Response('{}'));
+      selectTenant('https://app.acme.test');
+      await apiClient.GET('/v1/contacts', {
+        params: { query: { keyword: 'hi' } },
+        fetch: fetchMock,
+      });
+      selectTenant('https://chat.beta.test');
+      await apiClient.POST('/v1/contacts', {
+        body: { displayName: 'Ada' },
+        fetch: fetchMock,
+      } as never);
+
+      const [first, second] = fetchMock.mock.calls.map(([request]) => request as Request);
+      expect(first!.url).toBe('https://app.acme.test/api/v1/contacts?keyword=hi');
+      expect(second!.url).toBe('https://chat.beta.test/api/v1/contacts');
+      expect(second!.method).toBe('POST');
+      expect(await second!.text()).toBe('{"displayName":"Ada"}');
+    });
+
+    it('sends nothing without a whitelabel', async () => {
+      const fetchMock = jest.fn();
+      await expect(apiClient.GET('/v1/me', { fetch: fetchMock })).rejects.toMatchObject({
+        code: 'UNAUTHORIZED',
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('drops a request whose whitelabel changed while the token was read', async () => {
+      const fetchMock = jest.fn();
+      selectTenant('https://app.acme.test');
+      jest.mocked(getValidAccessToken).mockImplementationOnce(async () => {
+        selectTenant('https://chat.beta.test');
+        return 'token-b';
+      });
+      await expect(apiClient.GET('/v1/me', { fetch: fetchMock })).rejects.toThrow('session ended');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('a late 401 neither retries with the next token nor surfaces as a 401', async () => {
+      jest.mocked(isTransientRefreshError).mockReturnValue(true);
+      jest.mocked(refreshAccessToken).mockResolvedValue('token-b');
+      selectTenant('https://app.acme.test');
+      const late = jest.fn().mockImplementation(async () => {
+        selectTenant('https://chat.beta.test');
+        return new Response('{}', { status: 401 });
+      });
+      global.fetch = late;
+      await expect(apiClient.GET('/v1/me')).rejects.toThrow('session ended');
+      expect(late).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([200, 401, 403])(
+      'rejects a %i that arrives after the session ended',
+      async (status) => {
+        // A rejected (non-transient) refresh returns the 401 itself, which would sign the user out.
+        jest.mocked(isTransientRefreshError).mockReturnValue(false);
+        jest.mocked(refreshAccessToken).mockRejectedValue(new Error('refresh rejected'));
+        selectTenant('https://app.acme.test');
+        global.fetch = jest.fn().mockImplementation(async () => {
+          selectTenant('https://chat.beta.test');
+          return new Response('{"code":"FORBIDDEN","message":"Password change required"}', {
+            status,
+          });
+        });
+        await expect(apiClient.GET('/v1/me')).rejects.toThrow('session ended');
+      },
+    );
+
+    it('refreshes a 401 for the server of the request', async () => {
+      jest.mocked(refreshAccessToken).mockResolvedValue('token-a2');
+      selectTenant('https://app.acme.test');
+      const server = useTenantStore.getState().tenant;
+      global.fetch = jest
+        .fn()
+        .mockResolvedValueOnce(new Response('{}', { status: 401 }))
+        .mockResolvedValueOnce(new Response('{}'));
+      await apiClient.GET('/v1/me');
+      expect(jest.mocked(refreshAccessToken).mock.calls).toEqual([[server]]);
+      expect(jest.mocked(refreshAccessToken).mock.calls[0]![0]).toBe(server);
+    });
   });
 });

@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
@@ -46,7 +47,11 @@ export async function registerDeviceToken(token: string): Promise<void> {
   const platform = resolvePlatform();
   if (!platform) throw new Error('Push registration is only supported on iOS and Android.');
 
-  const { error } = await apiClient.PUT('/v1/me/device-tokens', { body: { platform, token } });
+  // Expo rejects a push batch that mixes projects, so the server groups tokens by this id.
+  const expoProjectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
+  const { error } = await apiClient.PUT('/v1/me/device-tokens', {
+    body: { platform, token, expoProjectId },
+  });
   if (error) throw new ApiError(error);
   await SecureStore.setItemAsync(LAST_REGISTERED_TOKEN_KEY, token);
 }

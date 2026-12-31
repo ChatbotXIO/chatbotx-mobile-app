@@ -1,8 +1,8 @@
 import * as Crypto from 'expo-crypto';
 
 import { brand } from '@/config/brand';
-import { env } from '@/config/env';
 import { getMobileDeviceId } from '@/api/auth-device';
+import { getServer, isCurrentServer, type Server } from '@/stores/use-tenant-store';
 
 import { AuthApiError } from './auth-error';
 import { parseRetryAfterMs } from './retry-after';
@@ -14,21 +14,32 @@ import { clearAuthToken, getAuthTokens, setAuthTokens, type AuthTokens } from '.
  * the typed apiClient — better-auth ships its own REST surface with its own error shape
  * (`{ message, code }`, no `status`/`defined`, unlike oRPC's `{ code, status, message, defined }`).
  */
-const AUTH_BASE_URL = `${env.apiBaseUrl}/api/auth`;
+const AUTH_PATH = '/api/auth';
 
 /**
- * Headers for every POST to better-auth. React Native's native fetch shares the OS cookie jar, so
- * once the backend has set any cookie (e.g. the OAuth state cookie from `/sign-in/social`) later
- * requests carry it — and better-auth's CSRF check rejects a cookie-bearing request without an
- * `Origin` ("Missing or null Origin"). Native apps never send one, so we send the API's own
- * origin, which better-auth always trusts. Derived by regex because React Native's `URL` polyfill
- * doesn't implement `.origin`.
+ * React Native's native fetch shares the OS cookie jar, so once the backend has set any cookie
+ * (e.g. the OAuth state cookie from `/sign-in/social`) later requests carry it — and better-auth's
+ * CSRF check rejects a cookie-bearing request without an `Origin` ("Missing or null Origin").
+ * Native apps never send one, so we send the called server's own origin, which better-auth always
+ * trusts (the platform and every active whitelabel domain). Derived by regex because React
+ * Native's `URL` polyfill doesn't implement `.origin`.
  */
-const AUTH_ORIGIN = env.apiBaseUrl.match(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]+/i)?.[0] ?? env.apiBaseUrl;
-const AUTH_POST_HEADERS: Readonly<Record<string, string>> = {
-  'Content-Type': 'application/json',
-  Origin: AUTH_ORIGIN,
-};
+function originHeader({ origin }: Server): string {
+  return origin.match(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]+/i)?.[0] ?? origin;
+}
+
+/** POSTs JSON to `server`. Errors stay in the response; see `throwIfError`. */
+export function postJson(
+  server: Server,
+  path: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  return fetch(`${server.origin}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: originHeader(server) },
+    body: JSON.stringify(body),
+  });
+}
 
 export interface SessionUser {
   id: string;
@@ -47,7 +58,7 @@ interface AuthErrorBody {
   code?: string;
 }
 
-async function throwIfError(response: Response): Promise<void> {
+export async function throwIfError(response: Response): Promise<void> {
   if (response.ok) return;
 
   let body: AuthErrorBody = {};
@@ -63,45 +74,49 @@ async function throwIfError(response: Response): Promise<void> {
 
 /** The mobile grant endpoint never creates a better-auth session. */
 export async function signInWithEmail(email: string, password: string): Promise<SessionUser> {
-  const response = await fetch(`${AUTH_BASE_URL}/mobile/token`, {
-    method: 'POST',
-    headers: AUTH_POST_HEADERS,
-    body: JSON.stringify({
-      deviceId: await getMobileDeviceId(),
-      email,
-      grantType: 'password',
-      password,
-    }),
+  const server = getServer();
+  const response = await postJson(server, `${AUTH_PATH}/mobile/token`, {
+    deviceId: await getMobileDeviceId(),
+    email,
+    grantType: 'password',
+    password,
   });
 
   await throwIfError(response);
-  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
-  return getCurrentUser();
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse, server);
+  return getCurrentUser(server);
 }
 
-async function fetchCurrentUser(token: string): Promise<SessionUser> {
-  const response = await fetch(`${env.apiBaseUrl}/api/v1/me`, {
+function assertCurrentServer(server: Server): void {
+  if (!isCurrentServer(server)) throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
+}
+
+async function fetchCurrentUser(server: Server, token: string): Promise<SessionUser> {
+  const response = await fetch(`${server.origin}/api/v1/me`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   await throwIfError(response);
-  return (await response.json()) as SessionUser;
+  const user = (await response.json()) as SessionUser;
+  assertCurrentServer(server);
+  return user;
 }
 
 /**
  * Loads the signed-in user. A 401 on a locally-valid access token (revoked/rotated server-side)
- * triggers one shared refresh and a single retry, mirroring the API client's 401 path.
+ * triggers one shared refresh and a single retry, mirroring the API client's 401 path. Rejects when
+ * the session of `server` ended meanwhile, so a late answer never signs its user in.
  */
-export async function getCurrentUser(accessToken?: string): Promise<SessionUser> {
-  const token = accessToken ?? (await getValidAccessToken());
+export async function getCurrentUser(server: Server = getServer()): Promise<SessionUser> {
+  const token = await getValidAccessToken(server);
   if (!token) {
     throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
   }
 
   try {
-    return await fetchCurrentUser(token);
+    return await fetchCurrentUser(server, token);
   } catch (error) {
     if (!(error instanceof AuthApiError) || error.status !== 401) throw error;
-    return fetchCurrentUser(await refreshAccessToken());
+    return fetchCurrentUser(server, await refreshAccessToken(server));
   }
 }
 
@@ -132,7 +147,7 @@ export function isTransientRefreshError(error: unknown): boolean {
   return TRANSIENT_REFRESH_STATUSES.has(status) || status >= SERVER_ERROR_MIN_STATUS;
 }
 
-let refreshPromise: Promise<string> | null = null;
+let refreshFlight: { server: Server; promise: Promise<string> } | null = null;
 let refreshBlockedUntil = 0;
 let lastTransientError: unknown = null;
 
@@ -149,39 +164,45 @@ function startRefreshCooldown(error: unknown): void {
 }
 
 /** Stores a fresh token pair from a sign-in path and lifts any refresh cooldown, since the new
- * refresh token has not failed yet. */
-async function storeSignedInTokens(tokens: MobileTokenResponse): Promise<void> {
+ * refresh token has not failed yet. A response that arrives after its session ended is dropped, so
+ * it can neither revive that session nor replace the tokens of the next one. */
+async function storeSignedInTokens(tokens: MobileTokenResponse, server: Server): Promise<void> {
+  assertCurrentServer(server);
   await setAuthTokens(tokens);
   resetRefreshCooldown();
 }
 
-export async function refreshAccessToken(): Promise<string> {
-  if (refreshPromise) return refreshPromise;
+/** Stored tokens, or null when `server` is no longer the one they belong to. */
+async function getTokensFor(server: Server): Promise<AuthTokens | null> {
+  const tokens = await getAuthTokens();
+  return isCurrentServer(server) ? tokens : null;
+}
+
+export async function refreshAccessToken(server: Server = getServer()): Promise<string> {
+  if (refreshFlight?.server === server) return refreshFlight.promise;
   if (lastTransientError !== null && Date.now() < refreshBlockedUntil) {
     throw lastTransientError;
   }
 
-  refreshPromise = (async () => {
-    const tokens = await getAuthTokens();
+  const promise = (async () => {
+    const tokens = await getTokensFor(server);
     if (!tokens) {
       throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
     }
 
-    const response = await fetch(`${AUTH_BASE_URL}/mobile/token`, {
-      method: 'POST',
-      headers: AUTH_POST_HEADERS,
-      body: JSON.stringify({
-        deviceId: await getMobileDeviceId(),
-        grantType: 'refresh_token',
-        refreshToken: tokens.refreshToken,
-      }),
+    const response = await postJson(server, `${AUTH_PATH}/mobile/token`, {
+      deviceId: await getMobileDeviceId(),
+      grantType: 'refresh_token',
+      refreshToken: tokens.refreshToken,
     });
     try {
       await throwIfError(response);
       const refreshed = (await response.json()) as MobileTokenResponse;
-      await storeSignedInTokens(refreshed);
+      await storeSignedInTokens(refreshed, server);
       return refreshed.accessToken;
     } catch (error) {
+      // The session ended meanwhile: the stored tokens and the cooldown belong to the next one.
+      if (!isCurrentServer(server)) throw error;
       // Only an explicit rejection means the refresh token is dead. Rate limits (429), 5xx and
       // network failures are transient: wiping the tokens there would sign the user out just
       // because the server was busy or the phone briefly offline.
@@ -195,38 +216,40 @@ export async function refreshAccessToken(): Promise<string> {
       throw error;
     }
   })().finally(() => {
-    refreshPromise = null;
+    if (refreshFlight?.promise === promise) refreshFlight = null;
   });
+  refreshFlight = { server, promise };
 
-  return refreshPromise;
+  return promise;
 }
 
 /** Proactively rotates short-lived access tokens when fewer than 60 seconds remain. */
-export async function getValidAccessToken(): Promise<string | null> {
-  const tokens = await getAuthTokens();
+export async function getValidAccessToken(server: Server = getServer()): Promise<string | null> {
+  const tokens = await getTokensFor(server);
   if (!tokens) return null;
   if (tokens.expiresAt - Date.now() < 60_000) {
-    return refreshAccessToken();
+    return refreshAccessToken(server);
   }
   return tokens.accessToken;
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
-  const response = await fetch(`${AUTH_BASE_URL}/request-password-reset`, {
-    method: 'POST',
-    headers: AUTH_POST_HEADERS,
-    body: JSON.stringify({ email, redirectTo: '/auth/reset-password' }),
+  const server = getServer();
+  const response = await postJson(server, `${AUTH_PATH}/request-password-reset`, {
+    email,
+    redirectTo: '/auth/reset-password',
   });
   await throwIfError(response);
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
-  const token = await getValidAccessToken();
+  const server = getServer();
+  const token = await getValidAccessToken(server);
   if (!token) {
     throw new AuthApiError('Not signed in.', 'UNAUTHORIZED');
   }
 
-  const response = await fetch(`${env.apiBaseUrl}/api/v1/me/password`, {
+  const response = await fetch(`${server.origin}/api/v1/me/password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ currentPassword, newPassword, deviceId: await getMobileDeviceId() }),
@@ -234,20 +257,17 @@ export async function changePassword(currentPassword: string, newPassword: strin
   await throwIfError(response);
   // Changing the password revokes every refresh token, including this device's; the response
   // carries a fresh pair so the user stays signed in here.
-  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse, server);
 }
 
 export async function revokeMobileToken(): Promise<void> {
-  const tokens = await getAuthTokens();
+  const server = getServer();
+  const tokens = await getTokensFor(server);
   if (!tokens) return;
 
-  await fetch(`${AUTH_BASE_URL}/mobile/revoke`, {
-    method: 'POST',
-    headers: AUTH_POST_HEADERS,
-    body: JSON.stringify({
-      deviceId: await getMobileDeviceId(),
-      refreshToken: tokens.refreshToken,
-    }),
+  await postJson(server, `${AUTH_PATH}/mobile/revoke`, {
+    deviceId: await getMobileDeviceId(),
+    refreshToken: tokens.refreshToken,
   });
 }
 
@@ -270,34 +290,41 @@ function toBase64Url(base64: string): string {
   return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Starts the provider flow. The browser callback goes through the mobile one-time-code issuer
- * (no browser session is kept), protected by a PKCE challenge and a `state` value. */
-export async function startSocialSignIn(provider: SocialProvider): Promise<SocialSignInStart> {
+interface PkcePair {
+  codeVerifier: string;
+  codeChallenge: string;
+}
+
+export async function createPkcePair(): Promise<PkcePair> {
   const codeVerifier = `${Crypto.randomUUID()}${Crypto.randomUUID()}`.replaceAll('-', '');
-  const state = Crypto.randomUUID();
-  const challenge = toBase64Url(
+  const codeChallenge = toBase64Url(
     await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, codeVerifier, {
       encoding: Crypto.CryptoEncoding.BASE64,
     }),
   );
+  return { codeVerifier, codeChallenge };
+}
+
+/** Starts the provider flow. The browser callback goes through the mobile one-time-code issuer
+ * (no browser session is kept), protected by a PKCE challenge and a `state` value. */
+export async function startSocialSignIn(provider: SocialProvider): Promise<SocialSignInStart> {
+  const server = getServer();
+  const { codeVerifier, codeChallenge } = await createPkcePair();
+  const state = Crypto.randomUUID();
 
   const callbackUrl =
-    `${AUTH_BASE_URL}/mobile/callback?` +
+    `${server.origin}${AUTH_PATH}/mobile/callback?` +
     new URLSearchParams({
       redirect_uri: SOCIAL_CALLBACK_URL,
-      code_challenge: challenge,
+      code_challenge: codeChallenge,
       device_id: await getMobileDeviceId(),
       state,
     }).toString();
 
-  const response = await fetch(`${AUTH_BASE_URL}/sign-in/social`, {
-    method: 'POST',
-    headers: AUTH_POST_HEADERS,
-    body: JSON.stringify({
-      provider,
-      callbackURL: callbackUrl,
-      errorCallbackURL: callbackUrl,
-    }),
+  const response = await postJson(server, `${AUTH_PATH}/sign-in/social`, {
+    provider,
+    callbackURL: callbackUrl,
+    errorCallbackURL: callbackUrl,
   });
 
   await throwIfError(response);
@@ -306,20 +333,27 @@ export async function startSocialSignIn(provider: SocialProvider): Promise<Socia
   return { url: body.url, state, codeVerifier };
 }
 
-export async function exchangeSocialCode(code: string, codeVerifier: string): Promise<SessionUser> {
-  const response = await fetch(`${AUTH_BASE_URL}/mobile/token`, {
-    method: 'POST',
-    headers: AUTH_POST_HEADERS,
-    body: JSON.stringify({
-      code,
-      codeVerifier,
-      deviceId: await getMobileDeviceId(),
-      grantType: 'exchange_code',
-    }),
+/** Redeems a one-time code (browser social login, or the shared app's sign-in) and stores the
+ * tokens. */
+export async function redeemCode(
+  server: Server,
+  code: string,
+  codeVerifier: string,
+): Promise<void> {
+  const response = await postJson(server, `${AUTH_PATH}/mobile/token`, {
+    code,
+    codeVerifier,
+    deviceId: await getMobileDeviceId(),
+    grantType: 'exchange_code',
   });
   await throwIfError(response);
-  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
-  return getCurrentUser();
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse, server);
+}
+
+export async function exchangeSocialCode(code: string, codeVerifier: string): Promise<SessionUser> {
+  const server = getServer();
+  await redeemCode(server, code, codeVerifier);
+  return getCurrentUser(server);
 }
 
 export interface AppleNonce {
@@ -347,23 +381,20 @@ export interface AppleIdTokenInput {
 }
 
 export async function signInWithAppleIdToken(input: AppleIdTokenInput): Promise<SessionUser> {
+  const server = getServer();
   const firstName = input.firstName?.trim() ?? '';
   const lastName = input.lastName?.trim() ?? '';
   const hasName = firstName !== '' || lastName !== '';
 
-  const response = await fetch(`${AUTH_BASE_URL}/mobile/token`, {
-    method: 'POST',
-    headers: AUTH_POST_HEADERS,
-    body: JSON.stringify({
-      deviceId: await getMobileDeviceId(),
-      grantType: 'id_token',
-      idToken: input.idToken,
-      nonce: input.nonce,
-      provider: 'apple',
-      ...(hasName ? { user: { name: { firstName, lastName } } } : {}),
-    }),
+  const response = await postJson(server, `${AUTH_PATH}/mobile/token`, {
+    deviceId: await getMobileDeviceId(),
+    grantType: 'id_token',
+    idToken: input.idToken,
+    nonce: input.nonce,
+    provider: 'apple',
+    ...(hasName ? { user: { name: { firstName, lastName } } } : {}),
   });
   await throwIfError(response);
-  await storeSignedInTokens((await response.json()) as MobileTokenResponse);
-  return getCurrentUser();
+  await storeSignedInTokens((await response.json()) as MobileTokenResponse, server);
+  return getCurrentUser(server);
 }

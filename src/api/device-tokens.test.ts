@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 
 import { apiClient } from '@/api/client';
@@ -33,6 +34,23 @@ describe('device-tokens', () => {
     (apiClient.PUT as jest.Mock).mockResolvedValueOnce(ok);
     await registerDeviceToken('t1');
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(LAST_REGISTERED_TOKEN_KEY, 't1');
+  });
+
+  it('sends the Expo project the token belongs to, when the build has one', async () => {
+    const extra = Constants.expoConfig!.extra!;
+    jest.mocked(apiClient.PUT as jest.Mock).mockResolvedValue(ok);
+    const sentBody = () => (apiClient.PUT as jest.Mock).mock.lastCall[1].body;
+
+    await registerDeviceToken('t1');
+    expect(sentBody().expoProjectId).toBeUndefined();
+
+    extra.eas = { projectId: 'project-1' };
+    try {
+      await registerDeviceToken('t1');
+      expect(sentBody()).toMatchObject({ token: 't1', expoProjectId: 'project-1' });
+    } finally {
+      delete extra.eas;
+    }
   });
 
   it('does nothing when no token is cached', async () => {

@@ -1,10 +1,15 @@
 import Constants from 'expo-constants';
 
+type TenantMode = 'fixed' | 'shared';
+
 interface BrandExtraConfig {
   brandId: string;
   brandScheme: string;
   brandColor: string;
   legal: { privacyUrl: string; termsUrl: string };
+  /** `fixed`: one server, set at build time. `shared`: the server is the whitelabel the user
+   * signs in to; `API_BASE_URL` is only the platform that finds it. */
+  tenantMode: TenantMode;
 }
 
 const REQUIRED_FIELDS: readonly (keyof BrandExtraConfig)[] = [
@@ -35,6 +40,7 @@ function readExtra(): BrandExtraConfig {
     brandScheme: extra.brandScheme!,
     brandColor: extra.brandColor!,
     legal: { privacyUrl, termsUrl },
+    tenantMode: extra.tenantMode === 'shared' ? 'shared' : 'fixed',
   };
 }
 
