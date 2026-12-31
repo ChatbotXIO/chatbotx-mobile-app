@@ -32,8 +32,7 @@ class BatchActionError extends Error {
  * - archive/unarchive/enableBot/disableBot/read/unread/follow/unfollow: no body, per conversation.
  *
  * The API has no batch variants, so multi-id actions run one request per id and report partial
- * failure via `BatchActionError`. All apply an optimistic patch across every cached infinite-query
- * page for the conversations list (any filter combination), rolling back the failed ids on error.
+ * failures via `BatchActionError`. Assignment updates caches after the server confirms the write.
  */
 
 /** Patches `patch` onto the cached conversation-list row matching `conversationId`, across every
@@ -324,55 +323,65 @@ export function useDisableBot(workspaceId: string) {
   );
 }
 
-/** Patches `assignedUserId` on every cached conversation row in the given set of conversation ids. */
-function patchAssignedUserByConversation(
-  queryClient: ReturnType<typeof useQueryClient>,
-  workspaceId: string,
-  conversationIds: string[],
-  assignedId: string | null,
-): ConversationListSnapshot {
-  const idSet = new Set(conversationIds);
+export type ConversationAssignee =
+  | { kind: 'user'; user: NonNullable<ConversationListItem['assignedUser']> }
+  | { kind: 'team'; team: NonNullable<ConversationListItem['assignedInboxTeam']> }
+  | null;
 
-  return patchConversationListCache(queryClient, workspaceId, (data) =>
-    data.map((item) => (idSet.has(item.id) ? { ...item, assignedUserId: assignedId } : item)),
-  );
-}
-
-/** Assign is keyed by CONVERSATION id. `assignedId` is a plain user id (or `null` to unassign); the
- * API's `u_<userId>` wire format is applied here so callers and the optimistic patch keep working
- * with raw user ids. */
 export function useAssignConversations(workspaceId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    scope: { id: `conversation-assignment:${workspaceId}` },
     mutationFn: async ({
-      conversationIds,
-      assignedId,
+      conversationId,
+      assignee,
     }: {
-      conversationIds: string[];
-      assignedId: string | null;
+      conversationId: string;
+      assignee: ConversationAssignee;
     }) => {
-      const results = await Promise.allSettled(
-        conversationIds.map(async (id) => {
-          const { error } = await apiClient.POST('/v1/conversations/{id}/assign', {
-            params: { path: { id } },
-            body: { assignedId: assignedId === null ? null : `u_${assignedId}` },
-          });
-          if (error) throw new ApiError(error);
-        }),
-      );
-      const failedIds = conversationIds.filter((_, index) => results[index]?.status === 'rejected');
-      if (failedIds.length > 0) {
-        const firstRejection = results.find(
-          (result): result is PromiseRejectedResult => result.status === 'rejected',
+      const assignedUser = assignee?.kind === 'user' ? assignee.user : null;
+      const assignedInboxTeam = assignee?.kind === 'team' ? assignee.team : null;
+      const assignedId = assignedUser
+        ? `u_${assignedUser.id}`
+        : assignedInboxTeam
+          ? `t_${assignedInboxTeam.id}`
+          : null;
+      const { error } = await apiClient.POST('/v1/conversations/{id}/assign', {
+        params: { path: { id: conversationId } },
+        body: { assignedId },
+      });
+      if (error) throw new ApiError(error);
+      return { assignedId, assignedUser, assignedInboxTeam };
+    },
+    onSuccess: async ({ assignedId, assignedUser, assignedInboxTeam }, { conversationId }) => {
+      const detailKey = queryKeys.ws.conversations.detail(workspaceId, conversationId);
+      await Promise.all([
+        cancelConversationQueries(queryClient, workspaceId),
+        queryClient.cancelQueries({ queryKey: detailKey, exact: true }),
+      ]);
+      const patch = {
+        assignedUser,
+        assignedInboxTeam,
+        assignedUserId: assignedUser?.id ?? null,
+        assignedInboxTeamId: assignedInboxTeam?.id ?? null,
+      };
+      patchConversationDetail(queryClient, workspaceId, conversationId, patch);
+      patchConversationListCache(queryClient, workspaceId, (data, key) => {
+        const filters = key[4] as { assignedId?: string | null } | undefined;
+        const filter = filters?.assignedId;
+        const keep =
+          !filter ||
+          filter === 'all' ||
+          filter === (assignedId ?? 'unassigned') ||
+          (assignedUser !== null && filter === assignedUser.id);
+        return data.flatMap((item) =>
+          item.id !== conversationId ? [item] : keep ? [{ ...item, ...patch }] : [],
         );
-        throw new BatchActionError(failedIds, conversationIds.length, firstRejection?.reason);
-      }
+      });
+      // The assign endpoint acknowledges the write. Refetch to fill lists the row now belongs to.
+      invalidateConversationLists(queryClient, workspaceId);
+      void queryClient.invalidateQueries({ queryKey: detailKey, exact: true });
     },
-    onMutate: async ({ conversationIds, assignedId }) => {
-      await cancelConversationQueries(queryClient, workspaceId);
-      return patchAssignedUserByConversation(queryClient, workspaceId, conversationIds, assignedId);
-    },
-    onError: (_err, _vars, snapshot) => snapshot && rollback(queryClient, snapshot),
   });
 }

@@ -43,6 +43,7 @@ import {
 import {
   useArchiveConversations,
   useAssignConversations,
+  type ConversationAssignee,
   useDisableBot,
   useEnableBot,
   useMarkConversationRead,
@@ -187,9 +188,9 @@ export default function ConversationsScreen() {
   // Same dismiss-then-present chaining as the composer's actions sheet → flow picker.
   const closeActions = useCallback(() => actionsSheetRef.current?.dismiss(), []);
 
-  function handleAssign(userId: string | null) {
+  function handleAssign(assignee: ConversationAssignee) {
     if (!assigningConversation) return;
-    assignMutation.mutate({ conversationIds: [assigningConversation.id], assignedId: userId });
+    assignMutation.mutate({ conversationId: assigningConversation.id, assignee });
   }
 
   function handleToggleRead(conversation: ConversationListItem) {

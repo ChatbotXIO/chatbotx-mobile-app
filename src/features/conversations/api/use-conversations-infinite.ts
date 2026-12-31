@@ -25,11 +25,19 @@ type ListConversationsOperation = operations['conversations.list'];
 type AllListConversationsResponses =
   ListConversationsOperation['responses'][200]['content']['application/json'];
 /** `view: "full"` retains contact, message, and inbox details the mobile conversation UI needs. */
-export type ListConversationsResponse = Extract<
+type FullListConversationsResponse = Extract<
   AllListConversationsResponses,
   { data: { contactInboxes: { adReferral: unknown }[] }[] }
 >;
-export type ConversationListItem = ListConversationsResponse['data'][number];
+type FullConversation = FullListConversationsResponse['data'][number];
+// Member options carry the assignee fields the mobile UI consumes. Detail and list responses
+// may include the rest of the user resource when they refetch.
+export type ConversationListItem = Omit<FullConversation, 'assignedUser'> & {
+  assignedUser: Pick<NonNullable<FullConversation['assignedUser']>, 'id' | 'name' | 'image'> | null;
+};
+export type ListConversationsResponse = Omit<FullListConversationsResponse, 'data'> & {
+  data: ConversationListItem[];
+};
 
 const PER_PAGE = 30;
 
@@ -50,9 +58,11 @@ export function useConversationsInfinite(workspaceId: string | null) {
     isLoading: isPermissionsLoading,
     error: permissionsError,
   } = usePermissions(workspaceId);
-  const effectiveAssignedId = onlyAssignedContacts
+  const assignedId = onlyAssignedContacts
     ? (currentUserId ?? filters.assignedId)
     : filters.assignedId;
+  const effectiveAssignedId =
+    assignedId && /^\d+$/.test(assignedId) ? `u_${assignedId}` : assignedId;
   const contactFilter = useConversationFilters((state) =>
     workspaceId ? state.contactFilterByWorkspace[workspaceId] : undefined,
   );
