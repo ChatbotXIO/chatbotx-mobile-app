@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,6 +10,27 @@ import { initI18n } from '@/i18n';
 import type { ContactDetail } from '@/features/contacts/api/use-contact-detail';
 
 import { ContactActionsSheet } from './contact-actions-sheet';
+
+let mockCanEditContact = true;
+const mockPresentEditor = jest.fn();
+let mockDismissEditor: (() => void) | undefined;
+jest.mock('@/features/contacts/api/use-contact-edit-permissions', () => ({
+  useContactEditPermissions: () => ({
+    canEditContact: mockCanEditContact,
+    canEditEmailAndPhone: true,
+  }),
+}));
+jest.mock('@/features/contacts/components/contact-editor-sheet', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { useImperativeHandle } = require('react');
+  return {
+    ContactEditorSheet: ({ sheetRef, onDismiss }: { sheetRef: unknown; onDismiss: () => void }) => {
+      useImperativeHandle(sheetRef, () => ({ present: mockPresentEditor }));
+      mockDismissEditor = onDismiss;
+      return null;
+    },
+  };
+});
 
 jest.mock('react-native-safe-area-context', () => {
   const actual = jest.requireActual('react-native-safe-area-context');
@@ -56,12 +77,13 @@ global.fetch = mockFetch as unknown as typeof fetch;
 // this file exercises that editor modal, so stub it to a no-op that renders nothing.
 jest.mock('@gorhom/bottom-sheet', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { FlatList, TextInput, View } = require('react-native');
+  const { FlatList, ScrollView, TextInput, View } = require('react-native');
   return {
     __esModule: true,
     default: View,
     BottomSheetBackdrop: View,
     BottomSheetFlatList: FlatList,
+    BottomSheetScrollView: ScrollView,
     BottomSheetModal: () => null,
     BottomSheetTextInput: TextInput,
     BottomSheetView: View,
@@ -87,6 +109,9 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  mockCanEditContact = true;
+  mockPresentEditor.mockReset();
+  mockDismissEditor = undefined;
   mockedPost.mockResolvedValue({ error: undefined });
   mockedGet.mockResolvedValue({ data: { data: [] }, error: undefined });
   mockFetch.mockResolvedValue({ ok: true, json: async () => ({}) });
@@ -130,6 +155,40 @@ function wrapper(queryClient: QueryClient) {
 }
 
 describe('ContactActionsSheet', () => {
+  it('opens the editor on the first tap and opens it again after dismissal', async () => {
+    const queryClient = createTestQueryClient();
+    const onClose = jest.fn();
+    await render(
+      <ContactActionsSheet
+        workspaceId="10"
+        contact={fakeContact({ id: '101' })}
+        onClose={onClose}
+      />,
+      { wrapper: wrapper(queryClient) },
+    );
+    await fireEvent.press(screen.getByText('Edit contact'));
+    expect(mockPresentEditor).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // A real modal calls onDismiss after the closing animation.
+    await act(() => mockDismissEditor?.());
+    await fireEvent.press(screen.getByText('Edit contact'));
+    expect(mockPresentEditor).toHaveBeenCalledTimes(2);
+  });
+
+  it('hides Edit contact while the member cannot edit', async () => {
+    mockCanEditContact = false;
+    const queryClient = createTestQueryClient();
+    await render(
+      <ContactActionsSheet
+        workspaceId="10"
+        contact={fakeContact({ id: '101' })}
+        onClose={() => {}}
+      />,
+      { wrapper: wrapper(queryClient) },
+    );
+    expect(screen.queryByText('Edit contact')).toBeNull();
+  });
+
   it('omits the Message row when no conversationId is passed', async () => {
     const queryClient = createTestQueryClient();
     await render(

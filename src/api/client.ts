@@ -9,7 +9,7 @@ import { getAuthTokens } from '@/api/auth-token';
 import { getServer, isCurrentServer, type Server } from '@/stores/use-tenant-store';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
-import type { paths } from './generated/schema';
+import type { paths } from './schema';
 
 /**
  * A request bound to the server of the session that made it. The URL prefix is read per request

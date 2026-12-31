@@ -1,5 +1,5 @@
 import type BottomSheet from '@gorhom/bottom-sheet';
-import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetScrollView, type BottomSheetModal } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,8 @@ import { FEATURES } from '@/config/features';
 import type { ContactDetail } from '@/features/contacts/api/use-contact-detail';
 import { useBlockContact, useUnblockContact } from '@/features/contacts/api/use-contact-block';
 import { useDeleteContact } from '@/features/contacts/api/use-delete-contact';
+import { useContactEditPermissions } from '@/features/contacts/api/use-contact-edit-permissions';
+import { ContactEditorSheet } from '@/features/contacts/components/contact-editor-sheet';
 import { CustomFieldEditorSheet } from '@/features/contacts/components/custom-field-editor-sheet';
 import { TagPickerSheet } from '@/features/contacts/components/tag-picker-sheet';
 import { useAssignConversations } from '@/features/conversations/api/use-conversation-actions';
@@ -46,6 +48,13 @@ export const ContactActionsSheet = forwardRef<BottomSheet, ContactActionsSheetPr
     const { t } = useTranslation();
     const { colors } = useTheme();
     const showToast = useToast();
+    const { canEditContact } = useContactEditPermissions(workspaceId);
+    const editorRef = useRef<BottomSheetModal>(null);
+    const [editingContact, setEditingContact] = useState<ContactDetail | null>(null);
+
+    useEffect(() => {
+      if (editingContact) editorRef.current?.present();
+    }, [editingContact]);
 
     const assignmentSheetRef = useRef<BottomSheetModal>(null);
     const tagPickerRef = useRef<BottomSheet>(null);
@@ -160,66 +169,86 @@ export const ContactActionsSheet = forwardRef<BottomSheet, ContactActionsSheetPr
     return (
       <>
         <Sheet ref={ref} snapPoints={['60%']} onDismiss={onClose}>
-          <SheetHeader title={t('contacts.actions')} onClose={onClose} />
-          {conversationId ? (
+          <BottomSheetScrollView>
+            <SheetHeader title={t('contacts.actions')} onClose={onClose} />
+            {canEditContact ? (
+              <ListItem
+                title={t('contacts.editContact')}
+                leading={<Icon name="pencil" size={20} color={colors.textSecondary} />}
+                onPress={() => {
+                  onClose();
+                  setEditingContact(contact);
+                }}
+              />
+            ) : null}
+            {conversationId ? (
+              <ListItem
+                title={t('contacts.message')}
+                leading={<Icon name="message-circle" size={20} color={colors.textSecondary} />}
+                onPress={handleMessage}
+              />
+            ) : null}
+            {conversationId ? (
+              <ListItem
+                title={t('contacts.assign')}
+                leading={<Icon name="user-plus" size={20} color={colors.textSecondary} />}
+                onPress={() => {
+                  onClose();
+                  pendingAssignmentRef.current = true;
+                  setOpenedAssignment(true);
+                }}
+              />
+            ) : null}
             <ListItem
-              title={t('contacts.message')}
-              leading={<Icon name="message-circle" size={20} color={colors.textSecondary} />}
-              onPress={handleMessage}
-            />
-          ) : null}
-          {conversationId ? (
-            <ListItem
-              title={t('contacts.assign')}
-              leading={<Icon name="user-plus" size={20} color={colors.textSecondary} />}
+              title={t('contacts.setTags')}
+              leading={<Icon name="tag" size={20} color={colors.textSecondary} />}
               onPress={() => {
                 onClose();
-                pendingAssignmentRef.current = true;
-                setOpenedAssignment(true);
+                pendingTagPickerRef.current = true;
+                setOpenedTagPicker(true);
               }}
             />
-          ) : null}
-          <ListItem
-            title={t('contacts.setTags')}
-            leading={<Icon name="tag" size={20} color={colors.textSecondary} />}
-            onPress={() => {
-              onClose();
-              pendingTagPickerRef.current = true;
-              setOpenedTagPicker(true);
-            }}
-          />
-          <ListItem
-            title={t('contacts.setCustomField')}
-            leading={<Icon name="save" size={20} color={colors.textSecondary} />}
-            onPress={() => {
-              onClose();
-              pendingCustomFieldRef.current = true;
-              setOpenedCustomField(true);
-            }}
-          />
-          <ListItem
-            title={t('contacts.addToSequence')}
-            leading={<Icon name="layers-2" size={20} color={colors.textSecondary} />}
-            onPress={() => {
-              onClose();
-              pendingSequencePickerRef.current = true;
-              setOpenedSequencePicker(true);
-            }}
-          />
-          <FeatureGatedListItem
-            title={isBlocked ? t('contacts.unblock') : t('contacts.block')}
-            icon={isBlocked ? 'user-check' : 'user-lock'}
-            enabled={FEATURES.blockContact}
-            onPress={handleToggleBlock}
-          />
-          <FeatureGatedListItem
-            title={t('contacts.deleteContact')}
-            icon="user-round-x"
-            enabled={FEATURES.deleteContact}
-            onPress={handleDelete}
-          />
+            <ListItem
+              title={t('contacts.setCustomField')}
+              leading={<Icon name="save" size={20} color={colors.textSecondary} />}
+              onPress={() => {
+                onClose();
+                pendingCustomFieldRef.current = true;
+                setOpenedCustomField(true);
+              }}
+            />
+            <ListItem
+              title={t('contacts.addToSequence')}
+              leading={<Icon name="layers-2" size={20} color={colors.textSecondary} />}
+              onPress={() => {
+                onClose();
+                pendingSequencePickerRef.current = true;
+                setOpenedSequencePicker(true);
+              }}
+            />
+            <FeatureGatedListItem
+              title={isBlocked ? t('contacts.unblock') : t('contacts.block')}
+              icon={isBlocked ? 'user-check' : 'user-lock'}
+              enabled={FEATURES.blockContact}
+              onPress={handleToggleBlock}
+            />
+            <FeatureGatedListItem
+              title={t('contacts.deleteContact')}
+              icon="user-round-x"
+              enabled={FEATURES.deleteContact}
+              onPress={handleDelete}
+            />
+          </BottomSheetScrollView>
         </Sheet>
 
+        {editingContact ? (
+          <ContactEditorSheet
+            sheetRef={editorRef}
+            workspaceId={workspaceId}
+            contact={editingContact}
+            onDismiss={() => setEditingContact(null)}
+          />
+        ) : null}
         {openedAssignment ? (
           <AssignmentSheet
             sheetRef={assignmentSheetRef}
