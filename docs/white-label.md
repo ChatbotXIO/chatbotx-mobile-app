@@ -33,6 +33,10 @@ This copies `brands/_template/` to `brands/acme/`, sets `id` to `acme` in the ne
   "ios": { "bundleIdentifier": "com.acme.support" },
   "android": { "package": "com.acme.support", "adaptiveIconBackgroundColor": "#0b1220" },
   "colors": { "brand": "#ff6a00", "splashBackground": "#0b1220" },
+  "legal": {
+    "privacyUrl": "https://acme.com/privacy",
+    "termsUrl": "https://acme.com/terms"
+  },
   "eas": { "projectId": "", "owner": "" }
 }
 ```
@@ -42,6 +46,8 @@ This copies `brands/_template/` to `brands/acme/`, sets `id` to `acme` in the ne
   must be added to the backend's better-auth `trustedOrigins` for that customer's environment.
 - `colors.brand` is the only color a brand needs to supply; `brandStrong` (pressed/emphasis state)
   is derived automatically (see `src/theme/tokens.ts`).
+- `legal.privacyUrl` and `legal.termsUrl` are the brand's privacy policy and terms pages. Both are
+  required and must be `https` URLs; the config fails to load otherwise.
 - Leave `eas.projectId` empty for now — step 4 fills it in.
 
 ## 3. Replace the assets
@@ -50,6 +56,10 @@ Replace every file in `brands/acme/assets/` with the customer's own art, keeping
 filenames: `icon.png`, `splash-icon.png`, `android-icon-foreground.png`,
 `android-icon-background.png`, `android-icon-monochrome.png`, `favicon.png`. Match the source
 files in `brands/chatbotx/assets/` for dimensions/format.
+
+Optionally add `notification-icon.png`: the Android push-notification icon, a white silhouette on a
+transparent background (96x96). Without it the app keeps the default icon. The icon is part of the
+native app, so adding or changing it takes effect only in a new build, not via an OTA update.
 
 ## 4. Create the EAS project
 

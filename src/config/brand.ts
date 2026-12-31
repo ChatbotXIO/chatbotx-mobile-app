@@ -4,12 +4,14 @@ interface BrandExtraConfig {
   brandId: string;
   brandScheme: string;
   brandColor: string;
+  legal: { privacyUrl: string; termsUrl: string };
 }
 
 const REQUIRED_FIELDS: readonly (keyof BrandExtraConfig)[] = [
   'brandId',
   'brandScheme',
   'brandColor',
+  'legal',
 ];
 
 function readExtra(): BrandExtraConfig {
@@ -23,10 +25,16 @@ function readExtra(): BrandExtraConfig {
     }
   }
 
+  const { privacyUrl, termsUrl } = extra.legal!;
+  if (!privacyUrl || !termsUrl) {
+    throw new Error('Missing "extra.legal" links in Expo config. Check brand.json.');
+  }
+
   return {
     brandId: extra.brandId!,
     brandScheme: extra.brandScheme!,
     brandColor: extra.brandColor!,
+    legal: { privacyUrl, termsUrl },
   };
 }
 

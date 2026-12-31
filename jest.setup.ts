@@ -15,6 +15,10 @@ jest.mock('expo-constants', () => ({
         brandId: 'chatbotx',
         brandScheme: 'chatbotxmobileapp',
         brandColor: '#3c6df0',
+        legal: {
+          privacyUrl: 'https://example.test/privacy',
+          termsUrl: 'https://example.test/terms',
+        },
       },
     },
   },

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadBrand, readAppEnv, validateBrand } from './app.config';
+import { loadBrand, readAppEnv, resolveNotificationIcon, validateBrand } from './app.config';
 
 const VALID_BRAND = {
   id: 'acme',
@@ -12,6 +12,7 @@ const VALID_BRAND = {
   ios: { bundleIdentifier: 'com.acme.app' },
   android: { package: 'com.acme.app', adaptiveIconBackgroundColor: '#ffffff' },
   colors: { brand: '#3c6df0', splashBackground: '#ffffff' },
+  legal: { privacyUrl: 'https://acme.test/privacy', termsUrl: 'https://acme.test/terms' },
   eas: { projectId: 'abc-123' },
 };
 
@@ -27,6 +28,7 @@ describe('validateBrand', () => {
       ios: { bundleIdentifier: 'com.acme.app' },
       android: { package: 'com.acme.app', adaptiveIconBackgroundColor: '#ffffff' },
       colors: { brand: '#3c6df0', splashBackground: '#ffffff' },
+      legal: { privacyUrl: 'https://acme.test/privacy', termsUrl: 'https://acme.test/terms' },
       eas: { projectId: 'abc-123', owner: undefined },
     });
   });
@@ -79,6 +81,13 @@ describe('validateBrand', () => {
     ],
     ['colors.splashBackground', { ...VALID_BRAND, colors: { brand: '#ffffff' } }],
     ['eas.projectId', { ...VALID_BRAND, eas: {} }],
+    ['legal.privacyUrl', { ...VALID_BRAND, legal: undefined }],
+    ['legal.termsUrl', { ...VALID_BRAND, legal: { privacyUrl: 'https://acme.test/privacy' } }],
+    [
+      'legal.privacyUrl',
+      { ...VALID_BRAND, legal: { ...VALID_BRAND.legal, privacyUrl: 'http://acme.test/privacy' } },
+    ],
+    ['legal.termsUrl', { ...VALID_BRAND, legal: { ...VALID_BRAND.legal, termsUrl: 'https://' } }],
   ])('throws a message naming the missing field "%s"', (field, invalidBrand) => {
     expect(() => validateBrand(invalidBrand, 'acme')).toThrow(
       new RegExp(field.replace('.', '\\.')),
@@ -114,6 +123,50 @@ describe('loadBrand', () => {
     expect(() => loadBrand('missing-brand', repoRoot)).toThrow(
       /no brands\/missing-brand\/brand\.json found/,
     );
+  });
+});
+
+describe('notification icon', () => {
+  let repoRoot: string;
+
+  beforeEach(() => {
+    repoRoot = mkdtempSync(join(tmpdir(), 'notification-icon-test-'));
+    mkdirSync(join(repoRoot, 'brands', 'acme', 'assets'), { recursive: true });
+    writeFileSync(join(repoRoot, 'brands', 'acme', 'brand.json'), JSON.stringify(VALID_BRAND));
+  });
+
+  afterEach(() => {
+    rmSync(repoRoot, { recursive: true, force: true });
+    delete process.env.BRAND;
+    jest.restoreAllMocks();
+  });
+
+  const addIcon = () =>
+    writeFileSync(join(repoRoot, 'brands', 'acme', 'assets', 'notification-icon.png'), '');
+
+  /** Evaluates app.config.ts for the temp brand and returns the expo-notifications props. */
+  const pluginProps = () => {
+    process.env.BRAND = 'acme';
+    jest.spyOn(process, 'cwd').mockReturnValue(repoRoot);
+    let plugins: unknown[] = [];
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- fresh evaluation
+      plugins = (require('./app.config') as typeof import('./app.config')).default.plugins!;
+    });
+    const entry = plugins.find((p) => Array.isArray(p) && p[0] === 'expo-notifications');
+    return (entry as [string, Record<string, unknown>])[1];
+  };
+
+  test("uses the brand's assets/notification-icon.png when it exists", () => {
+    addIcon();
+    const icon = './brands/acme/assets/notification-icon.png';
+    expect(resolveNotificationIcon('acme', repoRoot)).toBe(icon);
+    expect(pluginProps()).toEqual({ icon, color: '#3c6df0' });
+  });
+
+  test('keeps the default icon when the brand has none', () => {
+    expect(resolveNotificationIcon('acme', repoRoot)).toBeUndefined();
+    expect(pluginProps()).toEqual({ color: '#3c6df0' });
   });
 });
 
