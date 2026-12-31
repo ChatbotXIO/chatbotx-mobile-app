@@ -1,9 +1,11 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { ErrorBanner } from '@/components/ui/error-banner';
 import { FilterChip } from '@/components/ui/filter-chip';
 import { Text } from '@/components/ui/text';
 import { useWorkspaceTags } from '@/features/contacts/api/use-contact-tags';
+import { describeApiError } from '@/lib/describe-api-error';
 
 interface TagFilterSectionProps {
   workspaceId: string | null;
@@ -20,7 +22,7 @@ export function TagFilterSection({
   onChange,
 }: TagFilterSectionProps) {
   const { t } = useTranslation();
-  const { data: tags, isLoading } = useWorkspaceTags(workspaceId);
+  const { data: tags, error, isLoading, refetch } = useWorkspaceTags(workspaceId);
 
   function toggle(tagId: string) {
     onChange(
@@ -35,13 +37,20 @@ export function TagFilterSection({
       <Text variant="caption" color="secondary">
         {label}
       </Text>
-      {isLoading ? (
-        <ActivityIndicator />
-      ) : !tags || tags.length === 0 ? (
+      {error ? (
+        <ErrorBanner
+          message={describeApiError(error, t)}
+          actionLabel={t('common.retry')}
+          onAction={() => void refetch()}
+        />
+      ) : null}
+      {isLoading ? <ActivityIndicator accessibilityLabel={t('common.loading')} /> : null}
+      {tags?.length === 0 && !error ? (
         <Text variant="caption" color="tertiary">
           {t('contacts.noTags')}
         </Text>
-      ) : (
+      ) : null}
+      {tags?.length ? (
         <View style={styles.chipRow}>
           {tags.map((tag) => (
             <FilterChip
@@ -52,7 +61,7 @@ export function TagFilterSection({
             />
           ))}
         </View>
-      )}
+      ) : null}
     </View>
   );
 }
