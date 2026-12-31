@@ -43,7 +43,11 @@
     "welcomeBack": "Velkommen tilbage",
     "heroTagline": "Alle samtaler i én indbakke.",
     "or": "eller",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Vælg, hvor du vil logge ind",
+    "chooseAccountBody": "Kun steder, der passer til den adgangskode, du lige har indtastet, vises.",
+    "sharedForgotPasswordSubtitle": "Indtast din email, så sender vi dig et link til at angive en adgangskode, også selvom du kun har logget ind med Google eller Facebook. Har du konti flere steder, sender hvert sted sin egen email.",
+    "sharedResetLinkSent": "Hvis der findes en konto med denne e-mail, er der sendt et link til at angive en adgangskode. Du kan få flere emails, én fra hvert sted, hvor du har en konto."
   },
   "workspaces": {
     "title": "Workspaces",
@@ -329,7 +333,8 @@
     "deleteAccountSupportRequired": "Din konto kan ikke slettes fra appen. Kontakt support.",
     "deleteAccountFailed": "Vi kunne ikke slette din konto. Prøv igen.",
     "deleteAccountScheduled": "Din konto er planlagt til sletning.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Logget ind på"
   },
   "profile": {
     "plan": "Plan"
@@ -357,7 +362,10 @@
       "passwordTooLong": "Adgangskoden er for lang.",
       "userNotFound": "Der blev ikke fundet nogen konto for denne email.",
       "emailNotVerified": "Bekræft din email, før du logger ind.",
-      "accountDeletionPending": "Denne konto er planlagt til sletning."
+      "accountDeletionPending": "Denne konto er planlagt til sletning.",
+      "signInAgain": "Vi kunne ikke logge dig helt ind. Log ind igen.",
+      "sharedInvalidCredentials": "Forkert email eller adgangskode. Hvis du plejer at logge ind med Google eller Facebook, kan du bruge “Glemt adgangskode?” til at angive en adgangskode.",
+      "sharedEmailNotVerified": "Din email er ikke bekræftet endnu. Brug “Glemt adgangskode?” til at angive en ny adgangskode, så bekræftes din email også."
     }
   },
   "realtime": {

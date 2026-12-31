@@ -43,7 +43,11 @@
     "welcomeBack": "Content de vous revoir",
     "heroTagline": "Toutes vos conversations, dans une seule boîte.",
     "or": "ou",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Choisissez où vous connecter",
+    "chooseAccountBody": "Seuls les espaces correspondant au mot de passe que vous venez de saisir sont affichés.",
+    "sharedForgotPasswordSubtitle": "Saisissez votre e-mail et nous vous enverrons un lien pour définir un mot de passe, même si vous vous êtes toujours connecté avec Google ou Facebook. Si vous avez des comptes à plusieurs endroits, chacun enverra son propre e-mail.",
+    "sharedResetLinkSent": "Si un compte existe pour cet e-mail, un lien pour définir un mot de passe a été envoyé. Vous pouvez recevoir plusieurs e-mails, un pour chaque endroit où vous avez un compte."
   },
   "workspaces": {
     "title": "Espaces de travail",
@@ -329,7 +333,8 @@
     "deleteAccountSupportRequired": "Votre compte ne peut pas être supprimé depuis l'application. Veuillez contacter le support.",
     "deleteAccountFailed": "Impossible de supprimer votre compte. Veuillez réessayer.",
     "deleteAccountScheduled": "La suppression de votre compte est programmée.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Connecté à"
   },
   "profile": {
     "plan": "Forfait"
@@ -357,7 +362,10 @@
       "passwordTooLong": "Le mot de passe est trop long.",
       "userNotFound": "Aucun compte n'est associé à cet e-mail.",
       "emailNotVerified": "Veuillez vérifier votre e-mail avant de vous connecter.",
-      "accountDeletionPending": "La suppression de ce compte est programmée."
+      "accountDeletionPending": "La suppression de ce compte est programmée.",
+      "signInAgain": "Nous n'avons pas pu terminer votre connexion. Veuillez vous reconnecter.",
+      "sharedInvalidCredentials": "E-mail ou mot de passe incorrect. Si vous vous connectez habituellement avec Google ou Facebook, utilisez « Mot de passe oublié ? » pour définir un mot de passe.",
+      "sharedEmailNotVerified": "Votre e-mail n'est pas encore vérifié. Utilisez « Mot de passe oublié ? » pour définir un nouveau mot de passe, ce qui vérifiera aussi votre e-mail."
     }
   },
   "realtime": {

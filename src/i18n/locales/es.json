@@ -43,7 +43,11 @@
     "welcomeBack": "Bienvenido de nuevo",
     "heroTagline": "Todas tus conversaciones, en una sola bandeja.",
     "or": "o",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Elige dónde iniciar sesión",
+    "chooseAccountBody": "Solo se muestran los sitios que coinciden con la contraseña que acabas de introducir.",
+    "sharedForgotPasswordSubtitle": "Introduce tu correo y te enviaremos un enlace para crear una contraseña, aunque solo hayas iniciado sesión con Google o Facebook. Si tienes cuentas en varios sitios, cada uno enviará su propio correo.",
+    "sharedResetLinkSent": "Si existe una cuenta con ese correo, se ha enviado un enlace para crear una contraseña. Puedes recibir varios correos, uno de cada sitio donde tengas una cuenta."
   },
   "workspaces": {
     "title": "Espacios de trabajo",
@@ -329,7 +333,8 @@
     "deleteAccountSupportRequired": "Tu cuenta no se puede eliminar desde la app. Ponte en contacto con soporte.",
     "deleteAccountFailed": "No pudimos eliminar tu cuenta. Inténtalo de nuevo.",
     "deleteAccountScheduled": "Tu cuenta está programada para eliminarse.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Sesión iniciada en"
   },
   "profile": {
     "plan": "Plan"
@@ -357,7 +362,10 @@
       "passwordTooLong": "La contraseña es demasiado larga.",
       "userNotFound": "No se encontró ninguna cuenta con este correo.",
       "emailNotVerified": "Verifica tu correo electrónico antes de iniciar sesión.",
-      "accountDeletionPending": "Esta cuenta está programada para eliminarse."
+      "accountDeletionPending": "Esta cuenta está programada para eliminarse.",
+      "signInAgain": "No hemos podido completar el inicio de sesión. Vuelve a iniciar sesión.",
+      "sharedInvalidCredentials": "Correo electrónico o contraseña incorrectos. Si sueles iniciar sesión con Google o Facebook, usa «¿Olvidaste tu contraseña?» para crear una contraseña.",
+      "sharedEmailNotVerified": "Tu correo electrónico aún no está verificado. Usa «¿Olvidaste tu contraseña?» para crear una nueva contraseña; así también se verificará tu correo."
     }
   },
   "realtime": {

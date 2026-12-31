@@ -43,7 +43,11 @@
     "welcomeBack": "مرحبًا بعودتك",
     "heroTagline": "كل المحادثات في صندوق وارد واحد.",
     "or": "أو",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "اختر مكان تسجيل الدخول",
+    "chooseAccountBody": "تظهر فقط الأماكن المطابقة لكلمة المرور التي أدخلتها للتو.",
+    "sharedForgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لتعيين كلمة مرور، حتى إذا كنت تسجل الدخول عبر Google أو Facebook فقط. إذا كانت لديك حسابات في عدة أماكن، فسيرسل كل منها رسالة خاصة به.",
+    "sharedResetLinkSent": "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد تم إرسال رابط لتعيين كلمة المرور. قد تصلك عدة رسائل، واحدة من كل مكان لديك فيه حساب."
   },
   "workspaces": {
     "title": "مساحات العمل",
@@ -334,7 +338,8 @@
     "deleteAccountSupportRequired": "لا يمكن حذف حسابك من التطبيق. يرجى التواصل مع الدعم.",
     "deleteAccountFailed": "تعذّر حذف حسابك. يرجى المحاولة مرة أخرى.",
     "deleteAccountScheduled": "تمت جدولة حذف حسابك.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "تم تسجيل الدخول إلى"
   },
   "profile": {
     "plan": "الخطة"
@@ -362,7 +367,10 @@
       "passwordTooLong": "كلمة المرور طويلة جدًا.",
       "userNotFound": "لم يتم العثور على حساب لهذا البريد الإلكتروني.",
       "emailNotVerified": "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.",
-      "accountDeletionPending": "تمت جدولة حذف هذا الحساب."
+      "accountDeletionPending": "تمت جدولة حذف هذا الحساب.",
+      "signInAgain": "تعذر إكمال تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى.",
+      "sharedInvalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة. إذا كنت تسجل الدخول عادةً عبر Google أو Facebook، فاستخدم «هل نسيت كلمة المرور؟» لتعيين كلمة مرور.",
+      "sharedEmailNotVerified": "لم يتم تأكيد بريدك الإلكتروني بعد. استخدم «هل نسيت كلمة المرور؟» لتعيين كلمة مرور جديدة، وسيؤدي ذلك أيضًا إلى تأكيد بريدك الإلكتروني."
     }
   },
   "realtime": {

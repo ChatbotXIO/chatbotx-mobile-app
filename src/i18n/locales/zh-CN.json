@@ -53,7 +53,11 @@
     "welcomeBack": "欢迎回来",
     "heroTagline": "所有对话，尽在一个收件箱。",
     "or": "或",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "选择要登录的位置",
+    "chooseAccountBody": "仅显示与你刚输入的密码匹配的位置。",
+    "sharedForgotPasswordSubtitle": "输入你的邮箱，我们会发送设置密码的链接给你，即使你之前只用 Google 或 Facebook 登录过也可以。如果你在多个位置有账号，每个位置会分别发送一封邮件。",
+    "sharedResetLinkSent": "如果该邮箱存在账号，设置密码的链接已发送。你可能会收到多封邮件，每个有你账号的位置各发送一封。"
   },
   "workspaces": {
     "title": "工作区",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "无法在应用内删除您的账户。请联系支持团队。",
     "deleteAccountFailed": "无法删除您的账户，请重试。",
     "deleteAccountScheduled": "您的账户已安排删除。",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "已登录到"
   },
   "profile": {
     "plan": "套餐"
@@ -374,7 +379,10 @@
       "passwordTooLong": "密码太长。",
       "userNotFound": "未找到使用此邮箱的账号。",
       "emailNotVerified": "请先验证邮箱再登录。",
-      "accountDeletionPending": "此账户已安排删除。"
+      "accountDeletionPending": "此账户已安排删除。",
+      "signInAgain": "未能完成登录，请重新登录。",
+      "sharedInvalidCredentials": "邮箱或密码不正确。如果你平时使用 Google 或 Facebook 登录，请通过“忘记密码？”设置密码。",
+      "sharedEmailNotVerified": "你的邮箱尚未验证。请通过“忘记密码？”设置新密码，这样也会同时验证你的邮箱。"
     }
   }
 }

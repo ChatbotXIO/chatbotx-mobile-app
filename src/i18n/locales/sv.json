@@ -53,7 +53,11 @@
     "welcomeBack": "Välkommen tillbaka",
     "heroTagline": "Alla konversationer i en enda inkorg.",
     "or": "eller",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Välj var du vill logga in",
+    "chooseAccountBody": "Endast platser som matchar lösenordet du nyss angav visas.",
+    "sharedForgotPasswordSubtitle": "Ange din e-postadress så skickar vi en länk för att välja ett lösenord, även om du bara har loggat in med Google eller Facebook. Om du har konton på flera platser skickar var och en sitt eget mejl.",
+    "sharedResetLinkSent": "Om ett konto finns för den e-postadressen har en länk för att välja ett lösenord skickats. Du kan få flera mejl, ett från varje plats där du har ett konto."
   },
   "workspaces": {
     "title": "Arbetsytor",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Ditt konto kan inte raderas från appen. Kontakta supporten.",
     "deleteAccountFailed": "Vi kunde inte radera ditt konto. Försök igen.",
     "deleteAccountScheduled": "Ditt konto är schemalagt för radering.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Inloggad på"
   },
   "profile": {
     "plan": "Plan"
@@ -374,7 +379,10 @@
       "passwordTooLong": "Lösenordet är för långt.",
       "userNotFound": "Inget konto hittades för den här e-postadressen.",
       "emailNotVerified": "Verifiera din e-postadress innan du loggar in.",
-      "accountDeletionPending": "Det här kontot är schemalagt för radering."
+      "accountDeletionPending": "Det här kontot är schemalagt för radering.",
+      "signInAgain": "Vi kunde inte slutföra inloggningen. Logga in igen.",
+      "sharedInvalidCredentials": "Fel e-postadress eller lösenord. Om du brukar logga in med Google eller Facebook kan du använda ”Glömt lösenordet?” för att välja ett lösenord.",
+      "sharedEmailNotVerified": "Din e-postadress är inte verifierad än. Använd ”Glömt lösenordet?” för att välja ett nytt lösenord, då verifieras även din e-postadress."
     }
   }
 }

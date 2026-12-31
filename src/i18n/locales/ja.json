@@ -53,7 +53,11 @@
     "welcomeBack": "おかえりなさい",
     "heroTagline": "すべての会話を、ひとつの受信箱に。",
     "or": "または",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "サインイン先を選択",
+    "chooseAccountBody": "入力したパスワードに一致するサインイン先のみが表示されます。",
+    "sharedForgotPasswordSubtitle": "メールアドレスを入力してください。これまでGoogleやFacebookでのみサインインしていた場合でも、パスワードを設定するためのリンクをお送りします。複数の場所にアカウントがある場合は、それぞれから別のメールが届きます。",
+    "sharedResetLinkSent": "このメールアドレスのアカウントが存在する場合、パスワードを設定するためのリンクが送信されました。アカウントのある場所ごとに1通ずつ、複数のメールが届くことがあります。"
   },
   "workspaces": {
     "title": "ワークスペース",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "アプリからはアカウントを削除できません。サポートにお問い合わせください。",
     "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。",
     "deleteAccountScheduled": "アカウントの削除が予約されました。",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "サインイン先"
   },
   "profile": {
     "plan": "プラン"
@@ -374,7 +379,10 @@
       "passwordTooLong": "パスワードが長すぎます。",
       "userNotFound": "このメールアドレスのアカウントが見つかりません。",
       "emailNotVerified": "サインインする前にメールアドレスを確認してください。",
-      "accountDeletionPending": "このアカウントは削除が予約されています。"
+      "accountDeletionPending": "このアカウントは削除が予約されています。",
+      "signInAgain": "サインインを完了できませんでした。もう一度サインインしてください。",
+      "sharedInvalidCredentials": "メールアドレスまたはパスワードが正しくありません。普段GoogleやFacebookでサインインしている場合は、「パスワードをお忘れですか？」からパスワードを設定してください。",
+      "sharedEmailNotVerified": "メールアドレスがまだ確認されていません。「パスワードをお忘れですか？」から新しいパスワードを設定すると、メールアドレスも確認されます。"
     }
   }
 }

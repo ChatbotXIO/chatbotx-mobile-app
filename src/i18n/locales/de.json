@@ -43,7 +43,11 @@
     "welcomeBack": "Willkommen zurück",
     "heroTagline": "Alle Unterhaltungen in einem Posteingang.",
     "or": "oder",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Wähle, wo du dich anmelden möchtest",
+    "chooseAccountBody": "Es werden nur Orte angezeigt, die zum eben eingegebenen Passwort passen.",
+    "sharedForgotPasswordSubtitle": "Gib deine E-Mail-Adresse ein, und wir senden dir einen Link zum Festlegen eines Passworts, auch wenn du dich bisher nur mit Google oder Facebook angemeldet hast. Wenn du an mehreren Orten Konten hast, sendet jeder eine eigene E-Mail.",
+    "sharedResetLinkSent": "Falls ein Konto mit dieser E-Mail existiert, wurde ein Link zum Festlegen eines Passworts gesendet. Du erhältst eventuell mehrere E-Mails, eine von jedem Ort, an dem du ein Konto hast."
   },
   "workspaces": {
     "title": "Workspaces",
@@ -329,7 +333,8 @@
     "deleteAccountSupportRequired": "Dein Konto kann nicht in der App gelöscht werden. Bitte kontaktiere den Support.",
     "deleteAccountFailed": "Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut.",
     "deleteAccountScheduled": "Dein Konto ist zur Löschung vorgemerkt.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Angemeldet bei"
   },
   "profile": {
     "plan": "Tarif"
@@ -357,7 +362,10 @@
       "passwordTooLong": "Das Passwort ist zu lang.",
       "userNotFound": "Für diese E-Mail-Adresse wurde kein Konto gefunden.",
       "emailNotVerified": "Bitte bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
-      "accountDeletionPending": "Dieses Konto ist zur Löschung vorgemerkt."
+      "accountDeletionPending": "Dieses Konto ist zur Löschung vorgemerkt.",
+      "signInAgain": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte melde dich erneut an.",
+      "sharedInvalidCredentials": "E-Mail oder Passwort ist falsch. Wenn du dich sonst mit Google oder Facebook anmeldest, lege über „Passwort vergessen?“ ein Passwort fest.",
+      "sharedEmailNotVerified": "Deine E-Mail-Adresse ist noch nicht bestätigt. Lege über „Passwort vergessen?“ ein neues Passwort fest, damit wird auch deine E-Mail-Adresse bestätigt."
     }
   },
   "realtime": {

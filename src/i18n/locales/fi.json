@@ -43,7 +43,11 @@
     "welcomeBack": "Tervetuloa takaisin",
     "heroTagline": "Kaikki keskustelut yhdessä postilaatikossa.",
     "or": "tai",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Valitse, mihin kirjaudut",
+    "chooseAccountBody": "Vain juuri antamaasi salasanaa vastaavat paikat näytetään.",
+    "sharedForgotPasswordSubtitle": "Anna sähköpostiosoitteesi, niin lähetämme sinulle linkin salasanan asettamiseen, vaikka olisit kirjautunut vain Googlella tai Facebookilla. Jos sinulla on tili useassa paikassa, jokainen lähettää oman viestinsä.",
+    "sharedResetLinkSent": "Jos tälle sähköpostille on tili, linkki salasanan asettamiseen on lähetetty. Voit saada useita viestejä, yhden jokaisesta paikasta, jossa sinulla on tili."
   },
   "workspaces": {
     "title": "Työtilat",
@@ -329,7 +333,8 @@
     "deleteAccountSupportRequired": "Tiliäsi ei voi poistaa sovelluksesta. Ota yhteyttä tukeen.",
     "deleteAccountFailed": "Tilin poistaminen epäonnistui. Yritä uudelleen.",
     "deleteAccountScheduled": "Tilisi on ajastettu poistettavaksi.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Kirjautuneena kohteeseen"
   },
   "profile": {
     "plan": "Paketti"
@@ -357,7 +362,10 @@
       "passwordTooLong": "Salasana on liian pitkä.",
       "userNotFound": "Tällä sähköpostiosoitteella ei löytynyt tiliä.",
       "emailNotVerified": "Vahvista sähköpostiosoitteesi ennen kirjautumista.",
-      "accountDeletionPending": "Tämä tili on ajastettu poistettavaksi."
+      "accountDeletionPending": "Tämä tili on ajastettu poistettavaksi.",
+      "signInAgain": "Kirjautumista ei voitu viimeistellä. Kirjaudu sisään uudelleen.",
+      "sharedInvalidCredentials": "Virheellinen sähköposti tai salasana. Jos kirjaudut yleensä Googlella tai Facebookilla, aseta salasana valitsemalla ”Unohditko salasanan?”.",
+      "sharedEmailNotVerified": "Sähköpostiosoitettasi ei ole vielä vahvistettu. Aseta uusi salasana valitsemalla ”Unohditko salasanan?”, niin myös sähköpostiosoitteesi vahvistetaan."
     }
   },
   "realtime": {

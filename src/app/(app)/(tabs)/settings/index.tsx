@@ -2,7 +2,6 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
-import * as WebBrowser from 'expo-web-browser';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,7 +16,7 @@ import { Screen } from '@/components/ui/screen';
 import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentedTabs } from '@/components/ui/segmented-tabs';
 import { Text } from '@/components/ui/text';
-import { LEGAL_URLS } from '@/config/legal-urls';
+import { getLegalUrls, useOpenLegalLink } from '@/config/legal-urls';
 import { ToggleRow } from '@/components/ui/toggle-row';
 import { useSignOut } from '@/features/auth/use-sign-out';
 import { DeleteAccountCard } from '@/features/settings/components/delete-account-card';
@@ -31,6 +30,7 @@ import { useResolvedScheme, useTheme } from '@/theme/use-theme';
 import { useAuthStore } from '@/stores/use-auth-store';
 import type { ThemePreference } from '@/stores/use-settings-store';
 import { useSettingsStore } from '@/stores/use-settings-store';
+import { useTenantStore } from '@/stores/use-tenant-store';
 import { useWorkspaceStore } from '@/stores/use-workspace-store';
 
 const appVersion = Constants.expoConfig?.version ?? null;
@@ -43,6 +43,10 @@ export default function SettingsScreen() {
 
   const user = useAuthStore((state) => state.user);
   const signOut = useSignOut();
+  // Null in a fixed brand.
+  const tenant = useTenantStore((state) => state.tenant);
+  const openLegalLink = useOpenLegalLink();
+  const legalUrls = getLegalUrls(tenant);
 
   const themePreference = useSettingsStore((state) => state.themePreference);
   const setThemePreference = useSettingsStore((state) => state.setThemePreference);
@@ -100,6 +104,12 @@ export default function SettingsScreen() {
                 <Avatar uri={user?.image} name={user?.name ?? user?.email ?? '?'} size={56} />
               }
             />
+            {tenant ? (
+              <>
+                <Divider inset />
+                <ListItem title={t('settings.signedInTo')} value={tenant.name} />
+              </>
+            ) : null}
           </Card>
 
           <View>
@@ -170,13 +180,13 @@ export default function SettingsScreen() {
             <Card>
               <ListItem
                 title={t('settings.termsOfService')}
-                onPress={() => void WebBrowser.openBrowserAsync(LEGAL_URLS.termsOfService)}
+                onPress={() => void openLegalLink(legalUrls.termsOfService)}
                 showChevron
               />
               <Divider inset />
               <ListItem
                 title={t('settings.privacyPolicy')}
-                onPress={() => void WebBrowser.openBrowserAsync(LEGAL_URLS.privacyPolicy)}
+                onPress={() => void openLegalLink(legalUrls.privacyPolicy)}
                 showChevron
               />
             </Card>

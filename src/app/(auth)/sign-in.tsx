@@ -1,10 +1,17 @@
 import Constants from 'expo-constants';
-import { Link, router, type Href } from 'expo-router';
+import { Link, router, useFocusEffect, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextInputInstance } from 'react-native';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,7 +24,14 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { brand } from '@/config/brand';
+import { getLegalUrls, useOpenLegalLink } from '@/config/legal-urls';
 import { SocialButtons } from '@/features/auth/social-buttons';
+import {
+  leaveSharedSignIn,
+  useSharedSignIn,
+  useSharedSignInStore,
+} from '@/features/tenant/use-shared-sign-in';
 import { consumePendingDeepLink } from '@/lib/pending-deep-link';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { withAlpha } from '@/theme/color-utils';
@@ -37,8 +51,23 @@ export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fixedError, setError] = useState<string | null>(null);
+  const [isFixedSubmitting, setIsSubmitting] = useState(false);
+
+  const isShared = brand.tenantMode === 'shared';
+  const shared = useSharedSignIn();
+  const error = isShared ? shared.errorMessage : fixedError;
+  const isSubmitting = isShared ? shared.isSubmitting : isFixedSubmitting;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!isShared) return undefined;
+      return () => {
+        // With matches it is the sign-in itself that opened the choose screen on top.
+        if (!useSharedSignInStore.getState().matches) leaveSharedSignIn();
+      };
+    }, [isShared]),
+  );
 
   const passwordInputRef = useRef<TextInputInstance>(null);
 
@@ -65,6 +94,14 @@ export default function SignInScreen() {
   };
 
   const canSubmit = email.trim().length > 0 && password.length > 0 && !isSubmitting;
+
+  const handleSharedSubmit = async () => {
+    if (!canSubmit) return;
+    await shared.signIn(email.trim(), password);
+    // The codes replace the password from here on, so it does not wait behind the choose screen.
+    if (useSharedSignInStore.getState().matches) setPassword('');
+  };
+  const submit = isShared ? handleSharedSubmit : handleSubmit;
 
   return (
     <Screen edges={['bottom']} style={{ backgroundColor: colors.surface1 }}>
@@ -128,7 +165,7 @@ export default function SignInScreen() {
                 textContentType="password"
                 returnKeyType="go"
                 blurOnSubmit
-                onSubmitEditing={handleSubmit}
+                onSubmitEditing={submit}
                 trailingIcon={isPasswordVisible ? 'eye-off' : 'eye'}
                 trailingIconAccessibilityLabel={
                   isPasswordVisible ? t('auth.hidePassword') : t('auth.showPassword')
@@ -144,25 +181,31 @@ export default function SignInScreen() {
 
             <Button
               label={t('auth.signIn')}
-              onPress={handleSubmit}
+              onPress={submit}
               loading={isSubmitting}
               disabled={!canSubmit}
               size="lg"
               fullWidth
             />
 
-            <View style={[styles.dividerRow, { gap: spacing.sm }]}>
-              <View style={styles.dividerLine}>
-                <Divider />
-              </View>
-              <Text variant="caption" color="secondary">
-                {t('auth.or')}
-              </Text>
-              <View style={styles.dividerLine}>
-                <Divider />
-              </View>
-            </View>
-            <SocialButtons />
+            {isShared ? (
+              <LegalLinks />
+            ) : (
+              <>
+                <View style={[styles.dividerRow, { gap: spacing.sm }]}>
+                  <View style={styles.dividerLine}>
+                    <Divider />
+                  </View>
+                  <Text variant="caption" color="secondary">
+                    {t('auth.or')}
+                  </Text>
+                  <View style={styles.dividerLine}>
+                    <Divider />
+                  </View>
+                </View>
+                <SocialButtons />
+              </>
+            )}
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -170,7 +213,36 @@ export default function SignInScreen() {
   );
 }
 
-/** Brand-colored hero: logo tile, app name and tagline over soft decorative rings. */
+/** The shared app's own legal pages: the whitelabel is not known before sign-in. */
+function LegalLinks() {
+  const { t } = useTranslation();
+  const { spacing } = useTheme();
+  const openLegalLink = useOpenLegalLink();
+  const { termsOfService, privacyPolicy } = getLegalUrls(null);
+
+  return (
+    <View style={[styles.legalRow, { columnGap: spacing.lg, rowGap: spacing.sm }]}>
+      {[
+        { label: t('settings.termsOfService'), url: termsOfService },
+        { label: t('settings.privacyPolicy'), url: privacyPolicy },
+      ].map(({ label, url }) => (
+        <Pressable
+          key={label}
+          accessibilityRole="link"
+          hitSlop={spacing.sm}
+          onPress={() => void openLegalLink(url)}
+        >
+          <Text variant="caption" color="secondary">
+            {label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Brand-colored hero: logo tile, app name and tagline over soft decorative rings. The shared app
+ * shows its name only. */
 function SignInHero() {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
@@ -201,14 +273,16 @@ function SignInHero() {
         pointerEvents="none"
         style={[styles.ring, styles.ringSmall, { borderColor: ringColor }]}
       />
-      <View
-        style={[
-          styles.logoTile,
-          { backgroundColor: colors.onBrand, borderRadius: radius.xl, marginBottom: spacing.xs },
-        ]}
-      >
-        <BrandLogo size={LOGO_SIZE * 0.6} color={colors.brand} />
-      </View>
+      {brand.tenantMode === 'shared' ? null : (
+        <View
+          style={[
+            styles.logoTile,
+            { backgroundColor: colors.onBrand, borderRadius: radius.xl, marginBottom: spacing.xs },
+          ]}
+        >
+          <BrandLogo size={LOGO_SIZE * 0.6} color={colors.brand} />
+        </View>
+      )}
       <Text variant="heading" color="onBrand">
         {appName}
       </Text>
@@ -271,5 +345,10 @@ const styles = StyleSheet.create({
   },
   dividerLine: {
     flex: 1,
+  },
+  legalRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
   },
 });

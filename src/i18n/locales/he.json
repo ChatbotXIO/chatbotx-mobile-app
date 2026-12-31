@@ -43,7 +43,11 @@
     "welcomeBack": "ברוכים השבים",
     "heroTagline": "כל השיחות, בתיבה אחת.",
     "or": "או",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "בחר לאן להתחבר",
+    "chooseAccountBody": "מוצגים רק מקומות שתואמים לסיסמה שהזנת עכשיו.",
+    "sharedForgotPasswordSubtitle": "הזן את כתובת האימייל שלך ונשלח לך קישור להגדרת סיסמה, גם אם התחברת עד היום רק עם Google או Facebook. אם יש לך חשבונות בכמה מקומות, כל אחד מהם ישלח אימייל משלו.",
+    "sharedResetLinkSent": "אם קיים חשבון עבור אימייל זה, נשלח קישור להגדרת סיסמה. ייתכן שתקבל כמה הודעות אימייל, אחת מכל מקום שבו יש לך חשבון."
   },
   "workspaces": {
     "title": "סביבות עבודה",
@@ -331,7 +335,8 @@
     "deleteAccountSupportRequired": "לא ניתן למחוק את חשבונך מהאפליקציה. אנא פנה לתמיכה.",
     "deleteAccountFailed": "לא הצלחנו למחוק את חשבונך. נסה שוב.",
     "deleteAccountScheduled": "החשבון שלך מתוזמן למחיקה.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "מחובר אל"
   },
   "profile": {
     "plan": "תוכנית"
@@ -359,7 +364,10 @@
       "passwordTooLong": "הסיסמה ארוכה מדי.",
       "userNotFound": "לא נמצא חשבון עבור אימייל זה.",
       "emailNotVerified": "אמת את האימייל שלך לפני ההתחברות.",
-      "accountDeletionPending": "חשבון זה מתוזמן למחיקה."
+      "accountDeletionPending": "חשבון זה מתוזמן למחיקה.",
+      "signInAgain": "לא הצלחנו להשלים את ההתחברות. התחבר שוב.",
+      "sharedInvalidCredentials": "אימייל או סיסמה שגויים. אם אתה מתחבר בדרך כלל עם Google או Facebook, השתמש ב„שכחת סיסמה?” כדי להגדיר סיסמה.",
+      "sharedEmailNotVerified": "האימייל שלך עדיין לא אומת. השתמש ב„שכחת סיסמה?” כדי להגדיר סיסמה חדשה, וכך גם האימייל שלך יאומת."
     }
   },
   "realtime": {

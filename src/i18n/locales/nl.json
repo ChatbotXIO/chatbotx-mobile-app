@@ -53,7 +53,11 @@
     "welcomeBack": "Welkom terug",
     "heroTagline": "Alle gesprekken, in één inbox.",
     "or": "of",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Kies waar je wilt inloggen",
+    "chooseAccountBody": "Alleen plekken die overeenkomen met het wachtwoord dat je net hebt ingevoerd, worden getoond.",
+    "sharedForgotPasswordSubtitle": "Vul je e-mailadres in en we sturen je een link om een wachtwoord in te stellen, ook als je tot nu toe alleen met Google of Facebook hebt ingelogd. Heb je op meerdere plekken een account, dan stuurt elke plek een eigen e-mail.",
+    "sharedResetLinkSent": "Als er een account bestaat voor dit e-mailadres, is er een link verzonden om een wachtwoord in te stellen. Je kunt meerdere e-mails krijgen, één van elke plek waar je een account hebt."
   },
   "workspaces": {
     "title": "Workspaces",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Je account kan niet via de app worden verwijderd. Neem contact op met support.",
     "deleteAccountFailed": "We konden je account niet verwijderen. Probeer het opnieuw.",
     "deleteAccountScheduled": "Je account is gepland voor verwijdering.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Ingelogd bij"
   },
   "profile": {
     "plan": "Abonnement"
@@ -374,7 +379,10 @@
       "passwordTooLong": "Wachtwoord is te lang.",
       "userNotFound": "Geen account gevonden voor dit e-mailadres.",
       "emailNotVerified": "Verifieer je e-mailadres voordat je inlogt.",
-      "accountDeletionPending": "Dit account is gepland voor verwijdering."
+      "accountDeletionPending": "Dit account is gepland voor verwijdering.",
+      "signInAgain": "We konden het inloggen niet afronden. Log opnieuw in.",
+      "sharedInvalidCredentials": "Onjuist e-mailadres of wachtwoord. Log je normaal in met Google of Facebook, gebruik dan ‘Wachtwoord vergeten?’ om een wachtwoord in te stellen.",
+      "sharedEmailNotVerified": "Je e-mailadres is nog niet geverifieerd. Gebruik ‘Wachtwoord vergeten?’ om een nieuw wachtwoord in te stellen; daarmee wordt je e-mailadres ook geverifieerd."
     }
   }
 }

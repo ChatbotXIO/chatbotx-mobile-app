@@ -53,7 +53,11 @@
     "welcomeBack": "歡迎回來",
     "heroTagline": "所有對話，盡在一個收件匣。",
     "or": "或",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "選擇要登入的位置",
+    "chooseAccountBody": "僅顯示與你剛輸入的密碼相符的位置。",
+    "sharedForgotPasswordSubtitle": "輸入你的電子郵件，我們會寄送設定密碼的連結給你，即使你之前只用 Google 或 Facebook 登入過也可以。如果你在多個位置有帳號，每個位置會分別寄送一封郵件。",
+    "sharedResetLinkSent": "如果該電子郵件存在帳號，設定密碼的連結已傳送。你可能會收到多封郵件，每個有你帳號的位置各寄送一封。"
   },
   "workspaces": {
     "title": "工作區",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "無法在應用程式內刪除您的帳戶。請聯絡支援團隊。",
     "deleteAccountFailed": "無法刪除您的帳戶，請再試一次。",
     "deleteAccountScheduled": "您的帳戶已排程刪除。",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "已登入至"
   },
   "profile": {
     "plan": "方案"
@@ -374,7 +379,10 @@
       "passwordTooLong": "密碼太長。",
       "userNotFound": "找不到使用此電子郵件的帳號。",
       "emailNotVerified": "請先驗證電子郵件再登入。",
-      "accountDeletionPending": "此帳戶已排程刪除。"
+      "accountDeletionPending": "此帳戶已排程刪除。",
+      "signInAgain": "無法完成登入，請重新登入。",
+      "sharedInvalidCredentials": "電子郵件或密碼不正確。如果你平常使用 Google 或 Facebook 登入，請透過「忘記密碼？」設定密碼。",
+      "sharedEmailNotVerified": "你的電子郵件尚未驗證。請透過「忘記密碼？」設定新密碼，這樣也會同時驗證你的電子郵件。"
     }
   }
 }

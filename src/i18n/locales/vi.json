@@ -53,7 +53,11 @@
     "welcomeBack": "Chào mừng trở lại",
     "heroTagline": "Mọi cuộc trò chuyện, một hộp thư.",
     "or": "hoặc",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Chọn nơi đăng nhập",
+    "chooseAccountBody": "Chỉ hiện những nơi khớp với mật khẩu bạn vừa nhập.",
+    "sharedForgotPasswordSubtitle": "Nhập email, chúng tôi sẽ gửi liên kết để đặt mật khẩu, kể cả khi trước giờ bạn chỉ đăng nhập bằng Google hoặc Facebook. Nếu bạn có tài khoản ở nhiều nơi, mỗi nơi sẽ gửi một email riêng.",
+    "sharedResetLinkSent": "Nếu email này có tài khoản, liên kết đặt mật khẩu đã được gửi. Bạn có thể nhận nhiều email, mỗi nơi bạn có tài khoản gửi một email."
   },
   "workspaces": {
     "title": "Không gian làm việc",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Không thể xóa tài khoản này từ ứng dụng. Vui lòng liên hệ bộ phận hỗ trợ.",
     "deleteAccountFailed": "Không thể xóa tài khoản của bạn. Vui lòng thử lại.",
     "deleteAccountScheduled": "Tài khoản của bạn đã được lên lịch xóa.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Đang đăng nhập vào"
   },
   "profile": {
     "plan": "Gói"
@@ -374,7 +379,10 @@
       "passwordTooLong": "Mật khẩu quá dài.",
       "userNotFound": "Không tìm thấy tài khoản với email này.",
       "emailNotVerified": "Vui lòng xác minh email trước khi đăng nhập.",
-      "accountDeletionPending": "Tài khoản này đã được lên lịch xóa."
+      "accountDeletionPending": "Tài khoản này đã được lên lịch xóa.",
+      "signInAgain": "Chưa hoàn tất đăng nhập được. Vui lòng đăng nhập lại.",
+      "sharedInvalidCredentials": "Email hoặc mật khẩu không đúng. Nếu bạn thường đăng nhập bằng Google hoặc Facebook, hãy dùng “Quên mật khẩu?” để đặt mật khẩu.",
+      "sharedEmailNotVerified": "Email của bạn chưa được xác minh. Dùng “Quên mật khẩu?” để đặt mật khẩu mới, việc này cũng xác minh email của bạn."
     }
   }
 }
