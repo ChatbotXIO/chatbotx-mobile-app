@@ -66,6 +66,8 @@
     "empty": "Ei keskusteluja",
     "filters": "Suodattimet",
     "channel": "Kanava",
+    "assignee": "Vastuuhenkilö",
+    "unassigned": "Ei vastuuhenkilöä",
     "handledBy": "Käsittelijä",
     "status": "Tila",
     "clearFilters": "Tyhjennä suodattimet",

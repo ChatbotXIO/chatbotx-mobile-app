@@ -28,6 +28,7 @@ export type BotCategoryFilter = 'bot' | 'human' | 'all';
  * `perPage` — those are pagination/advanced-audience concerns, not user-facing filters here). */
 interface ConversationFiltersState {
   botCategory: BotCategoryFilter | undefined;
+  /** Bare user ID, "unassigned", or null/undefined for all. Encoded for the API by the list hook. */
   assignedId: string | null | undefined;
   channel: ConversationChannelFilter | undefined;
   status: ConversationStatusFilter[] | undefined;

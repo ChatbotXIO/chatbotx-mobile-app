@@ -66,6 +66,8 @@
     "empty": "אין שיחות",
     "filters": "מסננים",
     "channel": "ערוץ",
+    "assignee": "אחראי",
+    "unassigned": "ללא שיוך",
     "handledBy": "מטופלת על ידי",
     "status": "סטטוס",
     "clearFilters": "ניקוי מסננים",

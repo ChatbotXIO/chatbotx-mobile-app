@@ -66,6 +66,8 @@
     "empty": "Keine Unterhaltungen",
     "filters": "Filter",
     "channel": "Kanal",
+    "assignee": "Zuständig",
+    "unassigned": "Nicht zugewiesen",
     "handledBy": "Bearbeitet von",
     "status": "Status",
     "clearFilters": "Filter zurücksetzen",
