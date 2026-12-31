@@ -53,7 +53,11 @@
     "welcomeBack": "Welcome back",
     "heroTagline": "Every conversation, one inbox.",
     "or": "or",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Choose where to sign in",
+    "chooseAccountBody": "Only places that match the password you just entered are shown.",
+    "sharedForgotPasswordSubtitle": "Enter your email and we'll send you a link to set a password, even if you have only signed in with Google or Facebook. If you have accounts in several places, each one sends its own email.",
+    "sharedResetLinkSent": "If an account exists for that email, a link to set a password has been sent. You may get several emails, one from each place where you have an account."
   },
   "workspaces": {
     "title": "Workspaces",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Your account can't be deleted from the app. Please contact support.",
     "deleteAccountFailed": "We couldn't delete your account. Please try again.",
     "deleteAccountScheduled": "Your account is scheduled for deletion.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Signed in to"
   },
   "profile": {
     "plan": "Plan"
@@ -374,7 +379,10 @@
       "passwordTooLong": "Password is too long.",
       "userNotFound": "No account found for this email.",
       "emailNotVerified": "Please verify your email before signing in.",
-      "accountDeletionPending": "This account is scheduled for deletion."
+      "accountDeletionPending": "This account is scheduled for deletion.",
+      "signInAgain": "We couldn't finish signing you in. Please sign in again.",
+      "sharedInvalidCredentials": "Incorrect email or password. If you usually sign in with Google or Facebook, use “Forgot password?” to set a password.",
+      "sharedEmailNotVerified": "Your email isn't verified yet. Use “Forgot password?” to set a new password, which also verifies your email."
     }
   }
 }

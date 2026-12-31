@@ -5,12 +5,15 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 
 import { describeAuthError } from '@/lib/describe-auth-error';
 import { requestPasswordReset } from '@/api/auth-endpoints';
+import { requestSharedPasswordReset } from '@/api/shared-sign-in';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorBanner } from '@/components/ui/error-banner';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { brand } from '@/config/brand';
+import { describeSharedAuthError } from '@/features/tenant/use-shared-sign-in';
 import { useTheme } from '@/theme/use-theme';
 
 export default function ForgotPasswordScreen() {
@@ -22,14 +25,16 @@ export default function ForgotPasswordScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
 
+  const isShared = brand.tenantMode === 'shared';
+
   const handleSubmit = async () => {
     setError(null);
     setIsSubmitting(true);
     try {
-      await requestPasswordReset(email.trim());
+      await (isShared ? requestSharedPasswordReset : requestPasswordReset)(email.trim());
       setIsSent(true);
     } catch (err) {
-      setError(describeAuthError(err, t));
+      setError((isShared ? describeSharedAuthError : describeAuthError)(err, t));
     } finally {
       setIsSubmitting(false);
     }
@@ -41,7 +46,7 @@ export default function ForgotPasswordScreen() {
         <EmptyState
           icon="circle-check"
           title={t('auth.forgotPassword')}
-          description={t('auth.resetLinkSent')}
+          description={t(isShared ? 'auth.sharedResetLinkSent' : 'auth.resetLinkSent')}
           action={{ label: t('auth.backToSignIn'), onPress: () => router.back() }}
         />
       </Screen>
@@ -61,7 +66,7 @@ export default function ForgotPasswordScreen() {
           <View style={[styles.form, { gap: spacing.md }]}>
             <Text variant="heading">{t('auth.forgotPassword')}</Text>
             <Text variant="body" color="secondary">
-              {t('auth.forgotPasswordSubtitle')}
+              {t(isShared ? 'auth.sharedForgotPasswordSubtitle' : 'auth.forgotPasswordSubtitle')}
             </Text>
 
             {error ? <ErrorBanner message={error} /> : null}

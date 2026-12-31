@@ -77,15 +77,28 @@ export function isExpiredCodeError(error: unknown): boolean {
 }
 
 let latestAttempt = 0;
+/** Server of an attempt that has tokens but no profile yet. */
+let redeemedServer: Server | null = null;
+
+/** Starts a sign-in, which replaces any earlier one. The returned check turns false once another
+ * one starts or the user leaves. */
+export function beginSharedSignIn(): () => boolean {
+  latestAttempt += 1;
+  const attempt = latestAttempt;
+  return () => attempt === latestAttempt;
+}
+
+/** The user left: the running sign-in, if any, will not complete. Its session is ended now or, when
+ * the exchange is still pending, once that answers. If a newer sign-in started by then, the late
+ * tokens are only dropped on the device, not revoked. */
+export function cancelSharedSignIn(): void {
+  beginSharedSignIn();
+  if (redeemedServer) void endSession(redeemedServer);
+}
 
 /** Ends whatever session is left, then saves the whitelabel. Resolves to the server of this attempt
  * once it is stored. */
-async function startSession(account: SharedAccount): Promise<Server> {
-  latestAttempt += 1;
-  const attempt = latestAttempt;
-  const assertLatest = () => {
-    if (attempt !== latestAttempt) throw new Error('Replaced by a newer sign-in.');
-  };
+async function startSession(account: SharedAccount, assertLatest: () => void): Promise<Server> {
   const { setTenant } = useTenantStore.getState();
 
   // First, so that late answers of the old session can no longer store a token.
@@ -128,20 +141,30 @@ async function endSession(server: Server): Promise<void> {
 export async function signInToSharedAccount(
   account: SharedAccount,
   codeVerifier: string,
+  isLatest = beginSharedSignIn(),
 ): Promise<SessionUser> {
   if (!parseTenant(account)) throw new Error('The whitelabel has no usable origin.');
-  const server = await startSession(account);
+  const assertLatest = () => {
+    if (!isLatest()) throw new Error('Replaced by a newer sign-in.');
+  };
+  const server = await startSession(account, assertLatest);
 
   let isRedeemed = false;
   try {
     await redeemCode(server, account.code, codeVerifier);
     isRedeemed = true;
-    return await getCurrentUser(server);
+    assertLatest();
+    redeemedServer = server;
+    const user = await getCurrentUser(server);
+    assertLatest();
+    return user;
   } catch (error) {
     const isRateLimited = error instanceof AuthApiError && error.status === 429;
     if (isRedeemed || !isRateLimited) spentCodeErrors.add(error as object);
     await endSession(server);
     throw error;
+  } finally {
+    if (redeemedServer === server) redeemedServer = null;
   }
 }
 

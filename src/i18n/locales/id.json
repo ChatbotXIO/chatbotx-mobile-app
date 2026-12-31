@@ -43,7 +43,11 @@
     "welcomeBack": "Selamat datang kembali",
     "heroTagline": "Semua percakapan, dalam satu kotak masuk.",
     "or": "atau",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Pilih tempat untuk masuk",
+    "chooseAccountBody": "Hanya tempat yang cocok dengan kata sandi yang baru saja Anda masukkan yang ditampilkan.",
+    "sharedForgotPasswordSubtitle": "Masukkan email Anda dan kami akan mengirimkan tautan untuk membuat kata sandi, meskipun selama ini Anda hanya masuk dengan Google atau Facebook. Jika Anda memiliki akun di beberapa tempat, masing-masing akan mengirim emailnya sendiri.",
+    "sharedResetLinkSent": "Jika akun dengan email ini ada, tautan untuk membuat kata sandi telah dikirim. Anda mungkin menerima beberapa email, satu dari setiap tempat Anda memiliki akun."
   },
   "workspaces": {
     "title": "Ruang kerja",
@@ -329,7 +333,8 @@
     "deleteAccountSupportRequired": "Akun Anda tidak dapat dihapus dari aplikasi. Silakan hubungi dukungan.",
     "deleteAccountFailed": "Kami tidak dapat menghapus akun Anda. Silakan coba lagi.",
     "deleteAccountScheduled": "Akun Anda dijadwalkan untuk dihapus.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Masuk ke"
   },
   "profile": {
     "plan": "Paket"
@@ -357,7 +362,10 @@
       "passwordTooLong": "Kata sandi terlalu panjang.",
       "userNotFound": "Tidak ada akun untuk email ini.",
       "emailNotVerified": "Harap verifikasi email Anda sebelum masuk.",
-      "accountDeletionPending": "Akun ini dijadwalkan untuk dihapus."
+      "accountDeletionPending": "Akun ini dijadwalkan untuk dihapus.",
+      "signInAgain": "Kami tidak dapat menyelesaikan proses masuk. Silakan masuk lagi.",
+      "sharedInvalidCredentials": "Email atau kata sandi salah. Jika Anda biasanya masuk dengan Google atau Facebook, gunakan “Lupa kata sandi?” untuk membuat kata sandi.",
+      "sharedEmailNotVerified": "Email Anda belum diverifikasi. Gunakan “Lupa kata sandi?” untuk membuat kata sandi baru, yang sekaligus memverifikasi email Anda."
     }
   },
   "realtime": {

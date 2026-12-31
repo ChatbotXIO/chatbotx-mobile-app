@@ -53,7 +53,11 @@
     "welcomeBack": "Bentornato",
     "heroTagline": "Tutte le conversazioni, in un'unica casella.",
     "or": "oppure",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Scegli dove accedere",
+    "chooseAccountBody": "Sono mostrati solo gli spazi che corrispondono alla password appena inserita.",
+    "sharedForgotPasswordSubtitle": "Inserisci la tua e-mail e ti invieremo un link per impostare una password, anche se hai sempre effettuato l'accesso con Google o Facebook. Se hai account in più posti, ognuno invierà la propria e-mail.",
+    "sharedResetLinkSent": "Se esiste un account con questa e-mail, è stato inviato un link per impostare una password. Potresti ricevere più e-mail, una da ogni posto in cui hai un account."
   },
   "workspaces": {
     "title": "Workspace",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Il tuo account non può essere eliminato dall'app. Contatta l'assistenza.",
     "deleteAccountFailed": "Impossibile eliminare il tuo account. Riprova.",
     "deleteAccountScheduled": "L'eliminazione del tuo account è programmata.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Accesso effettuato a"
   },
   "profile": {
     "plan": "Piano"
@@ -374,7 +379,10 @@
       "passwordTooLong": "La password è troppo lunga.",
       "userNotFound": "Nessun account trovato per questa e-mail.",
       "emailNotVerified": "Verifica la tua e-mail prima di accedere.",
-      "accountDeletionPending": "L'eliminazione di questo account è programmata."
+      "accountDeletionPending": "L'eliminazione di questo account è programmata.",
+      "signInAgain": "Non siamo riusciti a completare l'accesso. Accedi di nuovo.",
+      "sharedInvalidCredentials": "E-mail o password non corretti. Se di solito accedi con Google o Facebook, usa “Password dimenticata?” per impostare una password.",
+      "sharedEmailNotVerified": "La tua e-mail non è ancora verificata. Usa “Password dimenticata?” per impostare una nuova password: così verrà verificata anche la tua e-mail."
     }
   }
 }

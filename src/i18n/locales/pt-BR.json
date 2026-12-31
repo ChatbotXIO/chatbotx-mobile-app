@@ -53,7 +53,11 @@
     "welcomeBack": "Bem-vindo de volta",
     "heroTagline": "Todas as conversas em uma só caixa de entrada.",
     "or": "ou",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Escolha onde entrar",
+    "chooseAccountBody": "Só aparecem os locais que correspondem à senha que você acabou de digitar.",
+    "sharedForgotPasswordSubtitle": "Informe seu e-mail e enviaremos um link para definir uma senha, mesmo que você só tenha entrado com Google ou Facebook. Se você tiver contas em vários locais, cada um enviará o próprio e-mail.",
+    "sharedResetLinkSent": "Se existir uma conta com esse e-mail, um link para definir uma senha foi enviado. Você pode receber vários e-mails, um de cada local onde tem uma conta."
   },
   "workspaces": {
     "title": "Workspaces",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Sua conta não pode ser excluída pelo app. Entre em contato com o suporte.",
     "deleteAccountFailed": "Não foi possível excluir sua conta. Tente novamente.",
     "deleteAccountScheduled": "Sua conta está agendada para exclusão.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Conectado a"
   },
   "profile": {
     "plan": "Plano"
@@ -374,7 +379,10 @@
       "passwordTooLong": "A senha é muito longa.",
       "userNotFound": "Nenhuma conta encontrada para este e-mail.",
       "emailNotVerified": "Verifique seu e-mail antes de entrar.",
-      "accountDeletionPending": "Esta conta está agendada para exclusão."
+      "accountDeletionPending": "Esta conta está agendada para exclusão.",
+      "signInAgain": "Não foi possível concluir o acesso. Entre novamente.",
+      "sharedInvalidCredentials": "E-mail ou senha incorretos. Se você costuma entrar com Google ou Facebook, use “Esqueceu a senha?” para definir uma senha.",
+      "sharedEmailNotVerified": "Seu e-mail ainda não foi verificado. Use “Esqueceu a senha?” para definir uma nova senha, o que também verifica seu e-mail."
     }
   }
 }

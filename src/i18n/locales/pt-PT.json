@@ -53,7 +53,11 @@
     "welcomeBack": "Bem-vindo de volta",
     "heroTagline": "Todas as conversas numa só caixa de entrada.",
     "or": "ou",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Escolha onde iniciar sessão",
+    "chooseAccountBody": "Só são mostrados os locais que correspondem à palavra-passe que acabou de introduzir.",
+    "sharedForgotPasswordSubtitle": "Introduza o seu e-mail e enviaremos um link para definir uma palavra-passe, mesmo que só tenha iniciado sessão com Google ou Facebook. Se tiver contas em vários locais, cada um enviará o seu próprio e-mail.",
+    "sharedResetLinkSent": "Se existir uma conta com este e-mail, foi enviado um link para definir uma palavra-passe. Pode receber vários e-mails, um de cada local onde tem conta."
   },
   "workspaces": {
     "title": "Espaços de trabalho",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "A sua conta não pode ser eliminada na app. Contacte o suporte.",
     "deleteAccountFailed": "Não foi possível eliminar a sua conta. Tente novamente.",
     "deleteAccountScheduled": "A sua conta está agendada para eliminação.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Sessão iniciada em"
   },
   "profile": {
     "plan": "Plano"
@@ -374,7 +379,10 @@
       "passwordTooLong": "A palavra-passe é demasiado longa.",
       "userNotFound": "Não foi encontrada nenhuma conta para este e-mail.",
       "emailNotVerified": "Verifique o seu e-mail antes de iniciar sessão.",
-      "accountDeletionPending": "Esta conta está agendada para eliminação."
+      "accountDeletionPending": "Esta conta está agendada para eliminação.",
+      "signInAgain": "Não foi possível concluir o início de sessão. Inicie sessão novamente.",
+      "sharedInvalidCredentials": "E-mail ou palavra-passe incorretos. Se costuma iniciar sessão com Google ou Facebook, use “Esqueceu-se da palavra-passe?” para definir uma palavra-passe.",
+      "sharedEmailNotVerified": "O seu e-mail ainda não foi verificado. Use “Esqueceu-se da palavra-passe?” para definir uma nova palavra-passe, o que também verifica o seu e-mail."
     }
   }
 }

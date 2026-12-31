@@ -53,7 +53,11 @@
     "welcomeBack": "Bine ai revenit",
     "heroTagline": "Toate conversațiile, într-o singură căsuță.",
     "or": "sau",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Alege unde te conectezi",
+    "chooseAccountBody": "Sunt afișate doar locurile care corespund parolei pe care tocmai ai introdus-o.",
+    "sharedForgotPasswordSubtitle": "Introdu adresa de e-mail și îți vom trimite un link pentru setarea unei parole, chiar dacă te-ai conectat doar cu Google sau Facebook. Dacă ai conturi în mai multe locuri, fiecare va trimite propriul e-mail.",
+    "sharedResetLinkSent": "Dacă există un cont pentru acest e-mail, a fost trimis un link pentru setarea unei parole. Poți primi mai multe e-mailuri, câte unul din fiecare loc în care ai un cont."
   },
   "workspaces": {
     "title": "Spații de lucru",
@@ -342,7 +346,8 @@
     "deleteAccountSupportRequired": "Contul tău nu poate fi șters din aplicație. Contactează asistența.",
     "deleteAccountFailed": "Nu am putut șterge contul. Încearcă din nou.",
     "deleteAccountScheduled": "Contul tău este programat pentru ștergere.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Conectat la"
   },
   "profile": {
     "plan": "Plan"
@@ -377,7 +382,10 @@
       "passwordTooLong": "Parola este prea lungă.",
       "userNotFound": "Nu există niciun cont pentru acest e-mail.",
       "emailNotVerified": "Verifică-ți adresa de e-mail înainte de a te conecta.",
-      "accountDeletionPending": "Acest cont este programat pentru ștergere."
+      "accountDeletionPending": "Acest cont este programat pentru ștergere.",
+      "signInAgain": "Nu am putut finaliza conectarea. Te rugăm să te conectezi din nou.",
+      "sharedInvalidCredentials": "E-mail sau parolă incorectă. Dacă te conectezi de obicei cu Google sau Facebook, folosește „Ai uitat parola?” pentru a seta o parolă.",
+      "sharedEmailNotVerified": "Adresa ta de e-mail nu este încă verificată. Folosește „Ai uitat parola?” pentru a seta o parolă nouă, ceea ce îți verifică și adresa de e-mail."
     }
   }
 }

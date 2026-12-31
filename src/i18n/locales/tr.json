@@ -53,7 +53,11 @@
     "welcomeBack": "Tekrar hoş geldiniz",
     "heroTagline": "Tüm konuşmalar, tek bir gelen kutusunda.",
     "or": "veya",
-    "emailPlaceholder": "name@company.com"
+    "emailPlaceholder": "name@company.com",
+    "chooseAccount": "Nereye giriş yapacağınızı seçin",
+    "chooseAccountBody": "Yalnızca az önce girdiğiniz parolayla eşleşen yerler gösterilir.",
+    "sharedForgotPasswordSubtitle": "E-postanızı girin, şimdiye kadar yalnızca Google veya Facebook ile giriş yapmış olsanız bile parola belirlemeniz için size bir bağlantı gönderelim. Birden fazla yerde hesabınız varsa her biri kendi e-postasını gönderir.",
+    "sharedResetLinkSent": "Bu e-posta için bir hesap varsa, parola belirleme bağlantısı gönderildi. Hesabınızın olduğu her yerden bir tane olmak üzere birden fazla e-posta alabilirsiniz."
   },
   "workspaces": {
     "title": "Çalışma alanları",
@@ -339,7 +343,8 @@
     "deleteAccountSupportRequired": "Hesabınız uygulamadan silinemiyor. Lütfen destekle iletişime geçin.",
     "deleteAccountFailed": "Hesabınız silinemedi. Lütfen tekrar deneyin.",
     "deleteAccountScheduled": "Hesabınızın silinmesi planlandı.",
-    "deleteAccountConfirmHint": "DELETE"
+    "deleteAccountConfirmHint": "DELETE",
+    "signedInTo": "Giriş yapılan yer"
   },
   "profile": {
     "plan": "Plan"
@@ -374,7 +379,10 @@
       "passwordTooLong": "Parola çok uzun.",
       "userNotFound": "Bu e-posta için hesap bulunamadı.",
       "emailNotVerified": "Giriş yapmadan önce lütfen e-postanızı doğrulayın.",
-      "accountDeletionPending": "Bu hesabın silinmesi planlandı."
+      "accountDeletionPending": "Bu hesabın silinmesi planlandı.",
+      "signInAgain": "Girişiniz tamamlanamadı. Lütfen tekrar giriş yapın.",
+      "sharedInvalidCredentials": "E-posta veya parola hatalı. Genellikle Google veya Facebook ile giriş yapıyorsanız parola belirlemek için “Şifrenizi mi unuttunuz?” seçeneğini kullanın.",
+      "sharedEmailNotVerified": "E-postanız henüz doğrulanmadı. Yeni bir parola belirlemek için “Şifrenizi mi unuttunuz?” seçeneğini kullanın; bu, e-postanızı da doğrular."
     }
   }
 }

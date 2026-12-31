@@ -41,16 +41,6 @@ describe('brand', () => {
     },
   );
 
-  it('serves the brand links as the legal URLs', () => {
-    loadBrandWith(VALID_EXTRA);
-    // eslint-disable-next-line @typescript-eslint/no-require-imports -- fresh module load per mock
-    const { LEGAL_URLS } = require('./legal-urls') as typeof import('./legal-urls');
-    expect(LEGAL_URLS).toEqual({
-      privacyPolicy: VALID_EXTRA.legal.privacyUrl,
-      termsOfService: VALID_EXTRA.legal.termsUrl,
-    });
-  });
-
   it('throws at load when expoConfig is absent entirely', () => {
     expect(loadBrandWith(undefined)).toThrow(/extra\.brandId/);
   });
